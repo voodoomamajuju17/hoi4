@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import zlib from 'node:zlib';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { leerMod } from './mod.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 export const SHOOTER = path.resolve(AQUI, '../../../shooter');
@@ -15,7 +16,12 @@ export const qInv = (q) => [-q[0], -q[1], -q[2], q[3]];
 export const qGira = (q, v) => { const [x, y, z, w] = q, tx = 2 * (y * v[2] - z * v[1]), ty = 2 * (z * v[0] - x * v[2]), tz = 2 * (x * v[1] - y * v[0]); return [v[0] + w * tx + y * tz - z * ty, v[1] + w * ty + z * tx - x * tz, v[2] + w * tz + x * ty - y * tx]; };
 export const qNorma = (q) => { const l = Math.hypot(...q) || 1; return q.map((v) => v / l); };
 
+/** `leer('APF_bestia')`, tal cual · `leer('APF_bestia@6.4')`, llevado a esos metros de largo · `leer('mod:EFE_mecanizada@6.6')`, uno del mod, con la misma forma (mod.mjs). */
 export function leer(nombre) {
+  if (nombre.startsWith('mod:')) return leerMod(nombre.slice(4), { qPor, qInv, qGira, qNorma }); const [solo, largo] = nombre.split('@'); if (largo) {
+    const M = leer(solo); let a = 1e9, b = -1e9; for (let i = 2; i < M.P.length; i += 3) { a = Math.min(a, M.P[i]); b = Math.max(b, M.P[i]); } const k = +largo / (b - a), por = (t) => t.map((v) => v * k);
+    for (let i = 0; i < M.P.length; i++) M.P[i] *= k; M.huesos = M.huesos.map((h) => ({ ...h, t: por(h.t) })); M.mundo = M.mundo.map((h) => ({ ...h, t: por(h.t) })); for (const c of Object.values(M.clips)) c.T = c.T?.map((v) => v * k); return M;
+  }
   const b = zlib.gunzipSync(Buffer.from(JSON.parse(fs.readFileSync(path.join(MODELOS, nombre + '.json'))).gzip, 'base64'));
   if (b.readUInt32LE(0) !== 0x3132474d) throw new Error('modelo dañado: ' + nombre);
   const n = b.readUInt32LE(4), J = JSON.parse(b.subarray(8, 8 + n)), b0 = b.byteOffset + 8 + n;

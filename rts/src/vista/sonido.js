@@ -15,6 +15,7 @@
  * batalla. Así 400 armas crecen en densidad y no en volumen.
  */
 import { TIPOS, PROYECTIL, F } from '../nucleo/datos.js';
+import { SUYAS, conSuyas, suCampo, comoQuien } from './suyas.js';
 import { seLoVe } from '../nucleo/escondite.js';
 import { FACCIONES } from '../facciones/index.js';
 import { limiterCurve } from '../../../shooter/src/audio/dsp.js';
@@ -52,8 +53,9 @@ const ALIAS = {
 const UI_DB = { boton: -20, grupo: -15, error: -15, orden: -15, llega: -17, galon: -13, atacan: -8, perdida: -9, victoria: -6, derrota: -6, radio: -11, plata: -14, cupo: -14, edificio: -16, levantado: -15, lista: -18, mejora: -13, etapa: -7, base: -8, obreros: -11, pueblo: -10, perdido: -9, campana: -11, dominio: -8 };
 /** Con qué radio habla cada tipo, y a qué velocidad: el obrero es un fusilero más finito; la bestia, un tanque más lento. */
 const RADIO = { fus: ['fus', 1], at: ['at', 1], aer: ['at', 1.05], exp: ['exp', 1], tan: ['tan', 1], art: ['tan', 1.1], nav: ['exp', 0.9], obr: ['fus', 1.18], bes: ['tan', 0.8], age: ['exp', 1.08], car: ['exp', 0.86], bar: ['tan', 0.92], arp: ['tan', 0.95], esc: ['exp', 0.95], sub: ['at', 0.9], cru: ['tan', 0.88] };
+conSuyas(RADIO, 'radio');   // las de una sola facción, lo que diga cada una (suyas.js) o como la que se le parece
 /** Con qué motor suena cada uno: 0, el del tanque; 4, el del explorador; 8, pasos. */
-const MOTOR = TIPOS.map((t) => (['tan', 'art', 'bes', 'bar', 'arp', 'esc', 'sub', 'cru'].includes(t) ? 0 : ['exp', 'nav', 'age', 'car'].includes(t) ? 4 : 8));
+const MOTOR = TIPOS.map((t) => (['tan', 'art', 'bes', 'bar', 'arp', 'esc', 'sub', 'cru'].includes(SUYAS.includes(t) ? suCampo(t, 'motor') : t) ? 0 : ['exp', 'nav'].includes(SUYAS.includes(t) ? suCampo(t, 'motor') ?? comoQuien(t) : t) ? 4 : 8));
 const dB = (v) => 10 ** (v / 20), lim = (v, a, b) => Math.min(b, Math.max(a, v)), az = (a, b) => a + (b - a) * Math.random();
 
 export class Sonido {
@@ -124,12 +126,12 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
   /* ---------- eventos del núcleo ---------- */
   evento(e, camara) {
     if (!this._armado) return; this._escucha(camara); const P = this.P;
-    if (e.q === 'tiro') {
+    if (e.q === 'tiro') { const suya = P && suCampo(TIPOS[P.tipo[e.de]], 'tiro'); if (suya === 'propio') return;
       const tipo = P ? TIPOS[P.tipo[e.de]] : this._adivina(e), fac = P?.bandos?.[P.bando[e.de]]?.fac ?? this.facs[0], T = e.vuela > 0 ? e.vuela : Math.hypot(e.x1 - e.x0, e.z1 - e.z0) / (PROYECTIL[e.arma]?.v ?? 200);
       const ta = P && e.a >= 0 ? P.tipo[e.a] : -1, casa = ta >= 0 && F.edif[ta] === 1, chapa = ta >= 0 ? !F.inf[ta] : e.arma !== 'bala', golpe = casa ? 'pared' : chapa ? 'chapazo' : 'terrazo';
       if (e.arma === 'torpedo') {                                                                           // el que no se ve no se oye salir; lo que pega, sí
         if (P && seLoVe(P, this.ojo, e.de)) this._suena('torpedo', 'torpedo', e.x0, e.z0); this._suena('explota', 'explota', e.x1, e.z1, { en: T, db: -5, tono: 0.86 }); this._suena('chapuzon', 'chapuzon', e.x1, e.z1, { en: T + 0.12, tono: 0.7, db: 4 }); return; }
-      if (e.arma === 'bala' || e.arma === 'cubierta' || e.arma === 'antiaereo') { if (tipo === 'aer') { this._suena('cohete', 'cohete', e.x0, e.z0, { tono: 1.15 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 1.2, db: -4 }); return; } const f = tipo === 'fus' ? 'fusil' : 'ametralla', b = chapa && !casa ? 'ping' : 'pica'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(b, b, e.x1, e.z1, { en: T }); }
+      if (e.arma === 'bala' || e.arma === 'cubierta' || e.arma === 'antiaereo') { if (tipo === 'aer') { this._suena('cohete', 'cohete', e.x0, e.z0, { tono: 1.15 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 1.2, db: -4 }); return; } const f = tipo === 'fus' || tipo === 'con' || suya === 'fusil' ? 'fusil' : 'ametralla', b = chapa && !casa ? 'ping' : 'pica'; this._suena(f, `${f}_${fac}`, e.x0, e.z0); if (Math.random() < 0.4) this._suena(b, b, e.x1, e.z1, { en: T }); }
       else if (e.arma === 'cohete') { this._suena('cohete', 'cohete', e.x0, e.z0); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T }); if (casa) this._suena('pared', 'pared', e.x1, e.z1, { en: T + 0.03, db: -5 }); }
       else if (e.arma === 'explosivo' || e.arma === 'naval' || e.arma === 'demoledor') {                                       // artillería, Centro y bestia: salen más graves que un tanque y lo que llega revienta
         const bes = e.arma === 'demoledor'; this._suena('canon', `canon_${fac}`, e.x0, e.z0, { tono: bes ? 0.62 : 0.76, db: bes ? 2.5 : 0 }); this._suena('reviento', 'reviento', e.x1, e.z1, { en: T, tono: 0.78, db: 1 }); this._suena(casa ? 'pared' : 'terrazo', casa ? 'pared' : 'terrazo', e.x1, e.z1, { en: T + 0.02, tono: 0.85 }); }
@@ -137,11 +139,12 @@ this.horno = hornear && globalThis.OfflineAudioContext ? new Horno(44100, (id, l
     } else if (e.q === 'muere') {
       const k = typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), t = TIPOS[k], fac = P?.bandos?.[e.bando]?.fac ?? this.facs[0];
       if (e.seVa || (e.propio && !F.edif[k])) return; if (F.edif[k]) this._cae(t, e.x, e.z); else if (t === 'nav') { this._suena('explota', 'explota', e.x, e.z, { db: -6, tono: 1.25 }); this._suena('explota', 'explota', e.x, e.z, { en: 1.34, tono: 0.95 }); }     // revienta arriba y otra vez cuando toca el piso
-      else if (F.inf[k]) this._suena('cae', `cae_${fac}`, e.x, e.z); else this._suena('explota', 'explota', e.x, e.z, t === 'exp' ? { db: -3, tono: 1.16 } : t === 'bes' ? { db: 2, tono: 0.72 } : {});
+      else if (F.inf[k]) this._suena('cae', `cae_${fac}`, e.x, e.z); else this._suena('explota', 'explota', e.x, e.z, t === 'exp' || SUYAS.includes(t) ? { db: -3, tono: 1.16 } : t === 'bes' ? { db: 2, tono: 0.72 } : {});
       if (F.red?.[k] === 2) this._suena('chapuzon', 'chapuzon', e.x, e.z, { en: 0.45, tono: 0.72, db: 2 });                                        // un barco: después del estallido, el agua que cae
     } else if (e.q === 'flota') { if (P && Math.random() < 0.6) this._suena('chapuzon', 'chapuzon', P.x[e.id], P.z[e.id], { tono: az(0.92, 1.18), db: e.si ? -5 : -9 }); }   // entra al agua o sale: no todos, que cruzan de a muchos
+    else if (e.q === 'golpe' && e.arma === 'embiste') { const casa = P && e.a >= 0 && F.edif[P.tipo[e.a]] === 1, k = Math.min(1, e.v / 8); this._suena(casa ? 'pared' : 'chapazo', casa ? 'pared' : 'chapazo', e.x, e.z, { tono: 0.72, db: 1 + 4 * k }); this._suena('terrazo', 'terrazo', e.x, e.z, { en: 0.02, tono: 0.7, db: 2 * k }); }   // una embestida
     else if (e.q === 'avista') { if (P && e.si && e.bando !== this.ojo) this._suena('sonar', 'sonar', P.x[e.id], P.z[e.id]); }   // apareció uno que estaba escondido
-    else if (e.q === 'golpea') { const j = P?.campoDe_?.[e.id], q = P?.oficio?.[e.id] === 2 || P?.campos?.[j]?.k === 'h' ? 'martillo' : 'pala'; if (Math.random() < 0.7) this._suena(q, q, e.x, e.z, { tono: az(0.9, 1.1), db: az(-3, 0) }); }
+    else if (e.q === 'golpea') { const j = P?.campoDe_?.[e.id], q = P?.oficio?.[e.id] === 2 || P?.encima?.[e.id] || P?.campos?.[j]?.k === 'h' ? 'martillo' : 'pala'; if (Math.random() < 0.7) this._suena(q, q, e.x, e.z, { tono: az(0.9, 1.1), db: az(-3, 0) }); }
     else if (e.q === 'descarga') { if (e.bando === this.bando) this._suena('bulto', 'bulto', e.x, e.z, { tono: az(0.92, 1.08) }); }
     else if (e.q === 'cimientos') this._suena('cimiento', 'cimiento', e.x, e.z);
     else if (e.q === 'levantado') { if (e.bando === this.bando) this.aviso('levantado'); }

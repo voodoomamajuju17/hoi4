@@ -63,12 +63,12 @@ export function planta(P) {
   for (const { k, x, z, mira } of lugares(P.mapa)) {
     const t = T[k], C = celdas(P, k, x, z), i = C ? P._nueva(NADIE, t, x, z, mira) : -1; if (i < 0) continue;
     P.fuera[i] = 1; P.celdas[i] = C; P.obra[i] = 1; P.alLado[i] = -1; P.gente[i] = 0; P.golpeT[i] = -99; P.mira[i] = P.torre[i] = P.ptorre[i] = P.giro[i]; P.hp[i] = P.hpMax[i] * (EDI[k].nace ?? 1); P.sitios.push(i);
-    for (const c of C) P.ocupa[c] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); P.anf?.cambia(C, true); }
+    for (const c of C) P.ocupa[c] = i; if (!F.pisa[t]) P.cierra(C, true);
   }
 }
 /** Lo rompieron: las celdas quedan libres, y los que estaban adentro salen con media vida. */
 export function cae(P, m) {
-  if (!P.vivo[m]) { const L = P.sitios, k = L.indexOf(m); if (k >= 0) L.splice(k, 1); for (const c of P.celdas[m] ?? []) if (P.ocupa[c] === m) P.ocupa[c] = -1; if (P.celdas[m] && !F.pisa[P.tipo[m]]) { P.nav.cambia(P.celdas[m], false); P.anf?.cambia(P.celdas[m], false); } P.celdas[m] = null; }
+  if (!P.vivo[m]) { const L = P.sitios, k = L.indexOf(m); if (k >= 0) L.splice(k, 1); for (const c of P.celdas[m] ?? []) if (P.ocupa[c] === m) P.ocupa[c] = -1; if (P.celdas[m] && !F.pisa[P.tipo[m]]) P.cierra(P.celdas[m], false); P.celdas[m] = null; }
   echa(P, m);
 }
 /** Bajan todos, golpeados: es lo que pasa cuando se rompe una construcción ocupada, sea del mapa o de una facción. */

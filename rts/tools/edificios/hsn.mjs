@@ -244,5 +244,30 @@ export const PLANOS = {
   },
 };
 
+/** Radio de la rueda del Carguero, y a qué altura va la plataforma. */
+const RUEDA = 0.58, CAMA = 1.16;
+/** Lo que lleva encima: un contenedor de cuatro metros largos, cruzado a lo largo del camión, con la puerta del color de la facción para atrás. Uno por recurso, así desde arriba se ve qué trae. Va en el mismo lugar que el Carguero. */
+const lleva = (capa, tono) => (p) => { conten(p, capa, 0, CAMA + 0.03, -1.22, { gy: PI / 2, l: 4.15, h: 1.95, a: 2.3, cara: 1, tono }); p.pone('grua'); for (const z of [-2.35, -0.1]) p.caja(-1.21, CAMA, z - 0.07, 1.21, CAMA + 2.06, z + 0.07, { sin: 'y-z-z+' }); };
+/** Lo que sale sólo con sus reglas: el Carguero, pintado con las pinturas de los edificios, y su carga. La trompa, a +z. */
+export const PROPIOS = {
+  /** El Carguero: camión de puerto de seis ruedas, abierto y sin arma. Cabina baja y ancha adelante, y atrás la plataforma pelada, con el filo naranja. Las ruedas giran con los metros que anda. */
+  car(p) {
+    p.pone('placa', { tono: 0.62 }).caja(-0.62, 0.58, -3.3, 0.62, 0.98, 3.0, { sin: '' });
+    // plataforma: chapa, filo naranja todo alrededor y la cola con el color de la facción
+    p.pone('cubierta', { tono: 1.1 }).caja(-1.22, 0.98, -3.42, 1.22, CAMA, 1.0, { sin: '' }); p.pone('grua'); for (const s of [-1, 1]) p.caja(s * 1.25 - 0.08, 0.9, -3.42, s * 1.25 + 0.08, CAMA + 0.1, 1.0, { sin: '' }); p.caja(-1.33, 0.9, 0.98, 1.33, 2.2, 1.14, { sin: 'y-' }); p.pone('bando').caja(-1.33, 0.82, -3.56, 1.33, 1.2, -3.4, { sin: '' });
+    p.fino(() => { p.pone('foco', { tono: 0.8 }); for (const s of [-1, 1]) p.caja(s * 1.05 - 0.16, 0.92, -3.62, s * 1.05 + 0.16, 1.08, -3.54, { sin: 'z+' }); });
+    // cabina: trompa corta, vidrios corridos, techo con el color y la baliza
+    p.pone('placa', { tono: 1.15 }).tronco([[-1.2, 1.2], [1.2, 1.2], [1.2, 3.25], [0.95, 3.5], [-0.95, 3.5], [-1.2, 3.25]], [[0.62, 0], [1.5, 0]], { sin: 'y-y+' }); p.pone('crema', { tono: 1.05 }).tronco([[-1.2, 1.2], [1.2, 1.2], [1.2, 3.25], [0.95, 3.5], [-0.95, 3.5], [-1.2, 3.25]], [[1.5, 0], [1.62, 0.02]], { sin: 'y-' });
+    p.pone('puente').tronco([[-1.1, 1.24], [1.1, 1.24], [1.1, 2.7], [-1.1, 2.7]], [[1.6, 0], [2.36, 0.1]], { sin: 'y-y+' }); p.pone('bando', { tono: 1.1 }).tronco([[-1.16, 1.16], [1.16, 1.16], [1.16, 2.78], [-1.16, 2.78]], [[2.34, 0], [2.5, 0], [2.58, 0.12]], { sin: '' });
+    p.pone('grua').caja(-1.24, 0.5, 3.42, 1.24, 0.86, 3.64, { sin: '' }); p.pone('foco'); for (const s of [-1, 1]) p.caja(s * 0.8 - 0.2, 1.0, 3.42, s * 0.8 + 0.2, 1.2, 3.54, { sin: 'z-' }); baliza(p, 0.7, 2.58, 1.6, 0.17); p.pone('goma').barra([-0.95, 1.6, 1.12], [-0.95, 3.0, 1.12], 0.1, 6);
+    // guardabarros y ruedas: goma, llanta petróleo y el centro de bronce
+    p.pone('placa', { tono: 0.8 }); for (const s of [-1, 1]) p.caja(s > 0 ? 0.86 : -1.3, 1.14, 1.75, s > 0 ? 1.3 : -0.86, 1.24, 3.2, { sin: 'y-' });
+    for (const z of [2.45, -1.55, -2.75]) for (const s of [-1, 1]) { const x = s * 0.98; p.parte('trabaja', [x, RUEDA, z], (o) => o.en(lugar(x, RUEDA, z, { gz: (-s * PI) / 2 }), (q) => { q.pone('goma', { tono: 1.25 }).torno([[RUEDA - 0.06, -0.26], [RUEDA, -0.18], [RUEDA, 0.2], [RUEDA - 0.14, 0.27]], 10, { suave: 40 }); q.pone('placa', { tono: 1.15 }).torno([[RUEDA - 0.14, 0.26], [0.16, 0.14]], 10, { suave: 0 }); q.pone('bronce').torno([[0.17, 0.14], [0.13, 0.27], [0, 0.27]], 5); q.pone('crema'); for (let k = 0; k < 2; k++) q.en(lugar(0, 0, 0, { gy: (k * PI) / 2 }), (r) => r.caja(-0.42, 0.2, -0.05, 0.42, 0.25, 0.05, { sin: 'y-x-x+' })); }), { eje: 0, v: 1 / RUEDA }); }
+  },
+  cargac: lleva('crema', 1.12), cargah: lleva('oxido', 1.05), cargal: lleva('petroleo', 1.2),
+};
+/** La foto del Carguero, de tres cuartos y desde arriba. */
+export const FOTO = { car: { giro: 0.75, alza: 0.42 } };
+
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): dos contenedores apilados y el fanal de bronce. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('petroleo').caja(-1.3, 0, -1.3, 1.3, 2.6, 1.3); o.en(lugar(0, 2.6, 0, { gy: 0.22 }), (q) => { q.pone('crema').caja(-1.3, 0, -1.3, 1.3, 2.6, 1.3); q.pone('puerta').cartel([-1.2, 0.1, 1.32], [1.2, 0.1, 1.32], [1.2, 2.5, 1.32], [-1.2, 2.5, 1.32]); }); o.pone('bronce').en(lugar(0, 5.2, 0), (q) => q.torno([[0.5, 0], [0.5, 0.25], [0.3, 0.3], [0.3, 0.85], [0.55, 0.95], [0, 1.3]], 7)); o.pone('puerta').cartel([-1.2, 0.1, 1.32], [1.2, 0.1, 1.32], [1.2, 2.5, 1.32], [-1.2, 2.5, 1.32]); };

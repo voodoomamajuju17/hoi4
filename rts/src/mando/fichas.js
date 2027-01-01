@@ -29,6 +29,8 @@ const MURO = Math.max(...Object.values(EDI).filter((e) => e.def && e.et < 9).map
 export const pega = (k, a) => { const t = TIPOS.indexOf(k); return N.arma[t] ? (N.dmg[t] / N.cd[t]) * N.contra[t][TIPOS.indexOf(a)] : 0; };
 const RINDE = (k, a) => pega(k, a) / N.pob[TIPOS.indexOf(k)];
 export const FLOJO = (k, a) => RINDE(k, a) < Math.max(RINDE('at', a), RINDE('tan', a)) * .35;   // por lugar que ocupa, que es lo que limita cuántos se mandan: el flojo casi no le hace nada
+/** Una unidad que es de una sola facción (la única de cada una, y el Carguero): fuera de su ley no la nombra nadie, y no hay una común con la que compararla. */
+export const esSuya = (k) => UNI[k]?.et === 9 && !UNI[k].mar;
 const CLARA = `La ${UNI.art.n} le pega ${pc(OCUPA.art - 1)} más.`;
 const D = {
   fus: { pl: 'Fusileros', foto: 0, t: 'F', gana: 'antitanque, explorador y antiaéreo', pierde: 'tanque y artillería', hace: 'Barato, tira a todo', mas: `Barre a los antitanques. Contra blindaje${FLOJO('fus', 'pueblo') ? ' y contra edificios' : ''} casi no hace nada. A cubierto aguanta más: ${pc(COBIJO.natural)} menos entre árboles, piedras o muros, y ${pc(COBIJO.barricada)} atrás de una barricada.` },
@@ -60,7 +62,10 @@ const D = {
   caida: { pl: 'Naves caídas', f: 1, hace: 'Todavía le anda el lanzacohetes', mas: `Rompe tanques y Naves, para un solo lado. Alcanza con ${EDI.caida.desde} adentro; con ${EDI.caida.entran} tira el doble, y el segundo suma lo suyo. ${CLARA}` },
   fortin: { pl: 'Fortalezas', f: 1, hace: `Un cañón que tira a ${EDI.fortin.ran} m`, mas: `Lo sirven ${EDI.fortin.desde}. Con más adentro tira más seguido, y los otros tiran con lo suyo desde la muralla. El cañón no llega a menos de ${EDI.fortin.min} m. ${CLARA}` },
   // los de una sola facción: sin tecla ni foto, y en el juego de siempre no los nombra nadie. El nombre de cada una sale de su `propio.cosas`
-  age: { pl: 'Agentes', hace: '', mas: '' }, car: { pl: 'Cargueros', hace: '', mas: '' }, bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
+  // las que son unidades, hasta que tengan su retrato (`propio.unidades`) o su `dibujo`, van con el del Explorador o el del Fusilero de su facción
+  age: { pl: 'Hard Assets', hace: '', mas: '' }, car: { pl: 'Cargueros', foto: 3, hace: '', mas: '' }, cpi: { pl: 'Carpinchos', foto: 3, hace: '', mas: '' }, vig: { pl: 'Vigías', f: 1, foto: 3, hace: '', mas: '' }, ash: { pl: 'Ashigaru', foto: 3, hace: '', mas: '' }, tes: { pl: 'Testudos', foto: 3, hace: '', mas: '' }, tej: { pl: 'Tejones', foto: 3, hace: '', mas: '' },
+  con: { pl: 'Hijos del Cóndor', foto: 0, hace: '', mas: '' }, jia: { pl: 'Jiaolong', foto: 3, hace: '', mas: '' }, kib: { pl: 'Kibokos', foto: 3, hace: '', mas: '' }, ctn: { pl: 'Contenedores', foto: 3, hace: '', mas: '' },
+  bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
   // los del mar (plan/AGUA.md): sólo se ven en un mapa con agua. Sin foto: van con el dibujo de iconos.js. Las letras solas ya están todas repartidas: el Astillero va con Mayús+F, que tampoco usa ningún verbo de facción
   pesq: { pl: 'Pesqueros', t: 'R', hace: 'Junta en el mar', mas: `Va y viene solo entre un campo de mar y tu ${EDI.astillero.n} o tu faro, el que le quede más cerca. Trae ${MAR.carga} por viaje. No ocupa lugar, pero son ${letras(UNI.pesq.tope)} como mucho. No pelea: si le tiran se guarda en el ${EDI.astillero.n}, que además lo arregla.` },
@@ -69,7 +74,7 @@ const D = {
   sub: { pl: 'Submarinos', t: 'T', gana: 'crucero, astillero y pesquero', pierde: 'escolta y nave', hace: 'Escondido, no lo ven', mas: `El otro no lo ve ni le puede tirar, salvo a menos de ${ESCONDE.sub.ven.esc} m de una escolta, una nave o un astillero, o de ${ESCONDE.sub.todos} m de cualquiera. Cada torpedo tiene ${pc(ESCONDE.sub.tira)} de dejarlo a la vista ${ESCONDE.sub.queda} s. A tierra sólo le tira al ${EDI.astillero.n}.` },
   cru: { pl: 'Cruceros', t: 'F', gana: 'escolta, y lo que esté cerca de la costa', pierde: 'submarino y nave', hace: 'Castiga la costa de lejos', mas: `Tira a ${UNI.cru.ran} m${UNI.cru.ran > MURO ? ', más lejos que cualquier defensa' : ''}, pero no a menos de ${UNI.cru.min}. Es lento y a lo que vuela no le tira: que vaya con una escolta.` },
 };
-D.nav.mas = `Le tiran sólo ${lista([...Object.keys(UNI).filter((k) => UNI[k].aire), ...Object.keys(EDI).filter((k) => D[k] && EDI[k].aire)].map((k) => D[k].pl.toLowerCase()))}.`;
+D.nav.mas = `Le tiran sólo ${lista([...Object.keys(UNI).filter((k) => UNI[k].aire && !esSuya(k)), ...Object.keys(EDI).filter((k) => D[k] && EDI[k].aire)].map((k) => D[k].pl.toLowerCase()))}.`;
 /** Por índice de tipo: { clave, n, pl, f, foto, tecla, hace, mas, ...números de las tablas } */
 export const FICHA = TIPOS.map((k, t) => { const { t: tecla, ...d } = D[k]; return { clave: k, ...COSA[k], ...d, tecla, edif: N.edif[t] === 1, dmg: Math.round(N.dmg[t]) }; });
 /** Lo mismo, por clave, más las etapas y las mejoras. */

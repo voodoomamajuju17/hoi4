@@ -32,6 +32,7 @@ export const CONTRA = {
   cubierta:   { inf: 40, lig: 30, pes: 10, aire: 100, edif: 5, def: 5, casco: 8 },         // la de la Escolta: antiaérea que también barre la playa. Es la fila con la que se midió el plan del agua; la de arriba bajó después, para la torre y el Antiaéreo
   naval:      { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110, casco: 130 },     // la del Crucero: la de la Artillería, desde el agua
   torpedo:    { inf: 55, lig: 55, pes: 100, aire: 0, edif: 40, def: 0, casco: 140 },       // sólo a lo que está en el agua y al Astillero (`alMar`, en datos.js): lo de `inf` y `pes` es para el que va a flote
+  embiste:    { inf: 25, lig: 100, pes: 100, aire: 0, edif: 100, def: 100, casco: 0 },     // la del Ashigaru: el cuerpo. Pega según la velocidad con que choca (EMBISTE), y sólo al que toca. A un barco no llega (datos.js)
 };
 /* de: edificio del que sale · t: segundos · pob: lugar que ocupa · et: etapa desde la que se puede */
 export const UNI = {
@@ -44,8 +45,8 @@ export const UNI = {
   nav: { n: 'Nave', de: 'pista', $: { c: 50, h: 200, l: 200 }, t: 45, pob: 3, et: 3, hp: 630, bl: 'aire', arma: 'cohete', dmg: 62, cd: 2, ran: 32, v: 14 },
   bes: { n: 'Bestia', de: 'fabrica', $: { c: 300, h: 800, l: 600 }, t: 80, pob: 8, et: 4, unico: 1, hp: 5600, bl: 'pes', arma: 'demoledor', dmg: 300, cd: 2.4, ran: 40, area: 5, v: 5 },
   /* las de una sola facción (plan/facciones): con et 9 y sin edificio de donde salgan, en el juego de siempre no existen. El precio y desde cuándo lo dice cada ley (nucleo/propio) */
-  age: { n: 'Agente', de: null, $: { h: 80 }, t: 20, pob: 1, et: 9, unico: 1, hp: 200, bl: 'lig', arma: null, v: 10 },
-  car: { n: 'Carguero', de: null, $: { c: 30, h: 60 }, t: 30, pob: 1, et: 9, hp: 450, bl: 'lig', arma: null, v: 6 },
+  age: { n: 'Hard Asset', de: null, $: { h: 160 }, t: 25, pob: 1, et: 9, unico: 1, hp: 450, bl: 'lig', arma: null, v: 10 },
+  car: { n: 'Carguero', de: null, $: { h: 90 }, t: 30, pob: 1, et: 9, hp: 450, bl: 'lig', arma: null, v: 6 },
   bar: { n: 'Barcaza', de: null, $: { c: 100, h: 200 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'bala', dmg: 19, cd: .5, ran: 30, v: 7 },
   arp: { n: 'Arponera', de: null, $: { c: 110, h: 210 }, t: 35, pob: 4, et: 9, hp: 480, bl: 'lig', arma: 'cohete', dmg: 130, cd: 3, ran: 38, v: 7 },
   /* los del mar (plan/AGUA.md, parte 2). `et: 9`: en un mapa seco no existen; `mar`: la etapa desde la que salen donde hay agua · `tope`: cuántos se pueden tener */
@@ -57,6 +58,23 @@ UNI.sub = { n: 'Submarino', de: 'astillero', $: { c: 60, h: 160, l: 80 }, t: 36,
 UNI.cru = { n: 'Crucero', de: 'astillero', $: { c: 90, h: 300, l: 150 }, t: 50, pob: 3, et: 9, mar: 3, hp: 1100, bl: 'casco', arma: 'naval', dmg: 120, cd: 4.5, ran: 52, min: 16, area: 4, v: 5 };
 /* el Antitanque que se volvió antiaéreo (orden `mejorar`): no sale de ningún edificio, así que `$` y `t` son lo que cuesta y tarda el cambio, y `val` lo que vale entero */
 UNI.aer = { n: 'Antiaéreo', de: null, $: { c: 20, h: 30 }, val: 150, t: 6, pob: 1, et: 2, hp: 165, bl: 'inf', arma: 'antiaereo', dmg: 40, cd: 1.5, ran: 46, v: 4.2, aire: 1 };
+/* La unidad única de cada facción (plan/facciones/CONTRATO.md, 19.2; las hojas dicen el número con su ventaja puesta, acá va sin ella). `de: null` y `et: 9`: de dónde salen y desde cuándo lo dice la ley, en `suyas`. Todos los números, a ojo, salvo el blindaje del Contenedor: pesado, les ganaba de frente a Fusileros y Exploradores (EQUILIBRIO.md, pasada 10) */
+Object.assign(UNI, {
+  cpi: { n: 'Carpincho', de: null, $: { c: 60, h: 140 }, t: 35, pob: 2, et: 9, hp: 380, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 7 },
+  vig: { n: 'Vigía', de: null, $: { c: 60, h: 220, l: 60 }, t: 40, pob: 2, et: 9, hp: 400, bl: 'lig', arma: 'bala', dmg: 23, cd: .4, ran: 35, v: 3.5, aire: 1 },   // la del Nido, y como él también al aire
+  ash: { n: 'Ashigaru', de: null, $: { c: 60, h: 140, l: 60 }, t: 40, pob: 2, et: 9, hp: 654, bl: 'pes', arma: 'embiste', dmg: 270, cd: 9, ran: 4, v: 7.4 },   // `dmg`: a fondo, a los 8,5 m/s que anda con su ventaja. `ran`: hasta dónde llega la trompa; si tocó o no se mide con los cuerpos
+  tes: { n: 'Testudo', de: null, $: { c: 60, h: 180 }, t: 34, pob: 2, et: 9, hp: 1050, bl: 'lig', arma: 'bala', dmg: 7, cd: 1, ran: 22, v: 4.8 },   // la vida y el paso, medidos en peleas chicas (pruebas/propio/NRE.mjs): con 900, seis Fusileros y tres Antitanques atrás de él todavía perdían; a 5,5 los dejaba atrás en el camino y llegaba solo
+  tej: { n: 'Tejón', de: null, $: { c: 60, h: 160 }, t: 36, pob: 2, et: 9, hp: 420, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 7 },
+  con: { n: 'Hijo del Cóndor', de: null, $: { c: 37.5, h: 15, l: 22.5 }, t: 20, pob: 1, et: 9, hp: 165, bl: 'inf', arma: 'bala', dmg: 9.5, cd: 1, ran: 27, v: 4.6 },   // vienen de a cuatro: 150, 60 y 90
+  jia: { n: 'Jiaolong', de: null, $: { c: 60, h: 120 }, t: 38, pob: 2, et: 9, hp: 420, bl: 'lig', arma: 'bala', dmg: 2, cd: .5, ran: 30, v: 7 },   // un chorro de agua: cuenta como bala
+  kib: { n: 'Kiboko', de: null, $: { c: 60, h: 180 }, t: 38, pob: 2, et: 9, hp: 460, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 9 },
+  ctn: { n: 'Contenedor', de: null, $: { c: 80, h: 200 }, t: 45, pob: 3, et: 9, hp: 540, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 6 },
+});
+/**
+ * El que embiste (`F.pasa`). desde: m/s con los que un choque ya hace algo · por: lo que pega por cada m/s arriba de eso: a 8,5, 270, lo que aguanta un Explorador (los tres, de la hoja del Shogunato) · toca: metros entre los dos cuerpos con los que ya chocó · queda: con qué parte de la velocidad sigue
+ * lejos: hasta cuántos metros se aparta para volver a tomar carrera, contando desde la pared del otro: con lo que tarda en agarrar velocidad (`acel`, 2,4) precisa 15 m. Las tres últimas, a ojo
+ */
+export const EMBISTE = { desde: 2.5, por: 45, toca: .6, queda: .25, lejos: 19 };
 export const OBRA = { ayuda: .5 };              // lo que suma a una obra cada obrero después del primero
 /* t: segundos con un obrero; cada obrero más suma OBRA.ayuda · pob: cupo que da */
 export const EDI = {
@@ -90,7 +108,7 @@ export const EDI = {
   colonia: { n: 'Colonia', $: {}, val: 120, t: 1, et: 9, hp: 800, r: 6 },
   templo:  { n: 'Templo', $: { h: 90 }, t: 20, et: 9, hp: 700, r: 6 },
   andamio: { n: 'Andamio', $: {}, val: 100, t: 150, et: 9, hp: 400, r: 5 },
-  aldea:   { n: 'Aldea', $: { c: 60, h: 150 }, t: 35, et: 9, pob: 6, hp: 2000, r: 7, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
+  aldea:   { n: 'Aldea', $: { c: 40, h: 100 }, t: 35, et: 9, pob: 6, hp: 2000, r: 7, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
   /* el del mar (plan/AGUA.md, parte 3): sólo donde hay agua (`mar`, la etapa), y le tira nada más que a lo que está en el agua. Sin `peso`: a la tropa de tierra no le hace nada */
   astillero: { n: 'Astillero', $: { h: 150 }, t: 30, et: 9, mar: 1, hp: 2400, r: 6, arma: 'perforante', dmg: 70, cd: 2, ran: 40 },
 };
@@ -163,7 +181,7 @@ export const GALON = { dano: [1, 1.2, 1.4], aguante: [1, 1.15, 1.3], uno: 2, dos
 export const REPARAR = { cuesta: .15, ritmo: .01, calma: 8, centro: { ritmo: .4, calma: 20 } };      // lo que cuesta reparar entero, vida por segundo por obrero, segundos sin que le peguen para empezar · centro: el Centro va a esa parte del ritmo y espera más: si no, al que lo golpea y se va lo recibe entero en minuto y medio
 
 /** Para probar variantes sin tocar el archivo: AJ='{"CONVOY.cada":90}' por entorno. */
-const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, OCUPA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR, ESCONDE };
+const TODO = { OBRA, CRECE, CENTROS, TRUEQUE, CAJA, JUNTA, CAMPOS, CONTRA, UNI, EDI, ETAPAS, MEJORAS, SUBE, PUEBLO, REFUGIO, CURA, SUPER, BATALLON, CONVOY, DEFENSAS, COBIJO, BARRICADA, OCUPA, DOMINIO, CAMPO, RINDE, VUELVE, BONO, BUNKER, GUARNICION, GENERAL, GALON, REPARAR, MAR, ESCONDE, EMBISTE };
 for (const [k, v] of Object.entries(globalThis.AJ ?? {})) { if (k === 'POB' || k === 'HERR') continue; const p = k.split('.'); let o = TODO; while (p.length > 1) o = o[p.shift()]; if (o === TODO || !(p[0] in o)) throw new Error('no existe ' + k); o[p[0]] = v; }
 /** Lo que vale cada cosa: la suma de lo que cuesta. */
 export const vale = (d) => (d.c ?? 0) + (d.h ?? 0) + (d.l ?? 0);

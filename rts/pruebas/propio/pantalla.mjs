@@ -27,14 +27,14 @@ const mapa = estepa(1), nueva = (propio, facs = ['EFE', 'ASC']) => { const P = n
 
 /* ------------------------------------------------ en node */
 const FIJAS = 'AMSGXQPOCBZHY';                         // las letras de siempre, con la Y del grupo
-/** Todo lo que se puede apretar en el mismo momento, para cada edificio y para los obreros: ninguna letra dos veces. */
+/** Todo lo que se puede apretar en el mismo momento, para cada edificio y para los obreros: ninguna letra dos veces. El verbo que `funda` lo mismo que el menú de los obreros lleva su misma letra: es la misma orden. */
 function letras(P, b, quien) {
-  const V = verbos(P, b).map((v) => v.tecla), ve1 = (de, L) => { const K = [...FIJAS, ...V, ...L.map((k) => teclaEn(P, b, k)).filter(Boolean)], R = K.filter((x, i) => K.indexOf(x) !== i); igual(`${quien}, ${de}: ninguna letra pisa a otra`, R, []); };
+  const V = verbos(P, b), ve1 = (de, L) => { const K = [...FIJAS, ...V.filter((v) => !v.funda || !L.includes(v.funda)).map((v) => v.tecla), ...L.map((k) => teclaEn(P, b, k)).filter(Boolean)], R = K.filter((x, i) => K.indexOf(x) !== i); igual(`${quien}, ${de}: ninguna letra pisa a otra`, R, []); };
   ve1('con obreros', obrasDe(P, b)); for (const k of Object.keys(EDI)) if (TIPOS.includes(k)) { const e = P.crea(b, k, P.mapa.bases[b].x + 40, P.mapa.bases[b].z + 40); P.obra[e] = 1; ve1(`con ${k}`, sacaDe(P, b, e)); P.vivo[e] = 0; P._listas?.(); }
 }
 {
   const P = nueva(1); igual('con la ley común, los edificios de siempre', obrasDe(P, 0), OBRAS); const Q = nueva(0); igual('sin el modo no hay verbos', verbos(Q, 0), []);
-  for (const k of TIPOS) if (EDI[k] && !['pueblo'].includes(k) && !EDI[k].mar) { /* lo del mar no existe en un mapa seco: va más abajo, en El Estrecho */ const e = P.crea(0, k, 0, 0); P.obra[e] = 1; igual(`y de ${k} sale lo de siempre`, sacaDe(P, 0, e), SACA[k] ?? []); P.vivo[e] = 0; }
+  for (const k of TIPOS) if (EDI[k] && !['pueblo'].includes(k) && !EDI[k].mar) { /* lo del mar no existe en un mapa seco: va más abajo, en El Estrecho */ const e = P.crea(0, k, 0, 0); P.obra[e] = 1; igual(`y de ${k} sale lo de siempre, y al final la suya`, sacaDe(P, 0, e), [...SACA[k] ?? [], ...Object.keys(P.ley[0].suyas).filter((u) => P.ley[0].suyas[u].de === k)]); P.vivo[e] = 0; }
   letras(nueva(1), 0, 'la común');
 }
 { /* El Estrecho: el faro quedó del otro lado del agua. Con la ley de todas el rótulo dice cómo se llega: con un Astillero la tropa cruza sola, y las Naves vuelan. Sin Astillero, el de a pie no llega. Los de tierra firme y la Estepa, como siempre */
@@ -112,7 +112,7 @@ async function conModo(nav, web, M) {
   await p.click('[data-op=propio] [data-v="0"]'); ve(a + 'con las iguales, el inicio dice lo de siempre', await p.isVisible('[data-v=inicio] .reglas') && !(await p.isVisible('.tarjeta-fac'))); await p.click('[data-op=propio] [data-v="1"]'); ve(a + 'y se puede volver', await p.isVisible('.tarjeta-fac'));
   await empieza(p); igual(a + 'la partida va con las leyes', await p.evaluate(() => arenero.j.P.conLey), 1); await cuadro(p, 4);
   /* al empezar */
-  ve(a + 'arriba, lo que falta de tregua', /^tregua 2:\d\d$/.test(await p.getAttribute('.hora', 'data-abren')), await p.getAttribute('.hora', 'data-abren')); { const S = await p.evaluate(() => AVISOS_); ve(a + 'y lo dice un aviso', S.some((t) => t.includes('Tregua: hasta las 2:30')), S); } igual(a + 'la radio saluda, con quien la dice', await p.textContent('.dice'), 'El puesto Cuadrillas listas. A cavar.'); ve(a + 'sin guía ni consejos', !(await p.isVisible('.guia')) && !(await p.isVisible('.consejo')));
+  ve(a + 'arriba, lo que falta de tregua', /^tregua 2:\d\d$/.test(await p.getAttribute('.hora', 'data-abren')), await p.getAttribute('.hora', 'data-abren')); { const S = await p.evaluate(() => AVISOS_); ve(a + 'y lo dice un aviso', S.some((t) => t.includes('Tregua: hasta las 2:30')), S); } igual(a + 'la radio saluda, con quien la dice', await p.textContent('.dice'), 'El puesto Cuadrillas listas. A cavar.'); igual(a + 'la guía sale también con estas reglas, y cuenta lo que hay', [await p.isVisible('.guia'), /undefined|NaN/.test(await p.textContent('.guia'))], [true, false]);
   await p.evaluate(() => { for (const x of arenero.hud.lista) x.e.style.transition = ''; }); await foto('arranca');
   await p.keyboard.press('p'); await p.evaluate(() => { arenero.hud.lista.forEach((a) => a.e.remove()); arenero.hud.lista.length = 0; });   // en pausa se manda igual, y nada se mueve mientras se mide
   /* el lugar del botón: siempre el mismo, sin tapar nada */

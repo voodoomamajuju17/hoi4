@@ -20,9 +20,9 @@ import { atraque, recibe } from '../nucleo/agua/pesca.js';
 import { planea, deFrente, vallaEn, resguarda } from '../nucleo/cobijo.js';
 import { mudan } from '../nucleo/ordenes.js';
 import { libres, pueden, adentroDe, rumboA } from '../nucleo/ocupa.js';
-import { esMejora, POR, TAPA, pc, plu, recursos } from './fichas.js';
+import { esMejora, POR, pc, plu, recursos } from './fichas.js';
 import { Verbos } from './verbo.js';
-import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma, cuarto, alOtroLado } from './ley.js';
+import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma, cuarto, alOtroLado, dondeTapa, cuantoTapa } from './ley.js';
 import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma, CAMPO } from './razones.js';
 
 const MAC = /Mac|iP(hone|ad)/.test(globalThis.navigator?.platform ?? '');
@@ -557,7 +557,7 @@ export class Entrada {
   /** Con gente de a pie elegida y el cursor en un lugar que cubre: lo marca y dice cuánto. */
   _abrigo(quieta) {
     const P = this.P, s = this.seleccion, m = this.modo, suya = this.uno >= 0 && (F.linea[P.tipo[this.uno]] || F.zanja[P.tipo[this.uno]]) && P.bando[this.uno] === this.mio && P.obra[this.uno] >= 1, si = !quieta && s.n && s.edificio < 0 && P.mapa.cobijo && (this.uno < 0 || suya) && !(this.campo >= 0) && this.encima && this.adentro && !this.medio && !this.izq && !this.der && (!m || m === 'mover' || m === 'avanzar') && s.lista().some((i) => F.inf[P.tipo[i]] && F.arma[P.tipo[i]]), p = !si ? null : suya ? this._alLado(this.uno) : this.camara.suelo(this.px, this.py), que = p ? resguarda(P, this.mio, p.x, p.z) : '';
-    this.marcas.abrigo?.(que ? { x: p.x, z: p.z, que, v: que === 'barricada' ? vallaEn(P, p.x, p.z, COBIJO.atras + 1) : -1 } : null); if (que) this.hud?.rotulo?.(`Cubre ${pc(que === 'barricada' ? COBIJO.barricada : COBIJO.natural)}: ${TAPA[que]}`, this.px, this.py, 'bien'); else if (this.cubria && !this.base) this.hud?.rotulo?.(null); return (this.cubria = !!que);
+    this.marcas.abrigo?.(que ? { x: p.x, z: p.z, que, v: que === 'barricada' ? vallaEn(P, p.x, p.z, COBIJO.atras + 1) : -1 } : null); if (que) this.hud?.rotulo?.(`Cubre ${pc(cuantoTapa(P, p.x, p.z, que))}: ${dondeTapa(P, que)}`, this.px, this.py, 'bien'); else if (this.cubria && !this.base) this.hud?.rotulo?.(null); return (this.cubria = !!que);
   }
   /** El campo que hay bajo el cursor, o el de la Huerta si está sobre una. */
   _miraCampo(quieta) {

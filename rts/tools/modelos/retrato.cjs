@@ -1,8 +1,9 @@
 /**
  * Para mirar una unidad recién convertida, y para pegar los retratos en la tira de su facción.
- *   NODE_PATH=$(npm root -g) node tools/modelos/retrato.cjs HSN bes[,obr] [--en carpeta] [--a salida.png] [--tira [carpeta]]
+ *   NODE_PATH=$(npm root -g) node tools/modelos/retrato.cjs HSN bes[,obr] [--en carpeta] [--a salida.png] [--tira [carpeta]] [--suyas]
  * Por unidad sale una fila: el retrato, de atrás, desde arriba, y como se ve jugando a 110 m sobre trigo y sobre pasto (en una pantalla de 768 de alto; a los de a pie, además, agrandados tres veces).
  * `--en`: la carpeta de convertir.mjs --en; si no, public/unidades. `--tira`: además pega los retratos de todos los tipos pedidos, transparentes y de 184×138, cada uno en su lugar de public/img/<XXX>.webp (o de la copia que haya en esa carpeta).
+ * `--suyas`: las que sólo tiene esa facción (`propio.unidades`): pega los retratos de los tipos pedidos, en ese orden, en una tira nueva, public/img/<XXX>_u.webp.
  * Los de a pie van de la cintura para arriba, que enteros son un palito en un botón de 48 puntos. Lo que da igual a lo que estaba no se toca.
  */
 const { chromium } = require('playwright'), fs = require('node:fs'), os = require('node:os'), path = require('node:path'), { execFileSync } = require('node:child_process');
@@ -40,6 +41,12 @@ if tira != '-':
             if e < 0.6: break
         open(tira, 'wb').write(b); print('nuevos:', ', '.join(otros), '(calidad %d, %d KB; lo que no cambia se corre %.1f de 255)' % (de, len(b) // 1024, e))
 `;
+const SUYAS = `import sys
+from PIL import Image
+sale, *F = sys.argv[1:]; o = Image.new('RGBA', (184 * len(F), 138))
+for k, f in enumerate(F): o.paste(Image.open(f).convert('RGBA').resize((184, 138), Image.LANCZOS), (184 * k, 0))
+o.save(sale, 'WEBP', quality=88, method=6)
+`;
 (async () => {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'retrato-')); await require(path.join(rts, 'node_modules/esbuild')).build({ entryPoints: [path.join(__dirname, 'retrato.js')], bundle: true, format: 'iife', outfile: path.join(tmp, 'r.js'), logLevel: 'warning', nodePaths: [path.join(rts, 'node_modules')] });
   const b = await chromium.launch(), p = await b.newPage(), F = []; p.on('pageerror', (e) => console.log('[falla]', e.stack.slice(0, 600)));
@@ -47,9 +54,9 @@ if tira != '-':
   try {
     await p.goto('http://banco/'); await p.waitForFunction('window.listo', null, { timeout: 60000 });
     for (const t of tipos.split(',')) {
-      console.log(`${fac}_${t}`, JSON.stringify(await p.evaluate(([f, t]) => pone(f, t), [fac, t]))); const juega = { giro: 0.8, alza: 0.95, dist: 110 }, trigo = 0xb98f3c, pasto = 0x4f5a2c, G = t === 'obr' || t === 'fus' || t === 'at' ? [100, 48] : [300, 145];   // a los de a pie, que son de 22 puntos, se los agranda tres veces
-      for (const [w, h, o] of [[368, 276, t === 'fus' || t === 'at' ? MEDIO : {}], [292, 276, { giro: 3.6, alza: 0.45 }], [250, 276, { giro: 0, alza: 1.5 }], [...G, { ...juega, piso: trigo }], [80, 145, { ...juega, piso: trigo }], [...G, { ...juega, piso: pasto }], [80, 145, { ...juega, piso: pasto }]]) { const f = path.join(tmp, F.length + '.png'); fs.writeFileSync(f, Buffer.from((await p.evaluate(([w, h, o]) => saca(w, h, o), [w, h, o])).split(',')[1], 'base64')); F.push(f); }
+      console.log(`${fac}_${t}`, JSON.stringify(await p.evaluate(([f, t]) => pone(f, t), [fac, t]))); const juega = { giro: 0.8, alza: 0.95, dist: 110 }, trigo = 0xb98f3c, pasto = 0x4f5a2c, PIE = ['fus', 'at', 'con'].includes(t), G = PIE || t === 'obr' ? [100, 48] : [300, 145];   // a los de a pie, que son de 22 puntos, se los agranda tres veces
+      for (const [w, h, o] of [[368, 276, PIE ? MEDIO : {}], [292, 276, { giro: 3.6, alza: 0.45 }], [250, 276, { giro: 0, alza: 1.5 }], [...G, { ...juega, piso: trigo }], [80, 145, { ...juega, piso: trigo }], [...G, { ...juega, piso: pasto }], [80, 145, { ...juega, piso: pasto }]]) { const f = path.join(tmp, F.length + '.png'); fs.writeFileSync(f, Buffer.from((await p.evaluate(([w, h, o]) => saca(w, h, o), [w, h, o])).split(',')[1], 'base64')); F.push(f); }
     }
   } finally { await b.close(); }
-  process.stdout.write(execFileSync('python3', ['-c', PEGAR, sale, tira ? path.join(tira, fac + '.webp') : '-', JSON.stringify(Object.fromEntries(tipos.split(',').map((t) => [t, LUGAR[t]]))), ...F])); fs.rmSync(tmp, { recursive: true }); console.log(sale);
+  process.stdout.write(execFileSync('python3', ['-c', PEGAR, sale, tira ? path.join(tira, fac + '.webp') : '-', JSON.stringify(Object.fromEntries(tipos.split(',').map((t) => [t, LUGAR[t]]))), ...F])); if (arg.includes('--suyas')) { const f = path.join(rts, 'public/img', fac + '_u.webp'); execFileSync('python3', ['-c', SUYAS, f, ...F.filter((_, k) => k % 7 === 0)]); console.log(f); } fs.rmSync(tmp, { recursive: true }); console.log(sale);
 })().catch((e) => { console.error(e); process.exit(1); });

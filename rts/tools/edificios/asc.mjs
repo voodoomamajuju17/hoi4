@@ -1,5 +1,5 @@
 /** Edificios de la Comuna: chapa blanca, pizarra y rojo; todo en planos rectos, sobre patas o plataformas. El frente mira a +z. */
-import { azar, baliza, cajon, cano, escalera, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, ventilador } from './muebles.mjs';
+import { baliza, cajon, cano, escalera, lugar, mastil, parapeto, poli, reticulado, ronda, tambor, ventilador } from './muebles.mjs';
 import { aviso, chorrea, COMUN, dado, grilla, hex, linea, mezcla, mod, nubes, por, saltada, suave } from './pintura.mjs';
 const { abs, min, max, sin, cos, hypot, PI } = Math;
 
@@ -149,65 +149,6 @@ export const PLANOS = {
     for (const s of [-1, 1]) p.en(lugar(s * 2.45, 0, -1.9), (o) => { o.pone('pizarra').caja(-0.3, 0.1, -0.3, 0.3, 1.7, 0.3); baliza(p, 0, 1.7, 0, 0.15); }); arma('obus', [0, 1, 0], 1.18);
   },
 };
-
-/** Un armario de cómputo acostado sobre z: el lomo oscuro con aros blancos y, en cada tramo, las rejas por donde se ve si está al rojo. `rejas` junta lo que se prende, para que vaya todo en una parte. */
-function armario(p, x, z0, z1, w, y, h, rejas) {
-  const a = w / 2, c = 0.42, L = (d) => [[-a - d, y], [-a - d, y + h - c], [-a + c - d * 0.4, y + h + d], [a - c + d * 0.4, y + h + d], [a + d, y + h - c], [a + d, y]], n = 4, q = (i) => z0 + ((z1 - z0) * i) / n;
-  p.en(lugar(x, 0, 0), (o) => { o.pone('pizarra', { tono: 0.9 }).perfil(L(0), z0, z1, { suave: 0 }); for (let i = 0; i <= n; i++) o.pone(i % n ? 'gajo' : 'bando').perfil(L(i % n ? 0.09 : 0.14), q(i) - (i % n ? 0.11 : 0.2), q(i) + (i % n ? 0.11 : 0.2), { suave: 0 }); o.pone('pizarra', { tono: 0.75 }).tapa(L(-0.13).map(([a, b]) => [a, Math.max(b, y + 0.12), z1 + 0.215]).reverse()); });
-  // las rejas del lomo y las de la cara de adelante, de a tres listones
-  rejas.push(() => p.en(lugar(x, 0, 0), (o) => { for (let i = 0; i < n; i++) { const b = q(i) + 0.3, e = (q(i + 1) - q(i) - 0.6) / 3; for (let k = 0; k < 3; k++) { const s = b + e * k + 0.05, t = b + e * (k + 1) - 0.05, u = y + h + 0.025; o.cartel([-a + c + 0.04, u, t], [a - c - 0.04, u, t], [a - c - 0.04, u, s], [-a + c + 0.04, u, s]); for (const m of [-1, 1]) { const A = [m * (a + 0.02), y + h - c - 0.02], B = [m * (a + 0.02), y + h - c - 1.5], r = m > 0 ? [t, s] : [s, t]; o.cartel([B[0], B[1], r[0]], [B[0], B[1], r[1]], [A[0], A[1], r[1]], [A[0], A[1], r[0]]); } } }
-    for (let k = 0; k < 7; k++) { const u = y + 0.35 + k * 0.42; o.cartel([-a + 0.3, u, z1 + 0.235], [a - 0.3, u, z1 + 0.235], [a - 0.3, u + 0.27, z1 + 0.235], [-a + 0.3, u + 0.27, z1 + 0.235]); } }));
-}
-/** Aspas que no paran, haya cola o no: el aire de los armarios. */
-function aspas(p, x, y, z, r, v) {
-  p.en(lugar(x, y, z), (o) => { o.pone('bando').torno([[r * 1.14, 0], [r * 1.14, 0.34], [r * 0.94, 0.34], [r * 0.94, 0.1]], 10, { suave: 20 }); o.pone('viga', { tono: 0.5 }).torno([[r * 0.94, 0.12], [0, 0.12]], 10); });
-  p.parte('gira', [x, y, z], () => p.en(lugar(x, y + 0.22, z), (o) => { o.pone('gajo', { tono: 1.2 }); for (let i = 0; i < 4; i++) o.en(lugar(0, 0, 0, { gy: (i * PI) / 2 }), (q) => q.en(lugar(r * 0.47, 0, 0, { gx: 0.42 }), (w) => w.caja(-r * 0.4, -0.02, -r * 0.18, r * 0.4, 0.03, r * 0.18))); }), { eje: 1, v });
-}
-
-/** Los que sólo salen con sus reglas (convertir.mjs los guarda aparte, en ASC_p.json, con las mismas pinturas). Los dos primeros pisan a los de siempre: donde iría una Vivienda va el Datacenter, y donde iría una Huerta, el Desguace. */
-export const PROPIOS = {
-  /** El Datacenter: tres armarios de cómputo en fila, dos torres de enfriamiento y la cabina del turno. Lo que se prende son las rejas: al rojo, se ve de arriba y de costado. */
-  vivienda(p) {
-    p.pone('piso').losa(8.5, 8.5, 0.2, { n: 4, borde: 'pizarra' }); p.pone('metal').caja(-3.95, 0.15, -3.9, 2.05, 0.6, 2.35, { bisel: 0.08, sin: 'y-' });
-    const R = []; for (const x of [-3.1, -0.95, 1.2]) armario(p, x, -3.45, 2, 1.36, 0.6, 3.75, R); p.parte('carga', [0, 0.5, 0], () => { p.pone('vidriera', { tono: 0.8 }); R.forEach((f) => f()); }, { v: 4 });
-    // el conducto de atrás, con sus aspas, que junta a los tres
-    p.pone('gajo').caja(-3.7, 3.1, -4.05, 1.8, 4.75, -2.95, { bisel: 0.16 }); for (const x of [-2.75, -0.95, 0.85]) aspas(p, x, 4.75, -3.5, 0.48, 6 + x * 0.3);
-    // torres de enfriamiento: de acá sale el vapor
-    const torre = (x, z, r, h) => p.en(lugar(x, 0.2, z), (o) => { o.pone('gajo').torno([[r, 0], [r * 0.74, h * 0.55], [r * 0.72, h * 0.75], [r * 0.84, h]], 10); o.pone('bando').torno([[r * 0.75, h * 0.7], [r * 0.85, h * 0.9]], 10); o.pone('pizarra').torno([[r * 0.84, h - 0.02], [r * 0.93, h + 0.12], [r * 0.7, h + 0.12], [r * 0.62, h * 0.82], [0, h * 0.8]], 10, { suave: 20 }); }); torre(3.1, -2.75, 1.15, 6.2); torre(3.2, -0.35, 1, 5);
-    p.pone('rojo'); cano(p, [[2, 1.1, -2.75], [3.1, 1.1, -2.75]], 0.17, 5); cano(p, [[2, 1.1, -0.35], [3.2, 1.1, -0.35]], 0.17, 5);
-    // la cabina: una persona de turno, y la puerta
-    p.pone('ventana', { ajusta: true }).caja(2.45, 0.2, 1.5, 4.05, 2.4, 3.7, { sin: 'y-y+' }); p.pone('pizarra').caja(2.35, 2.35, 1.4, 4.15, 2.6, 3.8); placa(p, 2.65, 1.7, 3.85, 3.5, 2.6); p.pone('porton').cartel([2.75, 0.22, 3.73], [3.75, 0.22, 3.73], [3.75, 1.9, 3.73], [2.75, 1.9, 3.73]); baliza(p, 2.55, 2.6, 1.6, 0.17); baliza(p, 1.2, 4.42, 1.75, 0.15);
-    p.pone('aviso').caja(-3.9, 0.18, 2.75, 2, 0.24, 3.3); mastil(p, -3.8, 0.2, 3.8, 5, { ancho: 1.4, caida: 0.85, tela: 'estandarte', palo: 'gajo', r: 0.06 });
-  },
-  /** El Desguace: un patio con su prensa y los cubos ya hechos. La chatarra del medio y la grúa van sueltas, porque una se gasta y la otra trabaja: ver `chatarra` y `pluma`. */
-  huerta(p) {
-    p.pone('piso', { tono: 0.72 }).losa(11.7, 11.7, 0.12, { n: 5, hondo: 0.8, bisel: 0.15, borde: 'pizarra' }); p.pone('aviso'); for (const [a, b, c, d] of [[-3.1, 5.3, 3.1, 5.62], [-3.1, -5.62, 3.1, -5.3], [5.3, -3.1, 5.62, 3.1], [-5.62, -3.1, -5.3, 3.1]]) p.caja(a, 0.1, b, c, 0.17, d, { sin: 'y-' });
-    p.pone('metal', { tono: 0.6 }).tronco(poli(12, 3.3), [[0.1, 0], [0.18, 0.08]], { sin: 'y-' });          // la chapa gastada donde se tira todo
-    // la prensa: boca negra, pistón y la cinta con los cubos
-    p.en(lugar(-4.5, 0, -4.5, { gy: PI / 4 }), (o) => { o.pone('gajo').caja(-1.12, 0.1, -1, 1.12, 2.7, 0.8, { bisel: 0.2 }); o.pone('pizarra').caja(-0.8, 0.5, 0.66, 0.8, 1.9, 0.95); o.pone('aviso').caja(-0.94, 1.9, 0.7, 0.94, 2.2, 1.02); o.pone('bando').caja(-1, 2.7, -0.88, 1, 2.86, 0.45); o.pone('metal'); for (const s of [-0.6, 0.6]) o.barra([s, 2.8, -0.3], [s, 4.1, -0.3], 0.15, 6); o.pone('pizarra').caja(-0.95, 4, -0.7, 0.95, 4.4, 0.1); });
-    aspas(p, -5.2, 2.86, -4.55, 0.36, 5);
-    const cubo = (x, y, z, a, gy, c) => p.en(lugar(x, y, z, { gy }), (o) => o.pone(c, { tono: 0.85 }).caja(-a / 2, 0, -a / 2, a / 2, a * 0.8, a / 2, { bisel: 0.06 })); cubo(-4.9, 0.12, 4.2, 1.1, 0.1, 'metal'); cubo(-3.8, 0.12, 4.75, 1.05, -0.15, 'rojo'); cubo(-4.75, 0.12, 5.15, 0.8, 0.5, 'zinc'); cubo(-4.45, 0.97, 4.5, 1, 0.3, 'zinc');
-    // el pie de la grúa y su tablero
-    p.en(lugar(4.4, 0.1, -4.4), (o) => { o.pone('pizarra').tronco(poli(8, 1.15), [[0, 0], [0.5, 0.15]]); o.pone('bando').tronco(poli(8, 0.8), [[0.5, 0], [0.85, 0.1]]); }); p.pone('panel').caja(4.2, 0.1, 4.1, 5.4, 1.5, 5.2, { bisel: 0.12 }); placa(p, 4.35, 4.25, 5.25, 5.05, 1.5); baliza(p, 4.8, 1.58, 4.65, 0.15);
-    for (const [x, z] of [[-5.6, 5.6], [5.6, 5.6], [5.6, -5.6]]) mastil(p, x, 0, z, 2.6, { ancho: 0.95, caida: 0.6, tela: 'bando', palo: 'gajo', r: 0.05 });
-  },
-  /** Un montón de chatarra, de dos metros y medio: máquinas rotas de las que se reconoce algo. Va en tres, que se achican de a uno a medida que se saca. */
-  chatarra(p) {
-    const r = azar(2041), en = (a, b) => a + r() * (b - a), CH = ['zinc', 'metal', 'panel', 'pizarra', 'rojo', 'zinc', 'viga']; p.pone('metal', { tono: 0.5 }).torno([[2.1, -0.1], [1.75, 0.5], [1, 1.05], [0, 1.3]], 9, { suave: 0 });
-    for (let i = 0; i < 34; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.6) / 34) * 1.95, y = 1.4 - q * 0.7, c = CH[i % 7]; p.en(lugar(sin(a) * q, Math.max(0.05, y), cos(a) * q, { gy: r() * 6, gx: en(-0.6, 0.6), gz: en(-0.6, 0.6) }), (o) => { o.pone(c, { tono: en(0.75, 1.1) }); if (i % 3) o.caja(-en(0.35, 0.8), -0.05, -en(0.3, 0.6), en(0.35, 0.8), en(0.03, 0.26), en(0.3, 0.6), { sin: 'y-' }); else o.barra([-en(0.5, 1), 0, 0], [en(0.5, 1), 0.1, 0], en(0.07, 0.15), 5); }); }
-    for (const [x, y, z, gx, gz] of [[1.35, 0.45, 0.9, 1.2, 0.2], [-1.5, 0.4, 0.5, 0.4, 1.1], [0.2, 0.55, -1.7, 1.5, 0.4]]) p.en(lugar(x, y, z, { gx, gz }), (o) => o.pone('pizarra', { tono: 0.6 }).torno([[0.24, -0.16], [0.5, -0.16], [0.55, 0], [0.5, 0.16], [0.24, 0.16], [0.24, -0.16]], 9, { suave: 40 }));
-    // una torreta con su caño y dos vigas que asoman: la silueta
-    p.en(lugar(-0.3, 1.3, 0.2, { gx: -0.35, gy: 0.7, gz: 0.25 }), (o) => { o.pone('panel', { tono: 0.62 }).tronco(poli(6, 0.85), [[-0.1, 0], [0.45, 0.22]]); o.pone('metal').barra([0, 0.2, 0.5], [0, 0.35, 2.1], 0.11, 6); }); p.pone('rojo'); p.barra([0.7, 0.3, -0.6], [1.15, 2.45, -0.95], 0.1, 4); p.barra([-0.9, 0.3, -0.8], [-1.5, 2.1, -1], 0.09, 4);
-  },
-  /** La pluma de la grúa, con el imán colgando a 4 m del eje. Mira a +z y apoya en su pie. */
-  pluma(p) {
-    p.pone('bando').tronco([[-0.42, -0.42], [0.42, -0.42], [0.42, 0.42], [-0.42, 0.42]], [[0.8, 0], [4.6, 0.12]]); p.pone('gajo').caja(-0.62, 3.1, -0.15, 0.62, 4.2, 0.95, { bisel: 0.12 }); p.pone('vidriera').cartel([-0.45, 3.3, 0.97], [0.45, 3.3, 0.97], [0.45, 4, 0.97], [-0.45, 4, 0.97]); p.pone('rojo'); reticulado(p, [0, 4.55, -1.3], [0, 5.9, 5.5], 0.5, 1, 0.06); p.pone('pizarra').caja(-0.5, 4, -1.9, 0.5, 4.9, -1.1);
-    p.pone('metal').barra([0, 4.6, 0], [0, 6.35, 0.6], 0.07, 4); p.barra([0, 6.35, 0.6], [0, 5.95, 5.3], 0.03, 3); p.barra([0, 3.1, 5.3], [0, 5.85, 5.3], 0.04, 3); p.en(lugar(0, 2.75, 5.3), (o) => { o.pone('pizarra').torno([[0.75, 0], [0.75, 0.22], [0.35, 0.42], [0, 0.42]], 9, { suave: 20 }); o.pone('metal').torno([[0, 0.01], [0.72, 0.01]], 9); }); p.pone('zinc', { tono: 0.9 }).en(lugar(0.1, 2.5, 5.3, { gx: 0.3, gz: 0.2, gy: 0.5 }), (o) => o.caja(-0.5, -0.12, -0.35, 0.55, 0.16, 0.4)); baliza(p, 0, 5.95, 5.5, 0.12);
-  },
-};
-/** Desde dónde se saca la foto de cada uno (tira.cjs). El Desguace, con lo que en el juego le pone vista/propio/ASC.js. */
-const MONTON = [[0.3, 0.1, -1.35, 1.08], [2.3, -1.4, 0.75, 1], [4.4, 1.35, 0.85, 0.94]];
-export const FOTO = { vivienda_p: { giro: 0.55, alza: 0.55 }, huerta_p: { giro: 0.6, alza: 0.62, con: [...MONTON.map(([giro, x, z, esc]) => ['chatarra', x, z, { giro, esc }]), ['pluma', 4.4, -4.4, { giro: -0.8 }]] } };
 
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): caja blanca de paneles con la franja roja y el panel solar. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('panel').caja(-1.5, 0, -1.5, 1.5, 3.4, 1.5, { bisel: 0.25 }); o.pone('rojo').caja(-1.56, 2.3, -1.56, 1.56, 2.85, 1.56, { sin: 'y-y+' }); o.pone('solar').en(lugar(0, 3.55, 0, { gx: 0.35 }), (q) => q.caja(-1.2, 0, -1.0, 1.2, 0.08, 1.0, { sin: '' })); o.pone('metal').barra([1.1, 3.4, -1.1], [1.1, 6.0, -1.1], 0.05, 4); o.fino(() => o.pone('porton').cartel([-0.5, 0, 1.52], [0.5, 0, 1.52], [0.5, 1.9, 1.52], [-0.5, 1.9, 1.52])); };

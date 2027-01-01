@@ -2,13 +2,14 @@
  * Lo que cada facción hace mejor: los números de las diez, juntos, en `TABLA`. Están siempre puestos y no hay que tocar nada: el poder (la W) y la unidad única van aparte, en la ley de cada una. Por qué son éstos: plan/facciones/FACCIONES.md, parte 2; lo medido y cada valor que se probó: EQUILIBRIO.md.
  * A ninguna le falta nada: esto sólo multiplica lo de tablas.js. El que escribe la ley de una pone `ventaja: VENTAJA.XXX`, y si tiene `da`, `da: SOLAS.XXX.da`; mientras llame a `COMUN.cosa` y a `COMUN.segundo`, el resto sale solo.
  * Quién lee cada cosa: `vida` y `grado`, partida.js · `pega`, combate.js · `anda`, reglas.js (es el `freno` con el que arranca cada vuelta: el que frena o apura multiplica) · `precio tarda et entra regala`, la ley común · `trueque`, ordenes.js
- * No está en la lista de leyes: para medir la ventaja sola, sin el poder, `node tools/cruces.mjs NAS+solo=1 COMUN`.
+ * La llevan puesta las diez de index.js. Para medirla sola, sin el poder, `node tools/cruces.mjs NAS+solo=1 COMUN`.
  */
 import { REC, TIPOS, UNI, EDI, MEJORAS } from '../datos.js';
 import { COMUN, congela } from './comun.js';
 
 const PIE = ['fus', 'at', 'aer'], RUEDA = ['exp', 'tan', 'art', 'bes'], TIERRA = [...PIE, ...RUEDA], TROPA = [...TIERRA, 'nav'], DEFENSA = ['nido', 'canon', 'anti'], OBRA = Object.keys(EDI), SUBE = Object.keys(MEJORAS);
-const BARCO = [];                            // la flota es igual para las diez (plan/AGUA.md, parte 9) y acá no hay ninguno: Alta Mar los pondrá. Lo de tierra no sube al barco: por eso TROPA se escribe a mano y no sale de «todo lo que tiene arma»
+const BARCO = ['esc', 'sub', 'cru'];         // los de guerra (plan/AGUA.md, parte 9). Lo de tierra no sube al barco: por eso TROPA se escribe a mano y no sale de «todo lo que tiene arma»
+// La única de cada una se suma a mano donde le toca (`ash`, `tes`, `jia` y `ctn`; CONTRATO.md, 19.2): la que no está en ningún renglón no lleva la ventaja, y eso lo mira pruebas/propio/ventajas.mjs
 const por = (L, v) => Object.fromEntries(L.map((k) => [k, v]));
 
 /**
@@ -17,16 +18,16 @@ const por = (L, v) => Object.fromEntries(L.map((k) => [k, v]));
  * `general`: por cuánto quiere cada cosa la computadora (ver MANERA y `caracter`, en estratega.js), para que use lo que tiene · `etapas`: lo que quiere en una etapa y no en las otras, entero: `{ 2: { mezcla, reparto } }` (ver MEZCLA y REPARTO, ahí mismo)
  */
 export const TABLA = {
-  EFE: { vida: por(['tan'], 1.2), grado: por(['tan'], [1, 3]), general: { gusta: { tan: 1.6, fus: 0.6, at: 0.8, exp: 0.6 } } },
-  ASC: { regala: 180, vida: por(DEFENSA, 1.25), pega: por(DEFENSA, 1.25), general: { cadaDef: 0.5, tPon: 0.7 } },
-  FCU: { precio: { ...por(SUBE, 0.95), etapa: 0.95 }, da: 0.4, trueque: 75, general: { armas0: 0.7 } },
-  ZJP: { anda: por(RUEDA, 1.15), vida: por(RUEDA, 1.12), general: { gusta: { exp: 1.3, tan: 1.5, art: 1.2, fus: 0.8 } } },
-  NRE: { pega: por(['art'], 1.35), grado: por(TROPA, [1, 3]), general: { gusta: { art: 1.3 } } },
+  EFE: { vida: por(['tan'], 1.3), grado: por(['tan'], [1, 3]), general: { gusta: { tan: 1.6, fus: 0.6, at: 0.8, exp: 0.6 } } },
+  ASC: { regala: 150, vida: por(DEFENSA, 1.25), pega: por(DEFENSA, 1.25), general: { cadaDef: 0.5, tPon: 0.7 } },
+  FCU: { precio: { ...por(SUBE, 0.98), etapa: 0.98 }, da: 0.4, trueque: 75, general: { armas0: 0.7 } },
+  ZJP: { anda: por([...RUEDA, 'ash'], 1.15), vida: por([...RUEDA, 'ash'], 1.1), general: { gusta: { exp: 1.3, tan: 1.5, art: 1.2, fus: 0.8 } } },
+  NRE: { pega: por(['art'], 1.5), grado: por([...TROPA, 'tes'], [1, 3]), general: { gusta: { art: 1.3 } } },
   ZAL: { vida: por(PIE, 1.2), anda: { obr: 1.17 }, general: { gusta: { fus: 1.5, at: 1.3, exp: 0.5, tan: 0.8 } } },
-  NAS: { et: { pista: 2, nav: 2 }, precio: { pista: 0.5, nav: 0.5 }, vida: { nav: 1.25 }, general: { gusta: { nav: 1.5 } }, etapas: { 2: { mezcla: { fus: 3, at: 2.2, exp: 1.2, tan: 3, nav: 0.6 } } } },
-  SHD: { precio: por(TROPA, 0.95), anda: por(TROPA, 1.1) },
-  APF: { tarda: { ...por(OBRA, 0.75), obr: 0.8 }, general: { obr: 1.08 } },
-  HSN: { entra: { c: 0.3, h: 0.3, l: 0 }, vida: { ...por(TIERRA, 0.93), ...por(BARCO, 1.2) }, pega: por(BARCO, 1.15) },
+  NAS: { et: { pista: 2, nav: 2 }, precio: { pista: 0.5, nav: 0.7 }, vida: { nav: 1.25 }, general: { gusta: { nav: 1.5 } }, etapas: { 2: { mezcla: { fus: 3, at: 2.2, exp: 1.2, tan: 3, nav: 0.6 } } } },
+  SHD: { precio: por([...TROPA, 'jia'], 0.9), anda: por([...TROPA, 'jia'], 1.1) },
+  APF: { tarda: { ...por(OBRA, 0.75), obr: 0.92 }, general: { obr: 1.08 } },
+  HSN: { entra: { c: 0.3, h: 0.3, l: 0 }, vida: { ...por([...TIERRA, 'ctn'], 0.93), ...por(BARCO, 1.2) }, pega: por(BARCO, 1.15) },
 };
 
 /** Como lo lee el núcleo: lo que se mira en cada paso, por tipo y con el 1 puesto; lo demás, por nombre. */

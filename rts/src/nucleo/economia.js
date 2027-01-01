@@ -30,6 +30,10 @@ const cuantosVienen = (P, b, k) => { let n = 0; for (const e of P.edis[b]) for (
 const enCola = (P, b, k) => { for (const e of P.edis[b]) for (const c of P.cola[e]) if (c.k === k || c.sale.includes(k)) return true; return false; };
 /** Centros propios; con `listos`, sólo los terminados. */
 export const cuantosCentros = (P, b, listos = false) => { let n = 0; for (const e of P.edis[b]) if (P.tipo[e] === CENTRO && (!listos || P.obra[e] >= 1)) n++; return n; };
+/** Cuántos de ésos le entran ahora, según `suyas`, de su ley (propio/comun.js): un número, o uno por etapa. Infinity, los que quiera. */
+/** Anota por qué no entran más: `n`, cuántos son, y `mas`, si con otra etapa entran más. Lo dice la pantalla. */
+export const notantos = (P, b, k, n) => { const t = P.ley[b].suyas[k].tope; P.noDatos = { n, mas: Array.isArray(t) && t.at(-1) > n ? 1 : 0 }; return 'notantos'; };
+export const topeSuyo = (P, b, k) => { const t = P.ley[b].suyas[k]?.tope; return t === undefined ? Infinity : typeof t === 'number' ? t : t[P.eco[b].et - 1]; };
 /** Gente y cupo, de nuevo: la cuenta la hace la ley. */
 export function poblacion(P) {
   for (let b = 0; b < 2; b++) { const S = P.eco[b], c = P.ley[b].cupo(P, b); S.techo = c.max; S.pob = c.usa; S.cupo = Math.min(c.max, c.hay); }
@@ -53,7 +57,7 @@ export function puedeProducir(P, b, k, edif) {
   const L = P.ley[b], S = P.eco[b], M = Object.hasOwn(MEJORAS, k) ? MEJORAS[k] : null, sirve = (e) => P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1 && P.obra[e] >= 1 && L.sale(P, e, k) !== null, en = edif !== undefined ? edif : P.edis[b].find(sirve);
   if (en === undefined || !sirve(en)) return 'nada'; if (M ? S.mej[k] >= M.$.length : k === 'etapa' && S.et >= ETAPAS.length - 1) return 'maximo';
   const c = L.cosa(P, b, k, edif !== undefined ? { e: edif } : undefined), sale = L.sale(P, en, k); if (!c || c.verbo) return 'nada'; if (S.et < c.et) return 'etapa';
-  for (const u of sale) if (F.solo1[T[u]] && (enCola(P, b, u) || cuantosSon(P, b, T[u]))) return 'unico'; for (const u of sale) if (F.tope[T[u]] && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= F.tope[T[u]]) return 'topemar'; if ((M || k === 'etapa') && enCola(P, b, k)) return 'ya';   // `topemar`: los pesqueros, hasta cuatro
+  for (const u of sale) if (F.solo1[T[u]] && (enCola(P, b, u) || cuantosSon(P, b, T[u]))) return 'unico'; for (const u of sale) if (F.tope[T[u]] && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= F.tope[T[u]]) return 'topemar'; if (P.conLey) for (const u of sale) { const n = topeSuyo(P, b, u); if (n < 99 && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= n) return notantos(P, b, u, n); } if ((M || k === 'etapa') && enCola(P, b, k)) return 'ya';   // `topemar`: los pesqueros, hasta cuatro
   if (edif !== undefined ? P.cola[edif].length >= COLA : P.edis[b].every((e) => !sirve(e) || P.cola[e].length >= COLA)) return 'cola';
   return falta(P, b, c.$) || (gente(sale) > 0 && S.pob + gente(sale) > S.cupo && !primero(P, b, sale) ? 'cupo' : '');   // el que no ocupa lugar (el Pesquero) sale aunque no haya
 }
@@ -117,5 +121,5 @@ function rinde(P, b) {
   if (!P.ias.some((c) => c.bando === b) || P.t < RINDE.desde || P.eco[1 - b].dom > 0) return false; const S = P.eco[b], w = P.pesa(1 - b), mal = w > RINDE.con && P.pesa(b) < w * RINDE.parte && cuantosPueblos(P, b) <= RINDE.pueblos;
   S.flojo = mal ? S.flojo + 1 : 0; if (mal) S.aguanta ??= RINDE.aguante + Math.round(RINDE.varia * P.azar.num()); return mal && S.flojo > S.aguanta;
 }
-/** Sin ninguna casa terminada (un Centro, o una aldea) se pierde; y también si lo dijo su ley. */
+/** Sin ninguna casa terminada (un Centro) se pierde; y también si lo dijo su ley. */
 export function miraFin(P) { const hay = [0, 1].map((b) => !P.perdio[b] && P.edis[b].some((e) => F.casa[P.tipo[e]] && P.obra[e] >= 1)); if (!P.fin && (!hay[0] || !hay[1])) P.fin = { gana: hay[0] ? 0 : hay[1] ? 1 : -1, por: 'centro' }; }

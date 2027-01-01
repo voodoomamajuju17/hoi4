@@ -58,6 +58,3 @@ CÓMO SE LEE (4):
 (10) Del mismo día, sobre los lugares para ocupar: «Me parece bien así. Si,más armas disparando».
 - La Fortaleza queda como está.
 - Cuantos más hay adentro de un lugar, más armas tiran: los que caben en las ventanas disparan con lo suyo, además del arma del lugar.
-
-(11) Del mismo día: preguntó por la guerra en el mapa del mundo, que está pensada y sin programar, y se le ofreció adelantarla. «Segui con el plan como siempre».
-- Sigue el orden: barcos; las diez facciones con todo lo suyo, que salen juntas; superarmas y máquinas grandes; la guerra en el mapa (`GUERRA.md`); más mapas; voces.

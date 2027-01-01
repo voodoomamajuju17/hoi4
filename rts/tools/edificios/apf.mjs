@@ -8,7 +8,7 @@
  *   NODE_PATH=$(npm root -g) node tools/edificios/foto.cjs APF,EFE --en /tmp/x --a /tmp/x/foto.png
  *   node tools/edificios/convertir.mjs APF                                  todo, a public/edificios
  */
-import { baliza, cajon, lugar, mastil, ronda, tambor } from './muebles.mjs';
+import { baliza, cajon, lugar, mastil, reticulado, ronda, tambor } from './muebles.mjs';
 import { chorrea, dado, grilla, hex, linea, mezcla, mod, nubes, por, suave } from './pintura.mjs';
 const { floor, abs, min, max, sin, cos, sign, hypot, atan2, sqrt, PI } = Math, TAU = 2 * PI;
 
@@ -155,6 +155,8 @@ function pabellon(p, x, z, r, y, h, H, { que = PARED2, n = 14, veces = 4, luz = 
   vuelta(p, que, [[r * 0.86, y - 0.03], [r * 0.86, y + h + 0.05]], { x, z, n, veces: max(1, Math.round((TAU * r * 0.84) / 5)) });
   const [a, b] = cupula(p, x, z, r, y + h, H, { n, veces, aros: luz ? CHICA : MINI, monta: 0.07, alero: 0.12, pisos: 1 }); if (!luz) { vuelta(p, 'ocre', [[a + 0.06, b - 0.06], [0, b + a * 0.5]], { x, z, n: 8 }); return b; } return linterna(p, x, z, r * luz, b - 0.02, r * 0.17, { n: 9 });
 }
+/** Silo: zócalo de chapa, cuerpo acanalado, zuncho del bando y tapa cónica que sale en alero, con su boca de carga arriba. Devuelve dónde termina. */
+const silo = (p, x, z, y, r, h, H) => { const q = r * 0.94, o = { x, z, n: 14 }; vuelta(p, 'chapa', [[q + 0.08, y - 0.03], [q + 0.03, y + 0.5]], { ...o, tono: 0.85 }); vuelta(p, ONDA, [[q, y + 0.48], [q, y + h]], { ...o, veces: max(1, Math.round(r * 1.6)) }); vuelta(p, 'bando', [[q + 0.07, y + h - 0.62], [q + 0.07, y + h - 0.3]], { ...o, suave: 20 }); vuelta(p, 'viga', [[q, y + h - 0.02], [r + 0.12, y + h - 0.04]], { ...o, tono: 0.7 }); vuelta(p, VERDES, [[r + 0.12, y + h - 0.04], [r * 0.34, y + h + H]], { ...o, veces: 1.75, fase: 0.0625, suave: 60 }); vuelta(p, 'crema', [[r * 0.36, y + h + H - 0.05], [r * 0.36, y + h + H + 0.3], [r * 0.3, y + h + H + 0.38], [0, y + h + H + 0.4]], { x, z, n: 8, suave: 40 }); return y + h + H + 0.2; };
 /** Tapial bajo y liso, en arco. */
 const tapial = (p, r, y, h, desde, arco, { x = 0, z = 0, an = 0.17, n = 8, fase = 0, veces = 0, que = 'crema' } = {}) => { const f = [[r + an, y - 0.05], [r + an, y + h], [r - an, y + h], [r - an, y - 0.05]]; vuelta(p, que, f, { x, z, n, desde, arco, fase, veces, suave: 20 }); p.pone('losa', { tono: 0.8 }); for (const [a, g] of [[desde, 1], [desde + arco, 0]]) { const q = f.map(([d, b]) => p.v([x + sin(a) * d, b, z + cos(a) * d])); p.q(...(g ? q.reverse() : q), 0); } };
 /** Boca de aire del techo: cuello crema, aro de chapa y dos palas que giran cuando se trabaja. */
@@ -228,9 +230,7 @@ export const PLANOS = {
   /** Banco de granos: tres silos de chapa crema con tapa cónica verde de nervios, unidos por caños de carga, y un montacargas que sube por el alto. */
   deposito(p) {
     const y = 0.45; base(p, 4.2, 0.47, { m: 3, n: 24, canto: 0.36, bloque: 0.85 });
-    // cada silo: zócalo de chapa, cuerpo acanalado, zuncho del bando y tapa cónica que sale en alero, con su boca de carga arriba
-    const silo = (x, z, r, h, H) => { const q = r * 0.94, o = { x, z, n: 14 }; vuelta(p, 'chapa', [[q + 0.08, y - 0.03], [q + 0.03, y + 0.5]], { ...o, tono: 0.85 }); vuelta(p, ONDA, [[q, y + 0.48], [q, y + h]], { ...o, veces: max(1, Math.round(r * 1.6)) }); vuelta(p, 'bando', [[q + 0.07, y + h - 0.62], [q + 0.07, y + h - 0.3]], { ...o, suave: 20 }); vuelta(p, 'viga', [[q, y + h - 0.02], [r + 0.12, y + h - 0.04]], { ...o, tono: 0.7 }); vuelta(p, VERDES, [[r + 0.12, y + h - 0.04], [r * 0.34, y + h + H]], { ...o, veces: 1.75, fase: 0.0625, suave: 60 }); vuelta(p, 'crema', [[r * 0.36, y + h + H - 0.05], [r * 0.36, y + h + H + 0.3], [r * 0.3, y + h + H + 0.38], [0, y + h + H + 0.4]], { x, z, n: 8, suave: 40 }); return y + h + H + 0.2; };
-    const a = silo(-2.05, -1.75, 1.62, 3.0, 0.8), b = silo(1.35, -1.75, 1.75, 5.1, 0.85), c = silo(-2.15, 1.75, 1.45, 2.3, 0.72); p.pone('ocre'); p.barra([1.35, b, -1.75], [-2.05, a, -1.75], 0.2, 6, { puntas: false }); p.barra([-2.05, a, -1.75], [-2.15, c, 1.75], 0.17, 6, { puntas: false });
+    const a = silo(p, -2.05, -1.75, y, 1.62, 3.0, 0.8), b = silo(p, 1.35, -1.75, y, 1.75, 5.1, 0.85), c = silo(p, -2.15, 1.75, y, 1.45, 2.3, 0.72); p.pone('ocre'); p.barra([1.35, b, -1.75], [-2.05, a, -1.75], 0.2, 6, { puntas: false }); p.barra([-2.05, a, -1.75], [-2.15, c, 1.75], 0.17, 6, { puntas: false });
     // montacargas: dos rieles contra el silo alto y la plataforma con bolsas
     p.pone('ocre'); for (const s of [-1, 1]) p.barra([1.35 + s * 0.62, y, 0.12], [1.35 + s * 0.62, y + 5.2, 0.12], 0.09, 4); p.caja(0.6, y + 5.1, -0.35, 2.1, y + 5.35, 0.3, { sin: '' }); p.pone('chapa', { tono: 0.9 }).caja(0.75, y + 5.35, -0.3, 1.95, y + 5.75, 0.25);
     p.parte('vaiven', [0, 0, 0], () => { p.pone('bando').caja(0.55, 2.5, 0.2, 2.15, 2.68, 1.45, { sin: '' }); p.pone('viga').caja(0.7, 2.68, 0.2, 2, 3.5, 0.32); p.pone('bolsa', { tono: 1.1 }).caja(0.75, 2.68, 0.45, 1.95, 3.2, 1.3, { bisel: 0.12 }); }, { eje: 1, v: 1.7 });
@@ -295,6 +295,33 @@ export const PLANOS = {
     plato(p, 'losa', 2.05, 0, 0.8, { n: 18 }); vuelta(p, 'terra', [[2.05, 0.2], [2.05, 0.8]], { n: 18 }); plato(p, 'ocre', 1.7, 1.55, 0.845, { n: 18 }); p.fino(() => { p.pone('chapa').caja(-0.5, 0.25, -2.62, 0.5, 0.75, -2.15); }); arma('obus', [0, 0.82, 0], 1.22);
   },
 };
+
+/** Lo que sólo sale con sus reglas: va en APF_p.json, con las mismas pinturas. */
+export const PROPIOS = {
+  /** La Aldea: un pueblo entero en un plato. Al medio, el árbol solar más grande de la Federación, que da sombra a la ronda de bancos; atrás, el pabellón donde se vive y los dos silos donde se descarga; y la antena, que es de donde sale la radio. Desde arriba se la conoce por la copa de seis hojas. */
+  aldea(p) {
+    const y = 0.45; base(p, 7.2, 0.47, { m: 3.4, n: 28, canto: 0.5, bloque: 1.1 });
+    // la ronda: el piso de la reunión, los bancos en cuatro arcos y el árbol
+    const X = 0.55, Z = 1.35; plato(p, 'ocre', 3.0, 2.82, y + 0.02, { x: X, z: Z, n: 18 }); plato(p, 'losa', 2.82, 0, y + 0.02, { x: X, z: Z, n: 18, tono: 1.18 }); for (let i = 0; i < 4; i++) vuelta(p, i & 1 ? 'crema' : BLOQUES, [[2.42, y], [2.42, y + 0.46], [1.98, y + 0.46], [1.98, y]], { x: X, z: Z, n: 4, desde: i * PI / 2 + 0.22, arco: PI / 2 - 0.44, veces: 1, suave: 20 });
+    solar(p, X, Z, y, 7.6, 3.15, { gira: 0.3 }); vuelta(p, 'terra', [[0.95, y], [0.8, y + 0.55], [0.55, y + 0.55]], { x: X, z: Z, n: 10, suave: 25 });
+    // donde se vive
+    pabellon(p, -3.35, -3.3, 3.05, y, 2.5, 2.05, { n: 15, veces: 7 }); enV(p, -3.35, -3.3, 2.75, 2.85, y, y + 2.4, 7, { g: 0.08 }); puerta(p, -3.35, y, -3.3, 2.62, 0.5, 0.7, 1.95); pabellon(p, 4.75, 1.5, 1.8, y, 1.9, 1.2, { n: 10, veces: 4, que: PARED, luz: 0 }); puerta(p, 4.75, y, 1.5, 1.55, -0.9, 0.5, 1.5);
+    // donde se descarga: dos silos con su caño, y las bolsas
+    const a = silo(p, 1.75, -4.55, y, 1.85, 4.3, 0.95), b = silo(p, 5.0, -3.75, y, 1.5, 2.9, 0.75); p.pone('ocre').barra([1.75, a, -4.55], [5.0, b, -3.75], 0.17, 6, { puntas: false }); p.pone('madera').caja(1.0, y, -2.35, 3.6, y + 0.16, -1.3); p.pone('bolsa').caja(1.1, y + 0.16, -2.25, 2.0, y + 0.72, -1.4, { bisel: 0.14 }); p.caja(2.1, y + 0.16, -2.2, 3.0, y + 0.58, -1.45);
+    // la antena: reticulado, dos aros y la barra que gira. Es lo más alto
+    const h = 10.2, ax = -5.35, az = 2.75; vuelta(p, 'terra', [[0.95, y - 0.02], [0.8, y + 0.7], [0, y + 0.72]], { x: ax, z: az, n: 8, suave: 25 }); reticulado(p, [ax, y + 0.6, az], [ax, h - 1.2, az], 0.62, 1.55, 0.065); for (const [q, r] of [[h - 3.1, 0.95], [h - 2.1, 0.7]]) vuelta(p, 'ocre', [[r, q], [r + 0.02, q + 0.16], [r - 0.12, q + 0.16], [r - 0.12, q]], { x: ax, z: az, n: 7, suave: 30 }); p.pone('madera').barra([ax, h - 1.25, az], [ax, h, az], 0.06, 4);
+    p.parte('gira', [ax, h - 1, az], () => { p.pone('bando').caja(ax - 1.15, h - 1.15, az - 0.1, ax + 1.15, h - 0.72, az + 0.1, { sin: '' }); }, { eje: 1, v: 0.9 }); baliza(p, ax, h, az, 0.2);
+    // el frente: dos tapiales que dejan la entrada, la bandera y lo que quedó de la obra
+    for (const s of [-1, 1]) p.en(lugar(s * 4.1, 0, 5.75, { gy: -s * 0.24 }), (o) => tapia(o, 3.2, y, 0.62)); mastil(p, 5.6, y, 4.5, 6.6, { ancho: 2, caida: 1.45, tela: 'estandarte', palo: 'madera', punta: 'ocre', r: 0.09 });
+  },
+  /** El banderín de la radio: una vara con una hoja solar en la punta y el paño del bando. Chico, a la espalda de cada uno de los que contestan; grande, clavado donde se juntan. */
+  banderin(p) {
+    p.pone('madera', { tono: 1.3 }).barra([0, 0, 0], [0, 2.75, 0], 0.035, 4, { r1: 0.022 }); p.pone('panel').en(lugar(0, 2.9, 0), (o) => { const P = (y0) => Array.from({ length: 6 }, (_, i) => { const b = (i / 6) * TAU; return o.v([sin(b) * 0.24, 0.24 * cos(b), y0], [0.5 + sin(b) * 0.5, 0.5 + cos(b) * 0.5]); }), A = P(0.02), B = P(-0.02).reverse(); for (const L of [A, B]) { o.q(L[0], L[5], L[4], L[3], 0); o.q(L[0], L[3], L[2], L[1], 0); } });
+    p.parte('bandera', [0, 2.6, 0], () => p.pone('bando', { tono: 1.25 }).cartel([0, 1.95, 0], [0.2, 2.12, -1.35], [0.2, 2.44, -1.35], [0, 2.62, 0], { doble: true, cortes: 4 }));
+  },
+};
+/** Desde dónde se saca la foto de cada uno (tira.cjs). */
+export const FOTO = { aldea: { giro: 0.45, alza: 0.5 } };
 
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): cúpula tejida sobre un tambor crema, con la brasa en la punta. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('crema').cilindro(1.5, 0, 2.5, 10); o.pone('terra').cilindro(1.6, 2.5, 2.8, 10); o.pone('cupula').en(lugar(0, 2.8, 0), (q) => q.cupula(1.6, 10, 4, { alto: 2.1 })); o.pone('ocre').barra([0, 4.8, 0], [0, 5.6, 0], 0.08, 5, { r1: 0.03 }); o.pone('brasa').en(lugar(0, 5.6, 0), (q) => q.torno([[0, 0], [0.2, 0.2], [0, 0.45]], 5)); };

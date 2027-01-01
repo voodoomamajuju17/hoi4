@@ -27,20 +27,20 @@ Son los números de `src/nucleo/propio/ventajas.js`. **Nadie paga nada, salvo Al
 
 | | Lo que hace mejor | Contra las otras nueve |
 |---|---|---|
-| **EFE** · Imperio | **Tanques.** Aguantan 20 % más, y suben de grado al romper 1 y 3 veces lo que cuestan (las demás, 2 y 5) | **52 %** (42 a 62) |
-| **ASC** · Comuna | **Obreros de regalo y defensas.** Cada 3:00 le sale un obrero robot gratis. Nido y Cañón aguantan y pegan 25 % más | **48 %** (38 a 59) |
-| **FCU** · Unión | **Plata y tecnología.** Un pueblo le da un tercio más, 24 por minuto y no 18; el trueque, 75 y no 50. Etapas y mejoras salen 5 % menos | **59 %** (49 a 68) |
-| **ZJP** · Shogunato | **Vehículos.** Explorador, Tanque, Artillería y Bestia andan 15 % más rápido y aguantan 12 % más | **47 %** (37 a 57) |
-| **NRE** · Roma | **Artillería y veteranos.** La Artillería pega 35 % más. Toda su tropa sube de grado al romper 1 y 3 veces lo que cuesta | **48 %** (38 a 58) |
-| **ZAL** · Albión | **Gente dura y obreros rápidos.** La gente a pie aguanta 20 % más. Los obreros caminan 17 % más rápido | **52 %** (41 a 62) |
-| **NAS** · Reino Celeste | **El aire.** Pista y Nave desde Villa, y no desde Ciudad, y **a mitad de precio**. La Nave aguanta 25 % más | **49 %** (39 a 59) |
-| **SHD** · Directorio | **Tropa barata y rápida.** Toda sale 5 % menos y anda 10 % más rápido | **51 %** (40 a 61) |
-| **APF** · Federación | **Obreros y obra.** Todo edificio se levanta en tres cuartos del tiempo. El obrero sale en 20 s, y no en 25 | **46 %** (36 a 56) |
-| **HSN** · Alta Mar | **Barcos y plata.** Sus barcos aguantan 20 % más y pegan 15 % más. Le entran solos 36 por minuto, mitad comida y mitad chatarra. *Paga:* su tropa de tierra aguanta 7 % menos | **49 %** (39 a 59), en seco |
+| **EFE** · Imperio | **Tanques.** Aguantan 30 % más, y suben de grado al romper 1 y 3 veces lo que cuestan (las demás, 2 y 5) | **45 %** (38 a 52) |
+| **ASC** · Comuna | **Obreros de regalo y defensas.** Cada 2:30 le sale un obrero robot gratis. Nido y Cañón aguantan y pegan 25 % más | **49 %** (42 a 56) |
+| **FCU** · Unión | **Plata y tecnología.** Un pueblo le da un tercio más, 24 por minuto y no 18; el trueque, 75 y no 50. Etapas y mejoras salen 2 % menos | **54 %** (46 a 61) |
+| **ZJP** · Shogunato | **Vehículos.** Explorador, Tanque, Artillería y Bestia andan 15 % más rápido y aguantan 10 % más | **45 %** (38 a 53) |
+| **NRE** · Roma | **Artillería y veteranos.** La Artillería pega 50 % más. Toda su tropa sube de grado al romper 1 y 3 veces lo que cuesta | **46 %** (39 a 53) |
+| **ZAL** · Albión | **Gente dura y obreros rápidos.** La gente a pie aguanta 20 % más. Los obreros caminan 17 % más rápido | **55 %** (48 a 61) |
+| **NAS** · Reino Celeste | **El aire.** Pista y Nave **desde Villa**, y no desde Ciudad. La Pista sale la mitad, y la Nave, 30 % menos. La Nave aguanta 25 % más | **54 %** (47 a 61) |
+| **SHD** · Directorio | **Tropa barata y rápida.** Toda sale 10 % menos y anda 10 % más rápido | **49 %** (40 a 59) |
+| **APF** · Federación | **Obreros y obra.** Todo edificio se levanta en tres cuartos del tiempo. El obrero sale en 23 s, y no en 25 | **50 %** (43 a 57) |
+| **HSN** · Alta Mar | **Barcos y plata.** Sus barcos aguantan 20 % más y pegan 15 % más. Le entran solos 36 por minuto, mitad comida y mitad chatarra. *Paga:* su tropa de tierra aguanta 7 % menos | **53 %** (45 a 60), en seco |
 
-*Medido*: 45 cruces, 90 partidas cada una, con semillas nuevas; a Albión y a Alta Mar se las retocó mirando éstas. Los barcos, con barcos de mentira: por la misma plata, a la flota de Alta Mar le quedan 34 puntos más de vida que a la otra. Con ese error no hay una mejor que otra. La Unión es la que más cerca del borde quedó: con todo lo que se jugó con sus números da 55 % de 226 (48 a 61). Los dos cruces más torcidos, repetidos a 40, dieron 60 y 55 %. La mitad de las partidas dura menos de 32:06.
+*Medido*: las diez con su poder y su única, en la Estepa, 1.120 partidas, de 150 a 280 cada una (`EQUILIBRIO.md`, pasada 14): **todas quedan de 45 a 55**. De los 45 cruces **dos siguen torcidos, los dos de Albión**: 73 a 27 contra el Shogunato y 66 a 34 contra la Comuna (50 partidas cada uno). En El Estrecho, con 36 cada una (±16), van de 36 la Comuna a 61 la Federación. Los barcos, con barcos de mentira: por la misma plata, a la flota de Alta Mar le quedan 34 puntos más de vida que a la otra. La mitad de las partidas dura menos de 34:25, y 3 de cada 100 llegan a los 60:00 sin ganador.
 
-**Un tornillo por facción**, el único número que se toca para emparejarla: EFE, la vida del Tanque · ASC, cada cuánto sale el robot · FCU, el precio de etapas y mejoras · ZJP, la vida de lo que rueda · NRE, lo que pega la Artillería · ZAL, la vida de la gente a pie · NAS, el precio de la Nave · SHD, el precio de su tropa · APF, lo que tarda el obrero · HSN, la plata que entra sola (y con agua, la vida de los barcos). Se mueve uno solo por pasada, y si en la punta no entra, está mal la ventaja.
+**Un tornillo por facción**, el único número que se toca para emparejarla: EFE, la vida del Tanque · ASC, cada cuánto sale el robot · FCU, el precio de etapas y mejoras · ZJP, la vida de lo que rueda · NRE, lo que pega la Artillería · ZAL, la vida de la gente a pie · NAS, el precio de la Nave, y si no obedece, lo que rinde el campo alumbrado · SHD, el precio de su tropa · APF, lo que tarda el obrero · HSN, la plata que entra sola (y con agua, la vida de los barcos). Se mueve uno solo por pasada, y si en la punta no entra, está mal la ventaja.
 
 **La ficha de cada unidad muestra los números de su facción**, no los de la tabla: si no, la ventaja no se ve.
 
@@ -48,25 +48,25 @@ Son los números de `src/nucleo/propio/ventajas.js`. **Nadie paga nada, salvo Al
 
 # 3. Las unidades únicas
 
-De Villa, salvo donde dice. Precios y números, a ojo. **Son de apoyo o de maña, no una tropa mejor**: solas, de frente y por la misma plata, Carpincho, Tejón, Kiboko, Testudo y Contenedor pierden con Fusileros, Antitanques y Exploradores por 38 a 70, y con Tanques por 95 o más (medido, 6 peleas cada una). Dos sí ganan algo, y cada una tiene con qué se la para: la **Vigía** plantada les gana por 53 a Fusileros y a Exploradores, y pierde con Antitanques (70), Tanques (94) y Artillería (100); el **Ashigaru**, a Exploradores (93) y Artillería (83), y pierde con Tanques y Antitanques (papel).
+De Villa, salvo donde dice; los números de cada una, con de dónde salen, en su hoja. **Son de apoyo o de maña, no una tropa mejor**: solas, de frente y por la misma plata, Carpincho, Tejón, Kiboko, Testudo y Contenedor pierden con Fusileros, Antitanques y Exploradores por 38 a 70, y con Tanques por 95 o más (medido, 6 peleas cada una). Dos sí ganan algo, y cada una tiene con qué se la para: la **Vigía** plantada les gana por 53 a Fusileros y a Exploradores, y pierde con Antitanques (70), Tanques (94) y Artillería (100); el **Ashigaru**, a Exploradores (93) y Artillería (83), y pierde con Tanques y Antitanques (papel).
 
 | | Unidad | Precio | Lo único que hace | Hasta dónde |
 |---|---|---|---|---|
-| **EFE** | **Carpincho** | 60 c 140 h | Arregla máquinas en pleno campo | Quieto, y de a una |
+| **EFE** | **Carpincho** | 60 c 140 h | Arregla máquinas en pleno campo, 0,8 % de su vida por segundo | Quieto, y de a una. Dos a la misma no suman |
 | **ASC** | **Vigía** | 60 c 220 h 60 l | Una torre que camina: plantada, tira como un Nido | En casa o en un pueblo ocupa un lugar de defensa (4 y 2); en campo abierto, dos |
 | **FCU** | **Hard Asset** | 160 h | Un Depósito con ruedas: donde para, se descarga. Es el auto de los contratos | Uno. No tira |
-| **ZJP** | **Ashigaru** | 80 c 160 h 80 l | Embiste: pega según la velocidad con que choca | Contra gente a pie desparramada, casi nada |
+| **ZJP** | **Ashigaru** | 60 c 140 h 60 l | Embiste: pega según la velocidad con que choca | Contra gente a pie desparramada, casi nada |
 | **NRE** | **Testudo** | 60 c 180 h | Los tiros de frente a los que van atrás le pegan a él | De costado y de arriba no cubre |
 | **ZAL** | **Tejón** | 60 c 160 h | Cava una trinchera que queda: adentro, a la gente le entra menos | Tres trincheras. Las usa cualquiera |
 | **NAS** | **Hijos del Cóndor** · Ciudad | 150 c 60 h 90 l los cuatro | Caen del cielo donde se marque | Fuera de los 110 m de la casa del otro. Esa Pista queda 45 s sin sacar nada |
-| **SHD** | **Jiaolong** | 80 c 180 h | Tira agua: al que moja, y a lo que tenga a menos de 9 m, lo frena a la mitad | Casi no lastima: sirve para que no se vayan, no para la pelea de frente |
+| **SHD** | **Jiaolong** | 60 c 120 h | Tira agua: al que moja, y a lo que tenga a menos de 9 m, lo frena a la mitad, y lo mojado recibe 25 % más de daño | Él casi no lastima: sirve para que no se vayan, no para la pelea de frente |
 | **APF** | **Kiboko** | 60 c 180 h | Lleva hasta seis a pie, tropa u obreros, y los baja donde sea | Los de adentro no tiran; si lo rompen, bajan con media vida |
 | **HSN** | **Contenedor** | 80 c 200 h | De lo suyo que se rompa a menos de 30 m, vuelve un cuarto del precio | De una sola: dos juntos no suman |
 
 - **En el mar, Alta Mar tiene otra más**: el Leviatán, desde Ciudad, en lugar de su Bestia (`AGUA.md`).
 - **Nombres**: todos son del mod. Kiboko e Hijos del Cóndor son los mismos del shooter. La Bestia de la Federación pasa de «Gran Zimbabue», que es un símbolo de hoy, a **Tembo**.
 - **Peso**: una máquina de hoy pesa unos 290 KB, 110 de malla y 180 de texturas (medido, la mitad de cincuenta). Van dos únicas por partida y quedan unos 490 KB libres, que también pide el agua. Por eso **cada única usa las texturas del Tanque o del Explorador de su facción** y suma sólo la malla. El Carguero, igual.
-- **De dónde sale el dibujo**: el Kiboko es la bestia del shooter (185 KB de malla; hay que achicarlo), y el auto de la Unión ya está hecho. A los Hijos del Cóndor los baja la Nave de hoy, y son su Fusilero con una capa. **El mod ya tiene modelado casi todo el resto**, en `assets/modelos` (medido: de 0,8 a 4,7 MB, hay que achicarlos y pasarlos al formato del shooter, que es el que lee `tools/modelos/convertir.mjs`): Carpincho (`EFE_mecanizada`), Testudo (`NRE_mecanizada`), Tejón, con su pala (`ZAL_mecanizada`), Contenedor (`HSN_mecanizada`), Ashigaru, de dos piernas (`ZJP_mecha`), y para la Vigía el de patas de la Comuna (`ASC_mecanizada`). Se dibujan de cero dos: el **Jiaolong** y el **Carguero**.
+- **De dónde sale el dibujo**: el Kiboko es la bestia del shooter (185 KB de malla; hay que achicarlo), y el auto de la Unión ya está hecho. A los Hijos del Cóndor los baja la Nave de hoy, y son su Fusilero con una capa. **El mod ya tiene modelado casi todo el resto**, en `assets/modelos` (medido: de 0,8 a 4,7 MB, hay que achicarlos y pasarlos al formato del shooter, que es el que lee `tools/modelos/convertir.mjs`): Carpincho (`EFE_mecanizada`), Testudo (`NRE_mecanizada`), Tejón, con su pala (`ZAL_mecanizada`), Contenedor (`HSN_mecanizada`), Ashigaru, de dos piernas (`ZJP_mecha`), y para la Vigía el de patas de la Comuna (`ASC_mecanizada`). Se dibujaron de cero dos: el **Jiaolong** y el **Carguero**.
 
 ---
 
@@ -76,16 +76,16 @@ De Villa, salvo donde dice. Precios y números, a ojo. **Son de apoyo o de maña
 
 | | Qué hace | Qué cuesta | El mal momento | Número |
 |---|---|---|---|---|
-| **EFE** · El Bosque que Marcha | Un punto, y hasta 4 obreros plantan un monte que avanza hasta ahí. A su gente a pie, quieta entre los árboles, de más de 12 m **le entra la mitad**; el ajeno camina ahí a la mitad | 20 c y 25 s de obrero cada plantín | Tardan 45 s en crecer y una máquina los pisa. La Artillería entra entera | Plantados, por la misma plata: 10 a favor, y sin monte, 37 en contra. Contra la mitad más de plata, pierden por 40 |
-| **ASC** · Sobrecarga | 20 s en que la tropa pega **30 % más** | Después, 25 s con media tropa dormida, la de adelante primero. Otra, 90 s después de que vuelve la luz | Ese apagón: el otro recula 20 s y vuelve | Pelea pareja, a pie y con Tanques: 30 a favor, y si el otro recula, 24 en contra |
+| **EFE** · El Bosque que Marcha | Un punto, y hasta 4 obreros plantan un monte que avanza hasta ahí. A su gente a pie, quieta entre los árboles, de más de 12 m **le entra la mitad**; el ajeno camina ahí a la mitad | 20 c y 25 s de obrero cada plantín | Tardan 45 s en crecer y una máquina los pisa. La Artillería entra entera | Plantados, por la misma plata: 10 a favor, y sin monte, 37 en contra. Contra la mitad más de plata, pierden por 40. Entre computadoras, 50 % de 40 contra la misma sin monte: no lo saben usar |
+| **ASC** · Sobrecarga | 20 s en que la tropa pega **30 % más** | Después, 25 s con media tropa dormida, la de adelante primero. Otra, 90 s después de que vuelve la luz | Ese apagón: el otro recula 20 s y vuelve | Con la ley de hoy, 56 % de 80 (45 a 67) contra la misma sin el poder. Pelea pareja, a pie y con Tanques: 26 a favor, y si el otro recula, 46 en contra |
 | **FCU** · Contratos | Un punto cerca del Hard Asset o de un Centro, y a los 6 s caen: 2 a pie en el Campamento, 5 desde Villa, o una máquina, si ya tiene Fábrica. Con el auto al lado de un pueblo vacío, también lo compra | 60 % del precio al firmar, y 13 % por minuto mientras estén. **Una tanda por vez, y dos desde Ciudad**; entre una y otra, 15 s | Sin plata, a los 10 s se van los contratados. Los propios se quedan | Firmando sólo para defenderse, 50 % de 24 (31 a 69) contra la misma sin contratos; a cada rato, 42 % de 24 (24 a 61); a cada rato y sin ese tope, 17 % de 24 |
-| **ZJP** · Las tres Casas | Llegan ya y se cobran después. **Sakaguchi**, 4 obreros, y se le paga con lo juntado. **Akabane**, soldados, con un pueblo. **Kanemura**, máquinas, rompiendo | **Sakaguchi**: 320 juntados, y 40 más cada vez, hasta 560; en 2:00. **Akabane**: 1 Fusilero mientras queden pueblos vacíos, y se paga con uno en 1:30; después, 2 Fusileros y 1 Antitanque, en 3:00. **Kanemura**, desde 4:00: 1 Explorador, 2 en Villa, 1 Tanque en Ciudad, y Tanque y Artillería en Meganación; se paga rompiendo 1,3 veces lo que valen, en 2:30 | Si vence sin pagar, los que se deben se vuelven caminando 25 s sin tirar, y se van. Se pague o no, esa Casa cierra 2:30. Y el que rompe algo prestado se lleva un cuarto de lo que vale | 47 % de 64 (35 a 59), contra la misma sin préstamos |
-| **NRE** · El águila | Un grupo a pie, de 6 a 12, pasa a ser una legión con número y águila. **Todos tienen el grado que ya alcanzó la mitad**, y el que entra a reponer lo recibe a los 60 s. Una en el Campamento, hasta tres | 100 c, y 8 s plantados sin tirar | Mientras se forma. Si cae entera se pierde el águila, con su grado | A ojo |
-| **ZAL** · Treparse | Obreros elegidos se le suben a una máquina ajena. Con tres no anda ni tira, y la rompen a martillazos. **La Bestia pide seis**; las Naves, no | Esos obreros, que mientras tanto no juntan | Van a mano limpia: la gente a pie los baja | A ojo |
-| **NAS** · La luz | Un punto, y ahí apuntan los espejos: el campo propio rinde **×1,3**, la tropa propia se cura, un pueblo vacío se toma en 20 s, y el enemigo queda ciego y no tira | La luz tarda 40 s en juntarse, y se gasta. Cada Templo de más, 90 h | Si llega a cero, 20 s sin luz: el Sol Hambriento | 58 % de 24 (39 a 76), contra la misma sin luz |
-| **SHD** · Los canales | Se arrastra, y los obreros cavan un canal desde el Centro. Su tropa corre por él la mitad más rápido. Abrir la compuerta deja 45 s de barro, y ahí el ajeno anda al 40 % | 20 h y 6 s de obrero cada 12 m. Abrir rompe tres tramos | Recién abierta, ahí no hay canal. Y dos a pie, parados encima, lo tapan | A ojo |
-| **APF** · La radio | Un punto: los elegidos salen cada uno a su hora, corren 30 % más y llegan juntos. Desde Villa funda **aldeas**: un Depósito y una Vivienda en uno, lejos de casa, hasta tres | Mientras corren no tiran, y 60 s hasta la próxima. La aldea, 60 c y 150 h | Recién llamó: su casa quedó sola | A ojo |
-| **HSN** · El flete | Cargueros a un pueblo propio: van y vienen solos, y cada punta paga según lo lejos | 90 h y un lugar cada uno | Van sin arma. El que rompe uno se queda con esa carga | A ojo |
+| **ZJP** · Las tres Casas | Llegan ya y se cobran después. **Sakaguchi**, 4 obreros, y se le paga con lo juntado. **Akabane**, soldados, con un pueblo. **Kanemura**, máquinas, rompiendo | **Sakaguchi**: 400 juntados, y 40 más cada vez, hasta 640; en 2:00. **Akabane**: 1 Fusilero mientras queden pueblos vacíos, y se paga con uno en 1:30; después, 2 Fusileros, en 3:00. **Kanemura**, desde 4:00: 1 Explorador, 2 en Ciudad y 1 Tanque en Meganación; se paga rompiendo 1,3 veces lo que valen, en 1:30 | Si vence sin pagar, los que se deben se vuelven caminando 25 s sin tirar, y se van. Pagada, esa Casa cierra 5:00; sin pagar, 10:00. Y el que rompe algo prestado se lleva un cuarto de lo que vale | 60 % de 80 (49 a 71), contra la misma sin préstamos; con el cierre de 10:00, 64 % de 36 |
+| **NRE** · El águila | Un grupo a pie, de 6 a 12, pasa a ser una legión con número y águila. **Nace veterana, aprenden todos juntos lo que rompe uno**, y el que entra a reponer sabe lo mismo a los 60 s. Una en el Campamento, hasta tres | 100 c, y 8 s plantados sin tirar | Mientras se forma. Si cae entera se pierde el águila, con su grado; uno guardado en una casa no la sostiene | 54 % de 100 contra la misma sin el águila |
+| **ZAL** · Treparse | Obreros elegidos se le suben a una máquina ajena. Con tres no anda ni tira, y la rompen a martillazos. **La Bestia pide seis**; las Naves, no | Esos obreros, que mientras tanto no juntan | Van a mano limpia: la gente a pie los baja | 56 % de 40 en la Estepa (41 a 70) y 47 % de 40 en El Estrecho, contra la misma sin treparse |
+| **NAS** · La luz | Un punto, y ahí apuntan los espejos: el campo propio rinde **×1,2**, la tropa propia se cura, un pueblo vacío se toma en 20 s, y el enemigo queda ciego y no tira | La luz tarda 40 s en juntarse, y se gasta. Cada Templo de más, 90 h | Si llega a cero, 20 s sin luz: el Sol Hambriento | 56 % de 80 (45 a 66), contra la misma sin luz |
+| **SHD** · Los canales | Se arrastra, y los obreros cavan un canal desde el Centro. Su tropa corre por él la mitad más rápido. Abrir la compuerta deja 45 s de barro, y ahí el ajeno anda al 40 % | 5 h y 4 s de un obrero cada 12 m. Abrir rompe tres tramos | Recién abierta, ahí no hay canal. Y dos a pie, parados encima, lo tapan | 51 % de 80 contra la misma sin canales |
+| **APF** · La radio | Un punto: los elegidos salen cada uno a su hora, corren 30 % más y llegan juntos. Desde Villa funda **aldeas**: un Depósito y una Vivienda en uno, lejos de casa, hasta tres | Mientras corren no tiran, y 60 s hasta la próxima. La aldea, 40 c y 100 h | Recién llamó: su casa quedó sola | 61 % de 40 en la Estepa (46 a 75) y 78 % de 40 en El Estrecho (62 a 88), contra la misma sin radio |
+| **HSN** · El flete | Cargueros a un pueblo propio: van y vienen solos, y cada punta paga 4 por (metros ÷ 100)²: a 270 m, 30 | 90 h y un lugar cada uno | Van sin arma. El que rompe uno se queda con esa carga | 57 % de 40 (42 a 71) contra la misma sin fletes |
 
 **Hasta dónde, por etapa** (a ojo): abren chicos en el Campamento y crecen solos.
 
@@ -94,7 +94,7 @@ De Villa, salvo donde dice. Precios y números, a ojo. **Son de apoyo o de maña
 | **EFE**, montes | 8 | 16 | 30 |
 | **ASC** | Crece con la tropa que haya: pega más y se duerme más | | |
 | **FCU**, por tanda | 2 a pie | 5 a pie o una máquina | Dos tandas a la vez |
-| **ZJP**, Kanemura | 1 Explorador | 2 | 1 Tanque; en Meganación, también 1 Artillería |
+| **ZJP**, Kanemura | 1 Explorador | 1 | 2 en Ciudad; en Meganación, 1 Tanque |
 | **NRE**, legiones | 1 | 2 | 3 |
 | **ZAL**, trepados a la vez | 4 | 8 | 12 |
 | **NAS**, Templos | 2 | 3 | 4 |
@@ -102,7 +102,7 @@ De Villa, salvo donde dice. Precios y números, a ojo. **Son de apoyo o de maña
 | **APF**, los que contestan | 8 | 16, y hasta tres aldeas | Todos |
 | **HSN**, Cargueros | 2 | 3 | 5 |
 
-**Lo medido es con un gesto simple.** Ninguno decide la partida. El Shogunato y la Unión dan lo mismo que sin usarlo, y para la meta (parte 8) les falta: se busca enseñándole a la computadora, en el paso 2a, y no subiendo el número.
+**Cuánto los usa la computadora** (medido, la última vuelta, 90 partidas de cada una): desde el primer segundo, el Reino Celeste, que mueve la luz 224 veces, y el Shogunato, 11 préstamos y 4 pagos; el Directorio cava desde las 4:00, Alta Mar tiene fletes desde las 7:18 y la Federación llama desde las 10:00; el Imperio planta a los 12:01, la Unión firma a los 12:23 y Roma forma a los 13:02; Albión se trepa a los 14:46, y la Comuna usa el suyo recién a los 16:20, unas 4 veces por partida. **Cinco llegan a los diez minutos sin haberlo usado**, y la meta de la parte 8 pide que se vea antes: una persona lo puede usar desde el Campamento, la computadora espera a que le rinda. Las únicas salen en 99 de cada 100 partidas, y los Hijos del Cóndor, que son de Ciudad, en 82.
 
 **Lo que un poder cumple:**
 1. **Se suma.** No reemplaza edificios, tropa ni cosecha, y el que no lo toca juega una partida entera.
@@ -140,7 +140,7 @@ Los campos con agua y la marina **entran antes de salir**. Son costas, nunca mar
 | **Artillería** | 60 | 52 | −20 | −67 | | −100 |
 | **Nave** | −93 | −96 | 30 | 100 | 100 | |
 
-**Con las ventajas puestas se siguen parando igual** (medido, por la misma plata y con los números de la parte 2). A los Tanques del Imperio, cualquier Antitanque les gana por 79 a 83, y la Nave por 100. A las Naves del Reino Celeste, que por la misma plata son más del doble, los Fusileros les ganan por 66 y los Antitanques de Albión por 82. **Cambian de lado dos**: la Artillería de Roma le gana por 32 a los Exploradores, que a la común la corren; y las Naves del Reino Celeste le ganan por 50 a Tanques con Fusileros, cuando las comunes pierden por 43. Con Antitanques en el grupo, vuelven a perder.
+**Con las ventajas puestas se siguen parando igual** (medido, por la misma plata y con los números de la parte 2). A los Tanques del Imperio, cualquier Antitanque les gana por 81 a 84, y la Nave por 100. A las Naves del Reino Celeste los Fusileros les ganan por 81 y los Antitanques de Albión por 89. **Cambian de lado dos**: la Artillería de Roma les gana por 26 a los Exploradores, que a la común la corren, y por 10 a los del Shogunato; con Tanques, que le ganan por 56 a 71, y Naves, por 100, se la para igual. Y los Fusileros de Albión y del Directorio les ganan por 30 y 23 a los Tanques comunes, que a los otros Fusileros les ganan; a los del Imperio no, pierden por 23 y 33, y con Artillería se los para como siempre.
 
 **A cada una se le gana con la tropa de siempre:**
 
@@ -176,12 +176,12 @@ Cada paso se juega y se mide antes del que sigue. Todo queda escondido hasta la 
 
 | | Qué | Qué se puede jugar al terminarlo |
 |---|---|---|
-| **1** | Las diez ventajas, y las leyes de NAS, ZJP, FCU y ASC sin sus faltas. Las cuatro ya están juntas en el repositorio, con el campo con mar, y las ventajas entran ahí sin chocar un renglón (medido). La ficha muestra los números de cada una | Las diez completas, con su ventaja |
-| **2a** | Los poderes de esas cuatro, con los números de la parte 4. A cada una se le rehace la computadora: la partida la juega el general de siempre, y el poder es de más | Cuatro con poder |
-| **2b** | EFE, SHD y APF, que ponen algo en el suelo. El canal pide que la tropa propia encuentre un camino que le conviene a ella sola: es la misma cuenta que ya hizo el equipo del agua para lo anfibio, y se usa ésa. *La aldea tiene que salir de `casa`* (`datos.js` y `mando/seleccion.js`): si no, mientras quede una en pie la Federación no pierde nunca, y ahí salen obreros | Siete |
-| **2c** | ZAL, NRE y HSN | Las diez con poder |
-| **3a** | Las únicas que menos regla piden: Kiboko, Carpincho, Hard Asset, Contenedor y Vigía | Cinco con su unidad |
-| **3b** | Hijos del Cóndor, Testudo, Tejón, Ashigaru y Jiaolong. Cada gancho que piden está en `CONTRATO.md`, parte 19 | Las diez con su unidad |
+| **1** | **Hecho.** Las diez ventajas, y las leyes de NAS, ZJP, FCU y ASC sin sus faltas. Las cuatro ya están juntas en el repositorio, con el campo con mar, y las ventajas entran ahí sin chocar un renglón (medido). La ficha muestra los números de cada una | Las diez completas, con su ventaja |
+| **2a** | **Hecho**, y el de la Unión no llega a su meta. Los poderes de esas cuatro, con los números de la parte 4. A cada una se le rehace la computadora: la partida la juega el general de siempre, y el poder es de más | Cuatro con poder |
+| **2b** | **Hecho.** EFE, SHD y APF, que ponen algo en el suelo. El canal pide que la tropa propia encuentre un camino que le conviene a ella sola: es la misma cuenta que ya hizo el equipo del agua para lo anfibio, y se usa ésa. La aldea no cuenta como casa: con una en pie, igual se pierde | Siete |
+| **2c** | **Hecho.** ZAL, NRE y HSN | Las diez con poder |
+| **3a** | **Hecho.** Las únicas que menos regla piden: Kiboko, Carpincho, Hard Asset, Contenedor y Vigía | Cinco con su unidad |
+| **3b** | **Hecho.** Hijos del Cóndor, Testudo, Tejón, Ashigaru y Jiaolong. Cada gancho que piden está en `CONTRATO.md`, parte 19 | Las diez con su unidad |
 | **3c** | Un edificio único por facción, y ocupar y apuntar construcciones: `EDIFICIOS.md` | Las diez con su edificio |
 | **4** | El agua, a la par del 2 y del 3, con otra gente. Al final, el Leviatán y el peaje | Las diez, con y sin agua |
 | **►** | **Salen las diez juntas** | |
@@ -219,4 +219,4 @@ Cada paso se juega y se mide antes del que sigue. Todo queda escondido hasta la 
 1. **¿Salen con los diez poderes?** **Recomiendo que sí.** Los préstamos y los mercenarios los pediste, y sin poder los primeros diez minutos son iguales para las diez. La otra es salir antes con ventaja, unidad única y agua: llega antes, y se parecen más.
 2. **Las diez unidades únicas de la parte 3, ¿van?** **Recomiendo que sí.** Si alguna no te cierra, se cambia esa sola.
 3. **Las ventajas van grandes y nadie paga nada**, salvo Alta Mar. **Recomiendo dejarlo así**: es lo que pediste, y entre ellas quedan parejas. La otra era achicarlas y ponerle una contra a cuatro: se notaban menos.
-4. **El Jiaolong del Directorio es la única más floja.** Corriendo a los que se van, dos Exploradores hacen lo mismo o más (medido, `EQUILIBRIO.md`, pasada 10). **Recomiendo hacerlo así, verlo en partidas enteras, y si no se nota, que lo mojado además reciba un poco más de daño.**
+4. **El Jiaolong se hizo como se recomendaba**, con lo mojado recibiendo 25 % más de daño, y sale en casi todas las partidas. Sumar, no suma: 44 % de 80 contra la misma sin él.

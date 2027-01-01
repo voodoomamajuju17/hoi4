@@ -31,7 +31,8 @@ export const alAlcance = (P, e) => enAgua(P, e) || F.muelle[P.tipo[e]] === 1;
 
 /** El bando aprende a cruzar: de acá en más su gente y sus vehículos piden camino en la red que cruza. Avisa una vez (`{ q: 'cruza', bando }`). */
 export function aprende(P, b) {
-  if (!P.anf || b > 1 || P.cruza[b]) return false; P.cruza[b] = 1; P.orillas?.clear();
+  if (!P.anf || b > 1 || P.cruza[b]) return false; P.cruza[b] = 1; P.orillas?.clear(); if (P.can[b]) { const v = P.can[b].barata; P.can[b] = null; P.can[b] = P._copiaRed(b, v); }   // la de sus canales se rehace desde la que cruza
+ 
   for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; P.sueltaFlujo(i); P.sucio[i] = 1; }   // el camino que tenía pedido era de la otra red
   P.avisa({ q: 'cruza', bando: b }); return true;
 }
@@ -41,7 +42,7 @@ export function flotan(P) {
   for (let i = 0; i < n; i++) {
     if (!P.vivo[i]) continue; const t = P.tipo[i]; if (F.red[t] === BARCO) { if (ley) { P.freno[i] = 1; P.mudo[i] = 0; } continue; }   // lo de tierra no sube al barco: la ley no lo frena ni lo calla (plan/AGUA.md, parte 9)
     if (F.red[t] > BARCO || F.edif[t]) continue;                              // ni lo que vuela, ni edificios
-    const w = P.fuera[i] ? 0 : W[N.celdaDe(P.x[i], P.z[i])]; if (w !== FL[i]) { FL[i] = w; if (!P.fuera[i]) { B[i] = PASOS; P.avisa({ q: 'flota', id: i, si: w === 1 }); } }
+    const w = P.fuera[i] || P.encima[i] ? 0 : W[N.celdaDe(P.x[i], P.z[i])]; if (w !== FL[i]) { FL[i] = w; if (!P.fuera[i]) { B[i] = PASOS; P.avisa({ q: 'flota', id: i, si: w === 1 }); } }
     if (B[i]) { B[i]--; P.freno[i] = 0; P.mudo[i] = 1; }                      // infla el gomón, o lo deja en la playa
     else if (w) { P.freno[i] = ley && P.freno[i] <= 0 ? 0 : MAR.lento / F.v[t]; P.mudo[i] = 1; }   // todos al mismo paso, tengan la ley que tengan; al que su ley frenó del todo, no lo suelta
     else if (!ley) { P.freno[i] = 1; P.mudo[i] = 0; }                         // sin leyes nadie más toca esto: vuelve a su neutro

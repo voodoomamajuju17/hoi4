@@ -191,3 +191,22 @@ export const PLANOS = {
 
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): torre redonda de hormigón con la galería de vidrio y el plato de acero. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('hormigon').cilindro(1.45, 0, 3.3, 10, { r1: 1.3 }); o.pone('vidrio').cilindro(1.5, 3.3, 4.3, 10, { r1: 1.62 }); o.pone('acero').torno([[1.62, 4.3], [2.05, 4.42], [2.05, 4.55], [0.5, 4.95], [0, 5.0]], 10); o.pone('acero').barra([0, 4.95, 0], [0, 6.3, 0], 0.05, 4); o.pone('nivel').cartel([-0.4, 0.9, 1.44], [0.4, 0.9, 1.44], [0.4, 2.9, 1.34], [-0.4, 2.9, 1.34]); };
+
+/**
+ * La esclusa de los canales, en tres piezas sueltas (src/vista/propio/SHD.js las planta: una donde el agua sale del Centro y otra cada tres tramos). El origen, en el eje del canal; el agua corre hacia +z.
+ *   pilar   dos machones de hormigón con capa jade, a los costados de la zanja: por el medio pasa hasta un Tanque
+ *   sello   la tapa redonda de arriba de cada machón, con la onda en relieve. Va en `canto`, que toma el color que le pidan: bronce, y con luz cuando corre
+ *   hoja    media compuerta, con la bisagra en el origen: abierta queda contra la orilla; cerrada, hace cuña contra la corriente
+ */
+const ORILLA = 3.95;                                   // metros del eje del canal al medio de cada machón
+export const PROPIOS = {
+  pilar(p) {
+    for (const s of [-1, 1]) {
+      const x = s * ORILLA; p.pone('hormigon', { tono: 1.08 }).tronco(cuadro([x - 0.78, -0.95, x + 0.78, 0.95]), [[-0.5, 0], [0.5, 0], [0.62, 0.16], [1.75, 0.2]], { sin: 'y-' }); p.pone('tabla').tronco(cuadro([x - 0.78, -0.95, x + 0.78, 0.95]), [[1.75, 0.08], [2, 0.08], [2.08, 0.18]], { sin: '' });
+      p.pone('hormigon', { tono: 0.95 }); for (const z of [-1, 1]) p.en(lugar(x + s * 0.05, 0.1, z * 1.5), (o) => o.tronco(cuadro([-0.4, -0.62, 0.4, 0.62]), [[-0.4, 0], [0.28, 0], [0.36, 0.08]], { sin: 'y-' }));
+      p.pone('acero').barra([x - s * 0.72, 0.1, 0], [x - s * 0.72, 1.7, 0], 0.13, 6);
+    }
+  },
+  sello(p) { for (const s of [-1, 1]) p.en(lugar(s * ORILLA, 2.08, 0), (o) => { o.pone('canto', { tono: 0.8 }).torno([[0.86, 0], [0.86, 0.16], [0.7, 0.2]], 16, { suave: 25 }); o.pone('canto', { tono: 0.5 }).torno([[0.7, 0.2], [0.66, 0.13], [0, 0.13]], 16, { suave: 10 }); o.pone('canto', { tono: 1.15 }); for (const k of [-0.28, 0, 0.28]) for (let i = 0; i < 4; i++) { const a = -0.48 + i * 0.24, y = (q) => k + 0.08 * sin(q * 6.6); o.barra([a, 0.17, y(a)], [a + 0.24, 0.17, y(a + 0.24)], 0.055, 4, { puntas: false }); } }); },
+  hoja(p) { p.pone('compuerta').caja(0, 0.02, -0.09, 3.2, 1.45, 0.09, { sin: 'y-' }); p.pone('tabla').caja(-0.02, 1.45, -0.16, 3.24, 1.62, 0.16, { sin: '' }); p.pone('acero'); for (const z of [-0.14, 0.14]) p.barra([0.1, 0.2, z], [3.05, 1.3, z], 0.06, 4); },
+};

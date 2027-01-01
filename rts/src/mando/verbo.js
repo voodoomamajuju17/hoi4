@@ -21,7 +21,7 @@ export class Verbos {
   /** Qué hace una letra. undefined: nada de acá, vale lo de siempre. */
   tecla(w, mayus) { if (w === 'y') return mayus ? 'mejorar' : 'grupo'; const l = w.toUpperCase(), de = (t) => this.L.find((V) => V.tecla === t); return ((mayus && de(`Mayús+${l}`)) || de(l))?.q; }
   /** La tecla o el botón. El que se apunta no espera a que lo suelten: el clic puede venir antes. */
-  toca(q) { const V = this.L.find((v) => v.q === q); if (!V) return this.e.sonido?.ui?.('error'); if (V.mantiene) this.aprieta = { V, f: 0 }; if (!V.mantiene || V.forma !== 'ya') this._da(V); }
+  toca(q) { const V = this.L.find((v) => v.q === q); if (!V) return this.e.sonido?.ui?.('error'); if (this.funda(V)) return this.e.construye(V.funda); if (V.mantiene) this.aprieta = { V, f: 0 }; if (!V.mantiene || V.forma !== 'ya') this._da(V); }
   alza() { const a = this.aprieta; this.aprieta = null; if (a?.V.forma === 'ya') this._da(a.V); }
   /** Esc o el clic derecho con algo apretado: ni lo uno ni lo otro. */
   corta() { const { V } = this.aprieta; this.olvida(); if (V.forma !== 'ya') this.e._modo(null); }
@@ -71,8 +71,10 @@ export class Verbos {
   deja() { this.V = this.traza = null; this._borra(); }
   /** Perdió el foco: ni un trazo ni una tecla pueden quedar a medias. */
   olvida() { this.traza = this.aprieta = null; }
-  /** ¿Queda alguien elegido para esto? El que no manda a nadie no mira lo elegido. */
-  sirve(V = this.V) { return !V?.quien || this.elegidos(V).length > 0; }
+  /** El botón que, sin nadie elegido que sepa hacer lo suyo, levanta un edificio (`funda`). */
+  funda(V) { return !!V.funda && !this.elegidos(V).length; }
+  /** ¿Queda alguien elegido para esto? El que no manda a nadie no mira lo elegido, y al `solo` se lo busca su ley. */
+  sirve(V = this.V) { return !V?.quien || !!V.solo || this.elegidos(V).length > 0; }
   elegidos(V) { return sirven(this.P, V, this.e.seleccion.lista()); }
 
   /* ---------- el mouse */
@@ -117,7 +119,7 @@ export class Verbos {
   get cursor() { return this.no ? CURSOR.nada : this.V?.tipo ? CURSOR.obra : CURSOR.bandera; }
   /** Por qué ese botón está apagado, sin contar el lugar: { no, en, datos }. Se pregunta por el medio de lo que se está mirando. `k`: por una de sus opciones, y no por la elegida. */
   estado(V, k = this.kDe(V)) {
-    const P = this.P; if (!this.sirve(V)) return { no: 'quienes', en: 0 }; if (P.ley[this.b].hace[V.v].tregua && enTregua(P)) return { no: 'tregua', en: TREGUA - P.t };
+    const P = this.P; if (this.funda(V)) return { no: P.puede(this.b, { q: 'construir', tipo: V.funda }), en: 0, datos: P.noDatos }; if (!this.sirve(V)) return { no: 'quienes', en: 0 }; if (P.ley[this.b].hace[V.v].tregua && enTregua(P)) return { no: 'tregua', en: TREGUA - P.t };
     const { x, z } = this.e.camara.foco; let no = P.puede(this.b, this._pide(V, V.forma === 'ya' ? {} : V.forma === 'linea' ? { x, z, x2: x, z2: z } : { x, z }, k));
     if (no && V.mantiene && V.forma === 'ya') { const { noEn, noDatos } = P, otro = P.puede(this.b, this._pide(V, { largo: true }, k)); if (!otro || otro === 'espera') no = otro; else { P.noEn = noEn; P.noDatos = noDatos; } }   // el toque no hace nada, pero mantenerlo sí: el botón no va apagado, o dice cuánto falta para eso
     return { no: V.forma === 'ya' || DE_ENTRADA.has(no) || V.fijos?.includes(no) ? no : '', en: P.noEn, datos: P.noDatos };

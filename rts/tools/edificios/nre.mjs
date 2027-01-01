@@ -262,3 +262,43 @@ export const PLANOS = {
 
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): templete: podio de travertino, cuatro columnas de mármol y el techo de tejas con su bronce. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('travertino').caja(-1.65, 0, -1.65, 1.65, 0.7, 1.65, { bisel: 0.1 }); o.pone('basalto').caja(-0.95, 0.7, -0.95, 0.95, 3.5, 0.95); o.pone('marmol'); for (const sx of [-1, 1]) for (const sz of [-1, 1]) o.en(lugar(sx * 1.3, 0.7, sz * 1.3), (q) => q.cilindro(0.2, 0, 2.8, 7, { r1: 0.16 })); o.pone('travertino').caja(-1.6, 3.5, -1.6, 1.6, 3.85, 1.6, { sin: '' }); techo(o, -1.6, 1.6, -1.6, 1.6, 3.85, 1.05, { eje: 'z', capa: 'teja', timpano: 'travertino', alero: 0.2 }); o.pone('bronce').barra([0, 4.9, 1.7], [0, 5.9, 1.7], 0.08, 5, { r1: 0.02 }); };
+
+/**
+ * Lo que va en el campo y no es un edificio: el águila de la legión. src/vista/propio/NRE.js la pone al lado del primero de la legión, de cara al que mira.
+ * De campaña y no de museo: un palo de hierro, un águila de aluminio de perfil con las alas cerradas, y colgada del travesaño la tabla con el número. Los galones van debajo, uno por grado.
+ */
+const chapon = (p, L, z = 0.05) => p.perfil(L, -z, z, { cerrado: true, suave: 0 });
+/** Un trazo derecho del número, de (x0, y0) a (x1, y1), con `g` de ancho. */
+const trazo = (p, x0, y0, x1, y1, g = 0.11) => { const l = hypot(x1 - x0, y1 - y0), u = (-(y1 - y0) / l) * g * 0.5, v = ((x1 - x0) / l) * g * 0.5; chapon(p, [[x0 + u, y0 + v], [x0 - u, y0 - v], [x1 - u, y1 - v], [x1 + u, y1 + v]], 0.09); };
+/** Lo mismo con un borde oscuro que asoma `e` metros alrededor: sin él, claro sobre pasto seco o sobre litio, el pájaro se perdía. */
+const perfilado = (p, pintura, tono, L, z, e = 0.055) => { const x = L.reduce((a, q) => a + q[0], 0) / L.length, y = L.reduce((a, q) => a + q[1], 0) / L.length; p.pone('hierro', { tono: 0.3 }); chapon(p, L.map(([a, b]) => { const d = hypot(a - x, b - y) || 1; return [a + ((a - x) / d) * e, b + ((b - y) / d) * e]; }), 0.03); p.pone(pintura, { tono }); chapon(p, L, z); };
+/** La tabla, con su número a los dos lados: `f(p)` dibuja los trazos en un cuadro de 0,6 de alto con el centro en 0. */
+const ALTO = 4.1, tabla = (ancho, f) => (p) => p.en(lugar(0, ALTO - 0.72, 0.1, { e: 1.2 }), (o) => { o.pone('bronce', { tono: 1.2 }); chapon(o, [[-ancho - 0.08, -0.43], [ancho + 0.08, -0.43], [ancho + 0.08, 0.43], [-ancho - 0.08, 0.43]], 0.045); o.pone('hierro', { tono: 0.35 }); chapon(o, [[-ancho, -0.36], [ancho, -0.36], [ancho, 0.36], [-ancho, 0.36]], 0.06); o.pone('marmol', { tono: 1.5 }); f(o); });
+/** Media pared de escudos del Testudo: tres, encimados como tejas y un poco combados, colgados de una bisagra en el origen. `s`: hacia +x o hacia -x. En marcha se pliega contra el costado; parado, se abre. */
+const pared = (s) => (p) => {
+  for (let k = 0; k < 3; k++) p.en(lugar(s > 0 ? 0.12 + k * 0.76 : -0.96 - k * 0.76, 0.32, k % 2 ? 0.09 : -0.03), (o) => {
+    const L = (y, e) => [[0, 0], [0.24, 0.1], [0.6, 0.1], [0.84, 0]].map(([x, z]) => [x, y, z + e]); o.pone('bando', { tono: 0.95 }); for (const c of [0, 1]) for (let i = 0; i < 3; i++) { const A = L(0, c * 0.09), B = L(1.62, c * 0.09), q = [A[i], A[i + 1], B[i + 1], B[i]]; o.tapa(c ? q : q.reverse()); }
+    o.pone('bronce', { tono: 1.25 }); for (const y of [0, 1.56]) for (let i = 0; i < 3; i++) { const A = L(y, 0), n = L(y, 0)[i + 1]; o.barra([A[i][0], y + 0.04, A[i][2] + 0.045], [n[0], y + 0.04, n[2] + 0.045], 0.065, 4, { puntas: false }); } for (const x of [0, 0.84]) o.barra([x, 0, 0.045], [x, 1.62, 0.045], 0.05, 4, { puntas: false });
+    o.pone('marmol', { tono: 1.15 }).caja(0.35, 0.1, 0.02, 0.49, 1.5, 0.215, { sin: '' }); o.pone('bronce', { tono: 1.5 }); o.caja(0.29, 0.66, -0.02, 0.55, 0.94, 0.27, { sin: '' });
+  });
+  p.pone('hierro', { tono: 0.7 }).barra([0, 0.35, 0], [0, 1.9, 0], 0.09, 6); p.barra([0, 0.7, -0.06], [s * 2.3, 0.7, -0.06], 0.05, 4); p.barra([0, 1.55, -0.06], [s * 2.3, 1.55, -0.06], 0.05, 4);
+};
+export const PROPIOS = {
+  aguila(p) {
+    p.pone('hierro', { tono: 0.6 }).barra([0, 0, 0], [0, ALTO + 0.1, 0], 0.06, 6); p.barra([-0.95, ALTO - 0.1, 0], [0.95, ALTO - 0.1, 0], 0.055, 5); p.pone('bronce', { tono: 1.3 }); for (const s of [-1, 1]) p.barra([s * 0.95, ALTO - 0.1, 0], [s * 1.08, ALTO - 0.1, 0], 0.095, 6); p.torno([[0.24, ALTO], [0.3, ALTO + 0.1], [0.2, ALTO + 0.22], [0, ALTO + 0.22]], 8, { suave: 0 });
+    p.en(lugar(-0.05, ALTO + 0.2, 0, { e: 1.55 }), (o) => {
+      // de perfil, mirando a la derecha. Todo con piezas sin huecos, que se tapan una con otra: cola, patas, cuerpo, cuello, cabeza, pico. El aluminio va gris claro, y el ala más oscura: blanca y pareja era una paloma
+      perfilado(o, 'chapa', 0.6, [[-0.3, 0.3], [-0.66, -0.2], [-0.5, -0.29], [-0.36, -0.25], [-0.1, 0.16]], 0.05); for (const x of [-0.05, 0.13]) perfilado(o, 'bronce', 1.35, [[x - 0.05, 0.2], [x - 0.03, 0], [x + 0.15, 0], [x + 0.14, 0.06], [x + 0.08, 0.2]], 0.06, 0.03);
+      perfilado(o, 'chapa', 1.12, [[-0.3, 0.32], [-0.14, 0.14], [0.14, 0.14], [0.36, 0.42], [0.38, 0.62], [0.24, 0.84], [-0.02, 0.8]], 0.12); perfilado(o, 'marmol', 1.2, [[0.0, 0.78], [0.3, 0.72], [0.34, 0.9], [0.31, 1.04], [0.08, 1.06], [0.0, 0.96]], 0.1);
+      perfilado(o, 'bronce', 1.5, [[0.3, 0.88], [0.42, 0.87], [0.47, 0.74], [0.56, 0.88], [0.5, 1.0], [0.31, 1.03]], 0.08, 0.045); o.pone('hierro', { tono: 0.25 }); chapon(o, [[0.14, 0.93], [0.3, 0.9], [0.3, 0.95], [0.12, 1.0]], 0.115);                                                     // el ojo, con la ceja caída para adelante: es lo que la hace brava
+      // el ala cerrada, en tres hojas que bajan hacia la cola, cada una con su filo oscuro
+      for (const [t, z, L] of [[0.5, 0.14, [[-0.76, -0.02], [-0.62, -0.08], [0.06, 0.34], [0.18, 0.66], [-0.04, 0.8], [-0.24, 0.68]]], [0.72, 0.16, [[-0.58, 0.16], [-0.44, 0.1], [0.08, 0.44], [0.18, 0.7], [-0.03, 0.82], [-0.22, 0.7]]], [0.95, 0.18, [[-0.36, 0.38], [-0.2, 0.34], [0.1, 0.54], [0.18, 0.74], [-0.01, 0.85], [-0.18, 0.74]]]]) { o.pone('hierro', { tono: 0.3 }); chapon(o, L.map(([x, y]) => [x - 0.03, y - 0.045]), z - 0.008); o.pone('chapa', { tono: t }); chapon(o, L, z); }
+    });
+  },
+  uno: tabla(0.42, (o) => { trazo(o, 0, -0.24, 0, 0.24, 0.13); for (const y of [-0.26, 0.26]) trazo(o, -0.15, y, 0.15, y, 0.07); }),
+  cinco: tabla(0.46, (o) => { trazo(o, -0.24, 0.27, 0.0, -0.27, 0.13); trazo(o, 0.24, 0.27, 0.0, -0.27, 0.08); for (const s of [-1, 1]) trazo(o, s * 0.24 - 0.12, 0.27, s * 0.24 + 0.12, 0.27, 0.07); }),
+  doce: tabla(0.72, (o) => { trazo(o, -0.58, 0.26, -0.16, -0.26, 0.13); trazo(o, -0.16, 0.26, -0.58, -0.26, 0.08); for (const x of [0.12, 0.44]) { trazo(o, x, -0.24, x, 0.24, 0.12); for (const y of [-0.26, 0.26]) trazo(o, x - 0.13, y, x + 0.13, y, 0.07); } }),
+  pared: pared(1), pared2: pared(-1),
+  /** Un galón, para debajo de la tabla: con el segundo grado va otro más abajo. */
+  galon(p) { p.pone('bronce', { tono: 1.9 }).en(lugar(0, 2.62, 0.1, { e: 1.15 }), (o) => { for (const s of [-1, 1]) chapon(o, s > 0 ? [[0, 0], [0.42, -0.22], [0.42, -0.04], [0, 0.18]] : [[-0.42, -0.22], [0, 0], [0, 0.18], [-0.42, -0.04]], 0.05); }); },
+};

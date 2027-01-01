@@ -5,9 +5,9 @@
 import { readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { TOPE, abre, hueco, mallas, punta, quejas, vuelo } from '../../tools/modelos/medir.mjs';
-import { TIPOS } from '../../src/vista/modelos.js';
+import { TIPOS } from '../../src/vista/modelos.js'; import { UNICAS } from '../../src/nucleo/datos.js';
 
-const D = process.argv[2] ?? fileURLToPath(new URL('../../public/unidades', import.meta.url)), L = readdirSync(D).filter((f) => new RegExp(`^[A-Z]{3}_(${TIPOS.join('|')})\\.json$`).test(f)).map((f) => f.slice(0, -5)); let mal = 0, n = 0;
+const D = process.argv[2] ?? fileURLToPath(new URL('../../public/unidades', import.meta.url)), L = readdirSync(D).filter((f) => new RegExp(`^[A-Z]{3}_(${[...TIPOS, ...UNICAS].join('|')})\\.json$`).test(f)).map((f) => f.slice(0, -5)); let mal = 0, n = 0;
 const pide = (si, dice) => { n++; if (!si) mal++; console.log(`  ${si ? 'bien' : 'MAL '}  ${dice}`); };
 if (!process.argv[2]) for (const f of ['EFE', 'ASC']) for (const t of TIPOS) if (!L.includes(`${f}_${t}`)) pide(false, `falta ${f}_${t}`);
 let peor = { largo: 0 }, casos = 0, lejos = { d: 0 }; const todas = [];

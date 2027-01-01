@@ -2,6 +2,7 @@
  *   node tools/modelos/convertir.mjs ZAL --tipos obr,bes --en /tmp/x      y para verlos: node tools/modelos/retrato.cjs ZAL obr --en /tmp/x */
 import { liso, web } from '../obrero.mjs';
 import { lugar } from '../solidos.mjs';
+import { leer } from '../leer.mjs';
 export const OBRERO = {
   cuerpo: 'asalto', casco: web(0x1d2026), mas: [web(0xc99a4a)], pantalon: web(0x2b2723), lona: web(0x6e4a2c), tiras: web(0xd9c9a4),
   // gorra chata de fábrica, ancha y casi negra, echada para adelante, con antiparras de bronce en la visera
@@ -95,3 +96,5 @@ export const BESTIA = {
   },
   piezas: { casco: 'casco', torre: 'torre', canon: 'canon', culata: 'culata', retro: 0.8, boca: [['culata', 0, 0, -5.1]], rueda: 'rueda1', resorte: [60, 8, 0.7] },
 };
+/** El Tejón, del mod. Los campos, en ../convertir.mjs. */
+export const UNICA = { k: 'tej', arma: () => leer('mod:ZAL_mecanizada@6'), piezas: { casco: 'ifv_hull', torre: 'turret', canon: 'cannon', boca: [['cannon', 0, 0, -1.6]], rueda: 'roll0' }, tex: 'tan' };

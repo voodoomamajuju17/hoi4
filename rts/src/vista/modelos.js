@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { cada } from '../facciones/index.js';
+import { FACCIONES, cada } from '../facciones/index.js';
 
 /**
  * Modelos livianos de las unidades (los arma tools/modelos/convertir.mjs). Cada .json trae dos niveles de malla y una textura de poses:
@@ -241,21 +241,24 @@ export class Modelos {
 
   /**
    * Baja lo que hace falta para que peleen esas facciones. `alProgresar(0-1)`.
-   * `tipos`: qué unidades (por omisión, todas); `normales`: con relieve fino (en calidad baja se puede ahorrar); `ya`: otros Modelos, de los que se toma sin bajar lo que sirva.
+   * `propias`: además, las que sólo tiene con sus reglas y ya están hechas (`propio.unidades`); la que falle se dibuja con otra, ver suyas.js. `tipos`: qué unidades (por omisión, todas); `normales`: con relieve fino (en calidad baja se puede ahorrar); `ya`: otros Modelos, de los que se toma sin bajar lo que sirva.
    */
-  static async traer(facs, alProgresar, { base = 'unidades/', tipos = TIPOS, normales = true, ya = null } = {}) {
+  static async traer(facs, alProgresar, { base = 'unidades/', tipos: piden = TIPOS, normales = true, ya = null, propias = false } = {}) {
+    const tipos = piden.filter((t) => TIPOS.includes(t)), suyas = (f) => [...piden.filter((t) => !TIPOS.includes(t)), ...(propias ? FACCIONES[f]?.propio?.unidades ?? [] : [])];
     const M = new Modelos(base), hay = (f) => ya?.facs.includes(f); M.facs = [...facs]; for (const f of facs) if (hay(f)) for (const k of ['m', 'tex', 'prestados']) for (const n in ya[k]) if (n.startsWith(f + '_')) M[k][n] = ya[k][n];
     const F = [...new Set(facs)].filter((f) => !hay(f)), capas = normales ? ['c', 'm', 'n'] : ['c', 'm'], de = (f, t) => f + '_' + (t === 'fus' || t === 'at' ? 'inf' : t), pide = (j) => capas.map(async (c) => { (M.tex[j] ??= {})[c] = await imagen(base + j + '_' + c + '.webp', c === 'c'); uno(); });
     // las texturas se piden sin esperar a la malla, salvo las de los que pueden faltar
-    const juegos = [...new Set(F.flatMap((f) => tipos.filter((t) => !SUPLE[t]).map((t) => de(f, t))))], falta = [], total = F.length * tipos.length + (juegos.length + F.length * tipos.filter((t) => SUPLE[t]).length) * capas.length; let k = 0; const uno = (n = 1) => alProgresar?.((k += n) / total);
+    const juegos = [...new Set(F.flatMap((f) => tipos.filter((t) => !SUPLE[t]).map((t) => de(f, t))))], falta = [], total = F.reduce((s, f) => s + suyas(f).length, 0) + F.length * tipos.length + (juegos.length + F.length * tipos.filter((t) => SUPLE[t]).length) * capas.length; let k = 0; const uno = (n = 1) => alProgresar?.(Math.min(1, (k += n) / total));
+    const abre = async (r) => { const b = atob((await r.json()).gzip), z = new Uint8Array(b.length); for (let i = 0; i < z.length; i++) z[i] = b.charCodeAt(i); return leer(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); };
     await Promise.all([
       ...juegos.flatMap(pide),
       ...F.flatMap((f) => tipos.map(async (t) => {
         const n = f + '_' + t, r = await fetch(base + n + '.json'); if (r.status === 404 && SUPLE[t]) { falta.push([f, t]); return uno(1 + capas.length); } if (!r.ok) throw new Error('no se pudo bajar ' + n);
-        const b = atob((await r.json()).gzip), z = new Uint8Array(b.length); for (let i = 0; i < z.length; i++) z[i] = b.charCodeAt(i);
-        M.m[n] = leer(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()); uno();
+        M.m[n] = await abre(r); uno();
         if (SUPLE[t]) await Promise.all(pide(M.m[n].tex));
       })),
+      // las texturas de las suyas son las que diga su modelo: casi siempre las del Tanque o las del Explorador, que ya vienen
+      ...F.flatMap((f) => suyas(f).map(async (t) => { const n = f + '_' + t, r = await fetch(base + n + '.json'); if (!r.ok) { console.warn('falta el modelo ' + n); return uno(); } const m = await abre(r); if (!M.tex[m.tex] && !juegos.includes(m.tex)) await Promise.all(pide(m.tex)); M.m[n] = m; uno(); })),
     ]);
     for (const [f, t] of falta) if (M.m[f + '_' + SUPLE[t]]) { M.m[f + '_' + t] = M.m[f + '_' + SUPLE[t]]; M.prestados[f + '_' + t] = f + '_' + SUPLE[t]; }
     return M;

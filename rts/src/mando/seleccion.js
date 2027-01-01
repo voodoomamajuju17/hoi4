@@ -10,7 +10,7 @@
 import { EDI, UNI } from '../nucleo/datos.js';
 import { seLoVe } from '../nucleo/escondite.js';
 const DE_GUARDIA = 4, JUNTOS = 32;                   // P.ord del que se quedó de guardia · metros: hasta dónde uno está con el otro
-const CASA = new Set(['centro', 'aldea']);           // con lo que hay que quedarse para no perder: la misma lista que F.casa, que acá no sirve porque los tipos los trae quien la usa
+const CASA = new Set(['centro']);                    // con lo que hay que quedarse para no perder: la misma lista que F.casa, que acá no sirve porque los tipos los trae quien la usa
 
 export class Seleccion {
   constructor(P, { bando = 0, tipos = [] } = {}) {

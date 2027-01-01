@@ -16,7 +16,7 @@ export class Surtido {
   async trae(facs, alProgresar) {
     const este = ++this._turno; if (this.tiene(facs)) return true;
     let cayo = false; const van = [0, 0], suma = (k) => (f) => { van[k] = f; if (!cayo && este === this._turno) alProgresar?.(van[0] * 0.7 + van[1] * 0.3); }, ya = this.modelos, yaEdi = this.edificios;
-    const vienen = [Modelos.traer(facs, suma(0), { ya }), ModelosEdi.traer(facs, suma(1), { ya: yaEdi, propias: this.propias })]; let a, b;
+    const vienen = [Modelos.traer(facs, suma(0), { ya, propias: this.propias }), ModelosEdi.traer(facs, suma(1), { ya: yaEdi, propias: this.propias })]; let a, b;
     // si uno falla, lo que el otro siga bajando no avisa más (taparía el cartel de la falla) y se suelta al llegar
     try { [a, b] = await Promise.all(vienen); } catch (e) { cayo = true; vienen.forEach((p, k) => p.then((m) => m.soltar(k ? undefined : ya), () => {})); throw e; }
     if (este !== this._turno) { a.soltar(this.modelos); b.soltar(); return false; }

@@ -5,6 +5,8 @@
  * De qué está hecho el obrero de cada facción y cuál es su bestia lo dice su archivo, facciones/<xxx>.mjs. También puede traer RETOCA = { nav: (p, n, color, hueso, datos) => ({ c }) o nada }: cambia el
  * color de un modelo del shooter en los puntos que quiera (p en metros, el frente a -z), para tapar una insignia que se parezca a una de verdad. `art` y `mg` valen también para las armas de los Cañones y los Nidos.
  * Y con INJERTA = { exp: { arma: (K) => {…}, piezas } } se le agrega o se le saca algo a un modelo que no es la bestia, con las mismas herramientas (injerto.mjs); sus `piezas` se suman a las de la ficha.
+ * Y con UNICA = { k: 'cpi', arma: () => leer('mod:EFE_mecanizada@7.4'), piezas: { casco, torre, canon, boca, rueda }, tex: 'exp' }, la unidad que no tiene nadie más: `--tipos cpi`. `meta`, si no van 3000 y 1000 triángulos; `bando: (p, n, hueso) =>`, dónde va el color del bando, si no es atrás, en el techo. `arma` puede traer uno del mod (mod.mjs, con la carpeta en MOD), uno del shooter o uno armado con injerto.mjs.
+ * No hace textura: se pinta con retazos de la hoja de `tex`, la del Tanque o la del Explorador, que ya bajó (prestar.mjs).
  * Por cada facción y tipo sale un .json (binario comprimido y en base64) con dos niveles de malla y sus poses, y por cada juego de texturas tres .webp de 512.
  */
 import fs from 'node:fs';
@@ -25,13 +27,14 @@ import { apoyo } from './apoyo.mjs';
 import { abre, quejas } from './medir.mjs';
 import { REPOSO, armar, centrar, pinturas, ropa } from './obrero.mjs';
 import { Injerto } from './injerto.mjs';
+import { prestar, retazos } from './prestar.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url)), EN = process.argv.indexOf('--en'), SALIDA = EN > 0 ? path.resolve(process.argv[EN + 1]) : path.resolve(AQUI, '../../public/unidades');
 const PROPIO = {}; for (const f of LISTA) PROPIO[f] = await import(`./facciones/${f.toLowerCase()}.mjs`);
 export const DE = { fus: 'asalto', at: 'antitanque', exp: 'explorador', tan: 'tanque', art: 'obus', nav: 'nave', bes: 'bestia', obr: 'obrero' };
 /** Triángulos de cerca y de lejos. */
 const LADO = 512;
-const META = { fus: [1400, 450], at: [1400, 450], exp: [5600, 1900], tan: [6000, 2200], art: [4200, 1500], nav: [4600, 1700], bes: [6000, 2600], obr: [1900, 700] };
+const META = { fus: [1400, 450], at: [1400, 450], exp: [5600, 1900], tan: [6000, 2200], art: [4200, 1500], nav: [4600, 1700], bes: [6000, 2600], obr: [1900, 700] }, UNICA = [3000, 1000];
 
 const arg = process.argv.slice(2), op = (n) => { const i = arg.indexOf('--' + n); return i < 0 ? null : arg[i + 1] ?? true; };
 const facs = arg.filter((a) => LISTA.includes(a)), tipos = op('tipos')?.split(',') ?? Object.keys(DE), tmp = fs.mkdtempSync(path.join(process.env.TMPDIR ?? os.tmpdir(), 'unidades-'));
@@ -106,12 +109,25 @@ const LUGAR = { fus: [[0, 0, 512, 188], [0, 188, 512, 68]], at: [[0, 256, 512, 1
 
 /** Texturas originales en flotante: color lineal con el tono de la tropa, relieve y datos. */
 function texturas(tex, tono) {
-  const r = {}; for (const s of ['c', 'n', 'm']) { const f = path.join(tmp, 'ent'); const L = +execFileSync('python3', [path.join(AQUI, 'texturas.py'), 'leer', path.join(MODELOS, `${tex}_${s}.webp`), f, s === 'c' ? tono.join() : '-'], { encoding: 'utf8' }), b = fs.readFileSync(f); r[s] = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); r['l' + s] = L; }
+  const r = {}; for (const s of ['c', 'n', 'm']) { const f = path.join(tmp, 'ent'); const L = +execFileSync('python3', [path.join(AQUI, 'texturas.py'), 'leer', tex.startsWith('mod:') ? (tex.slice(4).replace(/_diff(use)?\.dds$/, (d, u) => ({ c: d, n: '_normal.dds', m: u ? '_specular.dds' : '_spec.dds' })[s])) : path.isAbsolute(tex) ? `${tex}_${s}.webp` : path.join(MODELOS, `${tex}_${s}.webp`), f, s === 'c' && tono ? tono.join() : '-'], { encoding: 'utf8' }), b = fs.readFileSync(f); r[s] = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); r['l' + s] = L; }
   return r;
 }
 
+/** Qué pintura tenía cada cara de una malla liviana: se la busca en la original con un rayo, en cuatro lugares de la cara. En sRGB. */
+function pintura(M, O, arbol, G) {
+  const cat = new Map(), T = (z) => { if (!cat.has(z)) cat.set(z, texturas(M.mat ? M.mats[z].tex : M.tex, M.mat ? M.mats[z].tono ?? [1, 1, 1] : [1, 1, 1])); return cat.get(z); }, s = (v) => (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055), D = [[1 / 3, 1 / 3], [0.6, 0.2], [0.2, 0.6], [0.2, 0.2]];
+  return (t) => {
+    const V = [0, 1, 2].map((e) => [0, 1, 2].map((k) => G.P[G.I[t * 3 + e] * 3 + k])), a = [0, 1, 2].map((k) => V[1][k] - V[0][k]), b = [0, 1, 2].map((k) => V[2][k] - V[0][k]), n0 = [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], l = Math.hypot(...n0) || 1, n = n0.map((v) => v / l), c = [0, 0, 0]; let w = 0;
+    for (const [u, v] of D) {
+      const p = [0, 1, 2].map((k) => V[0][k] + a[k] * u + b[k] * v), d = arbol.rayo(p[0] + n[0] * 0.12, p[1] + n[1] * 0.12, p[2] + n[2] * 0.12, -n[0], -n[1], -n[2], 0.5, null); if (d < 0) continue; const I = [0, 1, 2].map((k) => O.I[d * 3 + k]), g = [1 - arbol.u - arbol.v, arbol.u, arbol.v], z = O.mat ? O.mat[d] : 0; let q;
+      if (typeof M.mats?.[z] === 'function') q = M.mats[z](p, n).c; else { const X = T(z), f = [0, 1].map((k) => { const v = g.reduce((s, y, i) => s + y * O.U[I[i] * 2 + k], 0); return Math.min(X.lc - 1, Math.floor((((v % 1) + 1) % 1) * X.lc)); }), o = (f[1] * X.lc + f[0]) * 3; q = [X.c[o], X.c[o + 1], X.c[o + 2]]; } w++; for (let k = 0; k < 3; k++) c[k] += s(Math.max(0, q[k]));
+    } return w ? c.map((v) => v / w) : [0.2, 0.2, 0.2];
+  };
+}
+
 async function unidad(fac, tipo, hoja) {
-  const { OBRERO, BESTIA, RETOCA, INJERTA } = PROPIO[fac], obr = tipo === 'obr', cuerpo = obr ? OBRERO.cuerpo ?? 'asalto' : DE[tipo], bes = tipo === 'bes' ? BESTIA : INJERTA?.[tipo], M = bes?.arma ? Injerto.hace(bes.arma) : leer(fac + '_' + cuerpo), inf = tipo === 'fus' || tipo === 'at' || obr, nav = tipo === 'nav', P = { ...((tipo !== 'bes' || !bes?.arma) && FACCIONES[fac].piezas[DE[tipo]]), ...bes?.piezas }, t0 = performance.now(); if (P.paso) P.casco ??= 'body';
+  const unica = PROPIO[fac].UNICA?.k === tipo ? PROPIO[fac].UNICA : null; if (!unica && !DE[tipo]) throw new Error(`${fac} no tiene ningún ${tipo}`);
+  const { OBRERO, BESTIA, RETOCA, INJERTA } = PROPIO[fac], obr = tipo === 'obr', cuerpo = obr ? OBRERO.cuerpo ?? 'asalto' : DE[tipo], bes = tipo === 'bes' ? BESTIA : INJERTA?.[tipo], M = unica ? (unica.arma.length ? Injerto.hace(unica.arma) : unica.arma()) : bes?.arma ? Injerto.hace(bes.arma) : leer(fac + '_' + cuerpo), inf = tipo === 'fus' || tipo === 'at' || obr, nav = tipo === 'nav', P = { ...(!unica && (tipo !== 'bes' || !bes?.arma) && FACCIONES[fac].piezas[DE[tipo]]), ...bes?.piezas, ...unica?.piezas }, t0 = performance.now(); if (P.paso) P.casco ??= 'body';
   let G = M.mat ? M : soldar({ ...M, I: M.I[0] }), poses, clips, cab, dib, grupo, cosas = null; const viste = obr && ropa(M, OBRERO); if (obr) { const A = armar(M, G, OBRERO); G = A.G; M.huesos = A.huesos; cosas = new Set(A.H); }
   const entera = G;
   const arr = M.huesos.map((_, i) => { if (cosas?.has(i)) return 1; for (let h = i; h >= 0; h = M.huesos[h].p) if (h === M.idx.chest) return 1; return 0; }), pt = inf ? arr : partes(M, P);
@@ -123,15 +139,20 @@ async function unidad(fac, tipo, hoja) {
     const { L, avance } = marcha(M, P, nav), piv = (h) => (h ? M.mundo[M.idx[h]].t : [0, 0, 0]), punto = (p) => { if (typeof p === 'string') return M.mundo[M.idx[p]].t; const b = M.mundo[M.idx[p[0]]], v = qGira(b.q, p.slice(1)); return v.map((x, k) => x + b.t[k]); };
     poses = { huesos: M.huesos.length, datos: cinta(L) }; clips = { marcha: { i: 0, n: L.length, fps: 24, ciclo: true, avance } };
     dib = [0, 0.25, 0.5, 0.75].map((k) => L[Math.floor(k * L.length)]); grupo = (t) => (pt[G.H[G.I[t * 3] * 2]] >= 2 ? 1 : 0);
-    cab = { clase: nav ? 'aerea' : 'vehiculo', partes: pt, clips, torre: piv(P.torre), canon: piv(P.canon), casco: piv(P.casco), alza: P.alza ?? 0, retro: P.retro ?? 0.42, resorte: P.resorte ?? [55, 7, 1], bocas: (P.boca ?? []).map(punto), pods: (P.pods ?? []).map(punto), gira: !!P.torre, apoyo: tipo === 'tan' || tipo === 'exp' || (tipo === 'bes' && P.rueda) ? apoyo(M, pt) : null };
+    cab = { clase: nav ? 'aerea' : 'vehiculo', partes: pt, clips, torre: piv(P.torre), canon: piv(P.canon), casco: piv(P.casco), alza: P.alza ?? 0, retro: P.retro ?? 0.42, resorte: P.resorte ?? [55, 7, 1], bocas: (P.boca ?? []).map(punto), pods: (P.pods ?? []).map(punto), gira: !!P.torre, apoyo: tipo === 'tan' || tipo === 'exp' || ((tipo === 'bes' || unica) && P.rueda) ? apoyo(M, pt) : null };
   }
   const antes = G.I.length / 3, ver = (g, cuenta) => visibles(g, dib.map((Z) => posar(g, Z)), grupo && ((t) => (pt[g.H[g.I[t * 3] * 2]] >= 2 ? 1 : 0)), { cuenta }); G = usar(G, ver(G));
   const visto = G.I.length / 3, N = [], caja = [[1e9, 1e9, 1e9], [-1e9, -1e9, -1e9]]; G.P.forEach((v, i) => { if (cosas?.has(G.H[Math.floor(i / 3) * 2])) return; caja[0][i % 3] = Math.min(caja[0][i % 3], v); caja[1][i % 3] = Math.max(caja[1][i % 3], v); });
-  const T = hoja && !M.mat && texturas(M.tex, inf ? FACCIONES[fac].soldado.tono : [1, 1, 1]), arbol = hoja && new Arbol(entera.P, entera.I), dato = [], mats = !hoja ? [] : obr ? [{ ...T, retoca: viste }, ...pinturas(OBRERO).slice(1)] : M.mat ? M.mats.map((z) => (typeof z === 'function' ? z : { ...texturas(z.tex, z.tono), retoca: z.retoca })) : RETOCA?.[tipo] ? [{ ...T, retoca: RETOCA[tipo] }] : [];
+  const T = hoja && !unica && !M.mat && texturas(M.tex, inf ? FACCIONES[fac].soldado.tono : [1, 1, 1]), arbol = (hoja || unica) && new Arbol(entera.P, entera.I), dato = [], mats = !hoja || unica ? [] : obr ? [{ ...T, retoca: viste }, ...pinturas(OBRERO).slice(1)] : M.mat ? M.mats.map((z) => (typeof z === 'function' ? z : { ...texturas(z.tex, z.tono), retoca: z.retoca })) : RETOCA?.[tipo] ? [{ ...T, retoca: RETOCA[tipo] }] : [];
   // qué piezas se pintan entre sí: en los vehículos, cada hueso lo suyo; en los soldados, el arma aparte y cada miembro por su lado
   const miembro = M.huesos.map((h, i) => (!inf || cosas?.has(i) ? i + (inf ? 10 : 0) : /gun|carg/.test(h.n) ? 1 : /^(ua|la)R/.test(h.n) ? 2 : /^(ua|la)L/.test(h.n) ? 3 : /R$/.test(h.n) ? 4 : /L$/.test(h.n) ? 5 : 0));
-  META[tipo].forEach((m, k) => {
+  const ajena = unica && texturas(path.join(SALIDA, fac + '_' + unica.tex), null), R_ = unica && retazos(ajena, unica.retazos), bando = unica && (unica.bando ?? ((p, n, h) => n[1] > 0.5 && pt[h] === 1 && p[2] > caja[1][2] * 0.5 && p[2] < caja[1][2] * 0.85));
+  (unica ? unica.meta ?? UNICA : META[tipo]).forEach((m, k) => {
     const R = reducir(entera, Math.min(m, visto), ver, { minimo: k ? 0.0012 : 0.0002, queda: (h) => !inf && pt[h] >= 3 }), [x0, y0, w, h] = (LUGAR[tipo] ?? ENTERA)[k]; let area = 0; const areas = []; for (let t = 0; t < R.I.length; t += 3) { const [a, b, c] = R.I.subarray(t, t + 3), e = [0, 1, 2].map((q) => R.P[b * 3 + q] - R.P[a * 3 + q]), f = [0, 1, 2].map((q) => R.P[c * 3 + q] - R.P[a * 3 + q]); areas.push(Math.hypot(e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]) / 2); area += areas.at(-1); }
+    if (unica) {
+      const pinta = pintura(M, entera, arbol, R), medio = (t) => [0, 1, 2].map((q) => (R.P[R.I[t * 3] * 3 + q] + R.P[R.I[t * 3 + 1] * 3 + q] + R.P[R.I[t * 3 + 2] * 3 + q]) / 3), mira = (t) => { const [a, b, c] = R.I.subarray(t * 3, t * 3 + 3), e = [0, 1, 2].map((q) => R.P[b * 3 + q] - R.P[a * 3 + q]), f = [0, 1, 2].map((q) => R.P[c * 3 + q] - R.P[a * 3 + q]), n = [e[1] * f[2] - e[2] * f[1], e[2] * f[0] - e[0] * f[2], e[0] * f[1] - e[1] * f[0]], l = Math.hypot(...n) || 1; return n.map((v) => v / l); };
+      const Z = prestar(R, { color: pinta, esBando: (t) => bando(medio(t), mira(t), R.H[R.I[t * 3] * 2]), R: R_, T: ajena, tal: unica.tal }), V = ordenar(vestir(R, Z.uv, 40)); dato.push(`${Z.tonos} tonos, ${Z.bando} caras del bando`); for (let i = 0; i < V.U.length; i++) V.U[i] /= LADO; N.push(V); return;
+    }
     const celda = Math.sqrt(area / (w * h * 0.6)), Ms = moldes(R, celda, celda * Math.min(w * 0.5, h * 0.9));
     // más puntos de textura para lo que se ve desde la altura del juego
     const ve = new Float64Array(areas.length), D3 = inf ? dib : [dib[0]], nv = 8 * 2 * D3.length; visibles(R, D3.map((Z) => posar(R, Z)), inf ? undefined : (t) => (pt[R.H[R.I[t * 3] * 2]] >= 2 ? 1 : 0), { alturas: [38, 55], lados: 8, R: 360, cuenta: ve }); pesar(Ms, areas, (t) => ve[t] / nv / areas[t] / 0.42);
@@ -140,14 +161,14 @@ async function unidad(fac, tipo, hoja) {
     for (let i = 0; i < V.U.length; i++) V.U[i] /= LADO; N.push(V);
   });
   if (obr) centrar(N, poses, [...cosas]);
-  const peso = guardar(fac + '_' + tipo, { fac, tipo, tex: fac + '_' + ({ fus: 'inf', at: 'inf' }[tipo] ?? tipo), caja: caja.map((c) => c.map((v) => +v.toFixed(3))), ...cab }, N, poses);
+  const peso = guardar(fac + '_' + tipo, { fac, tipo, tex: fac + '_' + (unica?.tex ?? { fus: 'inf', at: 'inf' }[tipo] ?? tipo), caja: caja.map((c) => c.map((v) => +v.toFixed(3))), ...cab }, N, poses);
   const mal = quejas(abre(SALIDA, fac + '_' + tipo)); if (mal.length) { console.error('  MAL ' + mal.join('\n  MAL ')); process.exitCode = 1; }   // caños enteros y herramientas en la mano
   console.log(`${fac}_${tipo}: ${antes} -> se ven ${visto} -> ${N.map((g, k) => `${g.I.length / 3} (${g.P.length / 3} v${dato[k] ? ', ' + dato[k] : ''})`).join(' / ')} · ${M.huesos.length} huesos · ${(peso / 1024) | 0} KB · ${((performance.now() - t0) / 1000).toFixed(1)} s`);
 }
 
 for (const fac of facs.length ? facs : LISTA) {
   const hojas = {}, pinta = !arg.includes('--sin-texturas');
-  for (const tipo of tipos) { const k = tipo === 'at' || tipo === 'fus' ? 'inf' : tipo; if (pinta) hojas[k] ??= nuevaHoja(LADO, 2); await unidad(fac, tipo, hojas[k]); }
+  for (const tipo of tipos) { const k = tipo === 'at' || tipo === 'fus' ? 'inf' : tipo; if (pinta && DE[tipo]) hojas[k] ??= nuevaHoja(LADO, 2); await unidad(fac, tipo, hojas[k]); }
   for (const k in hojas) {
     const { D, lleno } = cerrarHoja(hojas[k]), f = path.join(tmp, 'sal'); fs.writeFileSync(f, Buffer.from(D.buffer));
     console.log('  ' + execFileSync('python3', [path.join(AQUI, 'texturas.py'), 'guardar', f, path.join(SALIDA, fac + '_' + k), String(LADO)], { encoding: 'utf8' }).trim() + ` · hoja llena ${(lleno * 100) | 0} %`);

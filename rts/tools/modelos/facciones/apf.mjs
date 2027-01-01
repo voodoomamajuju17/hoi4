@@ -1,5 +1,6 @@
 /** La Federación de los Pueblos Africanos: el obrero y la bestia. Qué es cada campo: ../obrero.mjs y ../injerto.mjs.
  *   node tools/modelos/convertir.mjs APF --tipos obr,bes --en /tmp/x      y para verlos: node tools/modelos/retrato.cjs APF obr --en /tmp/x */
+import { leer } from '../leer.mjs';
 import { liso, web } from '../obrero.mjs';
 import { lugar } from '../solidos.mjs';
 import { AFUSTE, afuste } from '../afuste.mjs';
@@ -29,7 +30,7 @@ export const RETOCA = { tan: todo, art: dorado, mg: dorado, nav: todo, at: todo 
 export const INJERTA = { exp: { arma: (K) => { K.modelo('APF_explorador', { sin: ['CabMount'], retoca: todo }); afuste(K, 'Carriage', [0, 2.03, -1.2], { chapa: NARANJA, filo: OCRE }); }, piezas: AFUSTE } };
 
 /**
- * El Gran Zimbabue: la fortaleza del mod, un cerco redondo que anda sobre ocho ruedas gemelas, con canto de bloques y la torre cónica al medio. El juego deja girar una sola torre: va la de adelante, más grande, en el eje.
+ * El Tembo: la fortaleza del mod, un cerco redondo que anda sobre ocho ruedas gemelas, con canto de bloques y la torre cónica al medio. El juego deja girar una sola torre: va la de adelante, más grande, en el eje.
  * El rojo de los bloques pasa a terracota y el amarillo a un ocre arenoso, que son los de sus edificios: rojo, amarillo y verde puros, juntos, son bandera de hoy.
  * La cubierta era casi negra y, con el cielo encima, tomaba manchones violetas: va de chapa pareja color arena, como sus otros carros, y de la pintura vieja quedan sólo las juntas. Los paños azules, a ocre.
  */
@@ -47,3 +48,5 @@ export const BESTIA = {
   // la boca va corrida: `gira` endereza el dibujo del caño, que en la fortaleza mira en diagonal, pero no mueve sus huesos
   piezas: { casco: 'hull', torre: 'g_torre_L', canon: 'g_canon_L', boca: [['g_muzzle_torre_L', 1.131, 0, -0.14]], rueda: 'eje_1', resorte: [60, 8, 0.7] },
 };
+/** El Kiboko: la bestia del shooter, achicada. Los campos, en ../convertir.mjs. */
+export const UNICA = { k: 'kib', arma: () => leer('APF_bestia@6.6'), piezas: { casco: 'Body', torre: 'Turret', canon: 'Elevation', culata: 'Breech', boca: [['Breech', 0, 0, -1.6]], rueda: 'LWheel1' }, tex: 'exp', meta: [3000, 1500] };

@@ -11,6 +11,7 @@
  *   Después `avanza` los rehace enteros, de a poco, para que el camino vuelva a ser el mejor; mientras tanto sirven los zurcidos.
  * - `tapa(celdas)`: ¿cerrarlas deja sin salida un lugar que hoy la tiene? No cambia nada; se puede preguntar en cada cuadro.
  * - `version` sube con cada cambio.
+ * - `conviene(celdas, si)`: por ahí se anda más rápido (los canales de una facción): el que pide camino lo toma si así llega antes. No abre ni cierra nada; `barata` dice cuáles son.
  * - Se puede pedir un campo hacia una celda cerrada (el medio de un edificio): lleva al borde que quede más a mano.
  */
 import * as Cuentas from './cuentas.js';
@@ -21,6 +22,7 @@ const GUARDADOS = 56;                                                      // ca
 const HOLGURA = 24;                                                        // hasta cuántas celdas se mide el lugar libre: también es hasta dónde llega lo que cambia un edificio
 const RETOQUE = 15000;                                                     // celdas por paso para rehacer campos que ya sirven: no hay apuro
 const REMIENDO = 1500, REMIENDOS = 9000;                                   // celdas que se zurcen por campo y por cambio. Con más que eso conviene rehacerlo
+const LISA = 3, LISA_D = 5;                                                 // lo que cuesta una celda que conviene, contra 5 y 7 de una cualquiera: por ahí se corre la mitad más rápido
 const BOLSON = 60;                                                         // un lugar encerrado más chico que esto no le importa a nadie
 
 /** Lo menos que puede costar ir de una celda a otra. */
@@ -31,7 +33,8 @@ export class Nav {
     const { n, celda, medio, paso } = mapa;
     this.n = n; this.celda = celda; this.medio = medio; this.borde = medio - celda;
     this.salto = DI.map((d, q) => DJ[q] * n + d);
-    this.paso = paso; this.puesto = new Uint8Array(n * n); this.version = 0;   // lo que dice el mapa, y lo que tapan los edificios
+    this.paso = paso; this.puesto = mapa.puesto ? mapa.puesto.slice() : new Uint8Array(n * n); this.version = 0;   // lo que dice el mapa, y lo que tapan los edificios
+    this.barata = mapa.barata ?? null;                                       // null mientras nadie haya pedido `conviene`: en ésas no corre nada
     /** Sólo en la red del que cruza el agua (agua/cruce.js): `moja[k]`, 1 donde se va a flote; `ribera[k]`, a cuántas celdas está la orilla (1, pegada); `flote`, lo que cuesta ese paso. En las demás es null, y nada de esto corre. */
     this.moja = mapa.moja ?? null; this.ribera = mapa.ribera ?? null; this.flote = mapa.flote ?? 0;
     /** Lo que no puede quedar encerrado. `campo`: todas sus celdas; lo demás (bases, pueblos), que se le pueda llegar a algún costado. */
@@ -57,7 +60,7 @@ export class Nav {
   _pisa(c, k) { const n = this.n, i = k % n, j = (k / n) | 0; return i && j && i < n - 1 && j < n - 1 && !this.puesto[k] && (c ? this.paso[k] === 0 : this.paso[k] < 2) ? 1 : 0; }
   /** Rehace holgura, vecinas y costos cuando cambió lo libre adentro de ese recuadro de celdas. Afuera de lo que alcanza el cambio, lo que hay ya vale y sirve de borde. */
   _mideAlrededor(c, i0, i1, j0, j1) {
-    const n = this.n, L = this.libre[c], H = this.holg[c], V = this.vec[c], S = this.salto, R = this.recta[c], D = this.diag[c], W = this.moja, fl = this.flote, de = (v, m) => Math.max(0, v - m), a = (v, m) => Math.min(n - 1, v + m);
+    const n = this.n, L = this.libre[c], H = this.holg[c], V = this.vec[c], S = this.salto, R = this.recta[c], D = this.diag[c], W = this.moja, fl = this.flote, B = this.barata, de = (v, m) => Math.max(0, v - m), a = (v, m) => Math.min(n - 1, v + m);
     // holgura: a cuántas celdas está lo cerrado más próximo (1 = pegada). Dos barridos, uno para cada lado
     const x0 = de(i0, HOLGURA), x1 = a(i1, HOLGURA), z0 = de(j0, HOLGURA), z1 = a(j1, HOLGURA);
     for (let j = z0; j <= z1; j++) for (let k = j * n + x0, f = j * n + x1; k <= f; k++) H[k] = L[k] ? Math.min(HOLGURA, 1 + Math.min(H[k - 1], H[k - n], H[k - n - 1], H[k - n + 1])) : 0;
@@ -69,7 +72,7 @@ export class Nav {
     }
     // costo por celda. [0] para grupos chicos, [1] para grandes, que esquivan los pasos angostos si el rodeo es razonable
     for (let j = de(j0, 4); j <= a(j1, 4); j++) for (let k = j * n + de(i0, 4), f = j * n + a(i1, 4); k <= f; k++) {
-      if (!L[k]) { R[0][k] = R[1][k] = D[0][k] = D[1][k] = 0; continue; } if (W && W[k]) { R[0][k] = R[1][k] = fl; D[0][k] = D[1][k] = Math.round(fl * 1.4); continue; } const h = H[k]; let p = h === 1 ? (c ? 8 : 6) : h === 2 && c ? 6 : 5, g = p;
+      if (!L[k]) { R[0][k] = R[1][k] = D[0][k] = D[1][k] = 0; continue; } if (W && W[k]) { R[0][k] = R[1][k] = fl; D[0][k] = D[1][k] = Math.round(fl * 1.4); continue; } if (B && B[k]) { R[0][k] = R[1][k] = LISA; D[0][k] = D[1][k] = LISA_D; continue; } const h = H[k]; let p = h === 1 ? (c ? 8 : 6) : h === 2 && c ? 6 : 5, g = p;
       if (h === 1) { const w = Math.min(this._ancho(L, k, S[0]), this._ancho(L, k, S[1]), this._ancho(L, k, S[2]), this._ancho(L, k, S[3])); if (w === 1) g += c ? 24 : 8; else if (w === 2) g += c ? 10 : 2; }
       R[0][k] = p; D[0][k] = Math.round(p * 1.4); R[1][k] = g; D[1][k] = Math.round(g * 1.4);
     }
@@ -117,6 +120,13 @@ export class Nav {
     }
     for (const f of this.campos) if (f.listo) { if (f.refs) this._aRehacer(f); else if (f.roto && !f.enCola) f.meta = -1; }   // los que se usan se rehacen; los guardados, cuando alguien los pida. Uno roto y sin uso se tira
     return true;
+  }
+  /** Por esas celdas conviene ir, o dejó de convenir. No cambia por dónde se puede pasar: sólo lo que cuesta. Los caminos que alguien usa se rehacen de a poco, y mientras tanto sirven. */
+  conviene(celdas, si) {
+    const n = this.n, v = si ? 1 : 0; if (!this.barata) { if (!si) return false; this.barata = new Uint8Array(n * n); } const B = this.barata; let i0 = n, i1 = -1, j0 = n, j1 = -1;
+    for (const k of celdas) { if (!(k >= 0) || B[k] === v) continue; B[k] = v; const i = k % n, j = (k / n) | 0; if (i < i0) i0 = i; if (i > i1) i1 = i; if (j < j0) j0 = j; if (j > j1) j1 = j; }
+    if (i1 < 0) return false; this.version++; if (this._f) { if (!this._f.listo) this._f.D.fill(LEJOS); this._corta(); }
+    for (let c = 0; c < 2; c++) this._mideAlrededor(c, i0, i1, j0, j1); for (const f of this.campos) if (f.listo && f.refs) this._aRehacer(f); return true;
   }
   /** Se cerraron las `m` celdas de `_k`: ¿quedó alguna zona partida? La parte más grande se queda con el número; las demás son zonas nuevas. */
   _parte(c, m) {

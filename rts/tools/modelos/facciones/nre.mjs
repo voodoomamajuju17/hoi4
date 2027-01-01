@@ -2,6 +2,8 @@
  *   node tools/modelos/convertir.mjs NRE --tipos obr,bes --en /tmp/x      y para verlos: node tools/modelos/retrato.cjs NRE obr --en /tmp/x */
 import { web } from '../obrero.mjs';
 import { lugar } from '../solidos.mjs';
+import { leer } from '../leer.mjs';
+import { soldar } from '../reducir.mjs';
 export const OBRERO = {
   // del que lleva los tubos al lomo, que acá son un rollo de caños de bronce: el otro cuerpo trae puesto un escudo con dos espadas, y un obrero no va a la guerra
   cuerpo: 'antitanque', casco: web(0x4a1419), mas: [web(0xf3ead6), web(0xb98a3c)], pantalon: web(0x4a443f), lona: web(0x9c7a42), tiras: web(0xf3ead6),
@@ -51,3 +53,21 @@ export const BESTIA = {
   arma: (K) => { K.modelo('NRE_bestia', { en: lugar(0, 0, 0, { e: 1.25 }), sin: ['gato', /^misil/], retoca: onagro }); },
   piezas: { casco: 'hull', torre: 'torre', canon: 'cuna', boca: [['boca_D', 0, 0, 0], ['boca_I', 0, 0, 0]], rueda: 'rueda_D2', resorte: [60, 8, 0.7] },
 };
+/**
+ * El Testudo, del mod. Los campos, en ../convertir.mjs. Va con la hoja del Explorador, que es la que tiene vino y marfil en paños grandes: con la del Tanque, casi toda gris, el caparazón quedaba a manchas.
+ * La pintura no es la del mod: se elige por pieza suelta de la malla, así un tono no corta una chapa por la mitad. Las tres hileras del lomo van en vino claro, vino oscuro y hierro, los escudos de abajo alternados, la trompa y los cohetes en marfil.
+ * La pared de escudos que se abre al parar es una pieza aparte (tools/edificios/nre.mjs) y la mueve la vista.
+ */
+const TONOS = [0x141414, 0x4a4a4a, 0x7d1f1c, 0x451416, 0xe2cfa2, 0xa87434].map(web), [NEGRO, ACERO, CLARO, OSCURO, MARFIL, OCRE] = [0, 1, 2, 3, 4, 5];
+/** De qué tono va una pieza, por su hueso y por la caja que ocupa, en metros. */
+const deTono = (h, n, a, b) => {
+  if (h === 'canon') return a[2] < -2 && b[2] - a[2] < 0.5 ? OCRE : ACERO; if (/^misil/.test(h)) return MARFIL; if (/^llama/.test(h)) return OCRE; if (h === 'torre') return n > 200 ? CLARO : n === 64 ? MARFIL : a[1] > 2.95 ? OCRE : ACERO; if (h !== 'hull') return NEGRO;
+  const ancho = b[0] - a[0], largo = b[2] - a[2]; if (max(abs(a[0]), abs(b[0])) > 1.565 && ancho < 0.2) return Math.floor((a[2] + 2.7) / 0.84) & 1 ? OSCURO : CLARO; if (ancho < 2.7) return largo > 6 ? NEGRO : ACERO;
+  return largo > 6 ? CLARO : b[2] < -2.4 ? MARFIL : b[2] < -1.5 ? CLARO : b[1] < 1.8 ? OSCURO : b[1] < 2.3 ? CLARO : ACERO;
+};
+const testudo = () => {
+  const M = leer('mod:NRE_mecanizada@6.8'), G = soldar({ ...M, I: M.I[0] }), I = G.I, u = [], id = new Map(), de = (a) => { while (u[a] !== a) a = u[a]; return a; }, re = Array.from({ length: G.P.length / 3 }, (_, i) => { const k = [0, 1, 2].map((q) => Math.round(G.P[i * 3 + q] * 500)).join() + ',' + G.H[i * 2]; if (!id.has(k)) { id.set(k, u.length); u.push(u.length); } return id.get(k); });
+  for (let t = 0; t < I.length; t += 3) { const a = de(re[I[t]]); u[de(re[I[t + 1]])] = a; u[de(re[I[t + 2]])] = a; } const C = new Map(); for (let t = 0; t < I.length; t++) { const k = de(re[I[t]]), o = C.get(k) ?? C.set(k, { h: M.huesos[G.H[I[t] * 2]].n, n: 0, a: [9, 9, 9], b: [-9, -9, -9] }).get(k); o.n += 1 / 3; for (let q = 0; q < 3; q++) { const v = G.P[I[t] * 3 + q]; o.a[q] = min(o.a[q], v); o.b[q] = max(o.b[q], v); } }
+  for (const o of C.values()) o.t = deTono(o.h, Math.round(o.n), o.a, o.b); return { ...M, ...G, mat: Uint8Array.from({ length: I.length / 3 }, (_, t) => C.get(de(re[I[t * 3]])).t), mats: TONOS.map((c) => () => ({ c })) };
+};
+export const UNICA = { k: 'tes', arma: testudo, piezas: { casco: 'hull', torre: 'torre', canon: 'canon', boca: ['muzzle_canon'], rueda: 'rueda_D0' }, tex: 'exp', retazos: { lado: 12, cuantos: 12 }, bando: (p, n) => n[1] > 0.5 && p[2] > 1.75 && p[2] < 2.7 && p[1] > 2 };

@@ -19,6 +19,7 @@ import { BASE } from './fx/base.js';
 import { salpica } from './fx/salpica.js';
 import { encerrado } from '../nucleo/ocupa.js';
 import { FACCIONES } from '../facciones/index.js';
+import { conSuyas, suCampo } from './suyas.js';
 import { lineal } from './fx/colores.js';
 
 /** Trazadoras: lima las propias, rojas las ajenas, igual que las barras. El claro y el oscuro también las separan, sin depender del tono. */
@@ -40,10 +41,10 @@ CUERPO.esc = { veh: 1, barco: 1, ma: 1.5, ml: 5, alto: 2, boca: 2.4, tam: 0.95 }
 const ESPUMA = lineal(0xdfe8e6), ROCIO = lineal(0xb4c6c6);
 /** La estela, a ojo mirando capturas: cada cuántos metros se deja un tramo, cuántos segundos dura, hasta cuántos anchos del que la deja se abre, y a qué velocidad (m/s) llega a ser la entera: el que maniobra despacio casi no deja. */
 const ESTELA = { barco: { paso: 2, dura: 4.5, abre: 3.2, alfa: 0.6, v: 5 }, flota: { paso: 1, dura: 5.5, abre: 2.2, alfa: 0.5, v: 1 } };
-CUERPO.age = CUERPO.car = CUERPO.exp; CUERPO.bar = CUERPO.arp = CUERPO.tan;   // los de una sola facción, prestado hasta que tengan lo suyo
+CUERPO.bar = CUERPO.arp = CUERPO.tan; conSuyas(CUERPO, 'cuerpo', (c) => ({ ...c, huella: c.oruga ? MARCA.oruga : c.huella }));   // los de una sola facción: lo que diga cada una (suyas.js), y lo demás, prestado
 /** Un edificio que tira y nadie sabe de dónde: un poco más arriba de la mitad. */
 const MURO = { edif: 1, veh: 1, ml: 1.2, alto: 4, boca: 4.5 };
-const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon', bunker: 'ametralla', esc: 'ametralla', sub: 'torpedo', cru: 'obus' }, POR_BALA = { cubierta: 'ametralla', torpedo: 'torpedo', bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', naval: 'obus', antiaereo: 'ametralla', demoledor: 'demole' };
+const ARMA = { fus: 'fusil', exp: 'ametralla', at: 'cohete', aer: 'cohete', anti: 'ametralla', nav: 'cohete', tan: 'canon', art: 'obus', bes: 'demole', centro: 'obus', deposito: 'ametralla', nido: 'ametralla', canon: 'canon', pueblo: 'canon', bunker: 'ametralla', esc: 'ametralla', sub: 'torpedo', cru: 'obus' }, POR_BALA = { cubierta: 'ametralla', torpedo: 'torpedo', bala: 'fusil', cohete: 'cohete', perforante: 'canon', explosivo: 'obus', naval: 'obus', antiaereo: 'ametralla', demoledor: 'demole' }; conSuyas(ARMA, 'tiro');
 const RESTOS = 48;
 /** Cuánto humo según la calidad. Lo que se pisa en la pantalla es lo que más cuesta en una placa floja: menos copos, apenas más chicos y más tapados. Trazas, fogonazos y bolas de fuego no se tocan: son lo que se juega. */
 const HUMO = { baja: 0.5, media: 0.8, alta: 1 };
@@ -80,13 +81,21 @@ export class Efectos {
     else if (e.q === 'muere') this._muere(e);
     else if (e.q === 'flota') this._orilla(e);
     else if (e.q === 'avista') this._asoma(e);
+    else if (e.q === 'golpe' && e.arma === 'embiste') this._choca(e);
     else this._base(e);
+  }
+
+  /** Una embestida: chispas y polvo donde tocó, más cuanto más rápido venía. */
+  _choca(e) {
+    const g = this.mapa.alto(e.x, e.z), S = Math.min(1.6, 0.5 + e.v / 8), t = this.t; if (!this.enCuadro(e.x, g + 1, e.z, 0.2)) return; const P = this.P, edif = F.edif[P.tipo[e.a]], b = edif ? this._pared(e.a, e.x, e.z) : CUERPO[this._tipo(e.a)];
+    this._seco(t, edif ? b.x : e.x, g + 1.1, edif ? b.z : e.z, P.sen[e.de], P.cos[e.de], g, b, S); this._terron(t, e.x, g, e.z, S); this.suelo.pon(0, MARCA.aro, t, e.x, e.z, 5 * S, 5 * S, R() * 6, 0.6, POLVO, 0.5);
   }
 
   /* ---------- disparos ---------- */
   _tiro(e) {
     this.tiros++;
-    const tipo = this._tipo(e.de), arma = ARMA[tipo] ?? POR_BALA[e.arma] ?? 'fusil', cu = CUERPO[tipo] ?? MURO, H = this.mapa, v = this.v, t = this.t;
+    const tipo = this._tipo(e.de); if (suCampo(tipo, 'tiro') === 'propio') return;   // lo dibuja la vista de su facción
+    const arma = ARMA[tipo] ?? POR_BALA[e.arma] ?? 'fusil', cu = CUERPO[tipo] ?? MURO, H = this.mapa, v = this.v, t = this.t;
     const g0 = H.alto(e.x0, e.z0), g1 = H.alto(e.x1, e.z1), ve0 = this.enCuadro(e.x0, g0 + 1, e.z0), ve1 = this.enCuadro(e.x1, g1 + 1, e.z1);
     if (!ve0 && !ve1) return;
     v.set(NaN, 0, 0); if (this.P && encerrado(this.P, e.de)) this.edificios?.ventana(this.P.tarea[e.de], e.de, e.x1, e.z1, v); else this.unidades?.boca?.(e.de, v);
@@ -308,7 +317,7 @@ export class Efectos {
       if (!(d2 < 200)) { this.hx[i] = x; this.hz[i] = z; }                      // recién aparecida
       else if (d2 > 7.3) {
         const d = Math.sqrt(d2), co = this.largo[i]; this.largo[i] = (co + d / 8) % 1;
-        this.suelo.pon(1, cu.huella, t, (x + this.hx[i]) / 2, (z + this.hz[i]) / 2, cu.ma, d / 2 + 0.12, Math.atan2(dx, dz), 60, HUELLA, cu.huella === MARCA.oruga ? 0.26 : 0.2, co * 0.99); this.hx[i] = x; this.hz[i] = z;
+        if (cu.huella >= 0) this.suelo.pon(1, cu.huella, t, (x + this.hx[i]) / 2, (z + this.hz[i]) / 2, cu.ma, d / 2 + 0.12, Math.atan2(dx, dz), 60, HUELLA, cu.huella === MARCA.oruga ? 0.26 : 0.2, co * 0.99); this.hx[i] = x; this.hz[i] = z;
       }
       const v = Math.abs(vel[i]), herida = hp ? hp[i] / hpMax[i] : 1; if (v < 0.8 && herida > 0.5) continue;
       const y = this.mapa.alto(x, z); if (!this.enCuadro(x, y, z, 0.1)) continue;

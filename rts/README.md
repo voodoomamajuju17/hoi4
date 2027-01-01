@@ -70,11 +70,11 @@ NODE_PATH=$(npm root -g) node pruebas/clic.cjs        # el clic justo sobre cada
 
 `pantalla.cjs` corre ocho partes, y se puede pedir una sola: `--facciones` (elegir entre las diez, cambiar de rival y mirar que no quede nada del anterior), `--partida` (con base, de los primeros obreros al primer tanque, más dos bases enormes para contar dibujos y triángulos), `--arenero`, `--rendimiento`, `--marco` (adentro de un marco cerrado, y con una carga que falla), `--dedos` (jugar tocando, en un teléfono acostado y parado), `--mapa` (elegir el campo en el inicio: jugar en El Estrecho, volver a la Estepa sin que quede agua, guardar en uno y abrir desde el otro, e ir y volver cinco veces sin que crezca lo que tiene la placa; `pantalla-mapa.cjs`) y `--repetir` (guardar, seguir, copiar, pegar y volver a ver; los casos que alguna vez se rompieron, `pantalla-repetir-casos.cjs`; y una partida de otras dos facciones con las Huertas a medio gastar, `pantalla-repetir-cosecha.cjs`). También `--calidad=baja|media|alta` y `--cruce=NRE-ZAL`, para jugar la partida y el arenero con otras dos: la propia y la rival. Sin placa de video tarda cerca de media hora, y valen los dibujos, los triángulos y las imágenes, no los cuadros por segundo.
 
-Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, en `?propio=1`; por ahora las tienen el Reino Celeste, `NAS`, el Shogunato, `ZJP`, la Comuna, `ASC`, y la Unión, `FCU`; las ventajas de las diez, solas, se miden con `+solo=1`, y lo medido está en `plan/facciones/EQUILIBRIO.md`):
+Cuánto le gana una facción a otra, de computadora a computadora (el modo con las reglas de cada una está escondido, en `?propio=1`; las diez tienen su ventaja, su poder y su unidad única; con `+solo=1` juega la ventaja sola, con `+gesto=0` no usa el poder y con `+unica=0` no saca la única, y lo medido está en `plan/facciones/EQUILIBRIO.md`):
 
 ```
 node tools/cruces.mjs EFE NAS --n 80 --en efe-nas.txt        # 80 partidas, la misma semilla de los dos lados. Se corta y se sigue con la misma línea; con un --n más grande, juega las que faltan
-node tools/cruces.mjs EFE+solo=1 NAS+solo=1 --n 40           # cada una con su ventaja y nada más: sin poder, anda con las diez
+node tools/cruces.mjs EFE+solo=1 NAS+solo=1 --n 40           # cada una con su ventaja y nada más, sin poder ni única
 node tools/cruces.mjs --cuenta efe-nas.txt                   # sólo la cuenta de lo que ya se jugó
 ```
 

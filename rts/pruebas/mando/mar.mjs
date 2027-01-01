@@ -104,8 +104,8 @@ const sano = (t) => typeof t === 'string' && t.length > 8 && !/undefined|NaN|nul
 }
 /* ------------------------------------------------ con leyes propias: las letras no se pisan y las palabras siguen */
 for (const fac of Object.keys(LEYES)) {
-  const P = rica(nueva({ bandos: [{ fac }, { fac: fac === 'ASC' ? 'EFE' : 'ASC' }], propio: 1 })), a = P.crea(0, 'astillero', ASTI.x, ASTI.z), O = obrasDe(P, 0), V = verbos(P, 0).map((v) => v.tecla), T = O.map((k) => teclaEn(P, 0, k)).filter(Boolean);
-  ve(`${fac}: el obrero tiene el Astillero y del Astillero salen los cuatro barcos`, O.includes('astillero') && sacaDe(P, 0, a).join() === 'pesq,esc,sub,cru', [O, sacaDe(P, 0, a)]); igual(`${fac}: ninguna letra de lo que levanta se repite ni pisa un verbo`, [new Set(T).size, T.filter((t) => V.includes(t))], [T.length, []]);
+  const P = rica(nueva({ bandos: [{ fac }, { fac: fac === 'ASC' ? 'EFE' : 'ASC' }], propio: 1 })), a = P.crea(0, 'astillero', ASTI.x, ASTI.z), O = obrasDe(P, 0), W = verbos(P, 0), V = W.map((v) => v.tecla), T = O.map((k) => teclaEn(P, 0, k)).filter(Boolean), suya = (t) => W.some((v) => v.tecla === t && v.funda && teclaEn(P, 0, v.funda) === t);   // `suya`: el botón que pone ese mismo edificio, como la Aldea
+  ve(`${fac}: el obrero tiene el Astillero y del Astillero salen los cuatro barcos`, O.includes('astillero') && sacaDe(P, 0, a).join() === 'pesq,esc,sub,cru', [O, sacaDe(P, 0, a)]); igual(`${fac}: ninguna letra de lo que levanta se repite ni pisa un verbo`, [new Set(T).size, T.filter((t) => V.includes(t) && !suya(t))], [T.length, []]);
   ve(`${fac}: el Pesquero conserva la R, que en el Astillero no pisa nada`, teclaEn(P, 0, 'pesq') === 'R' && !V.includes('R'), [teclaEn(P, 0, 'pesq'), V]); ve(`${fac}: del faro dice el agua con sus palabras o con las de todas`, sano(comoToma(P, 0, P.pueblos[2])), comoToma(P, 0, P.pueblos[2]));
   igual(`${fac}: nada traba el Astillero con plata`, traba(P, 0, { q: 'construir', tipo: 'astillero' }), null);
 }

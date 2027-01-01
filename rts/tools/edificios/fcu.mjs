@@ -208,10 +208,8 @@ const letrero = (glifo) => (p) => {
   p.en(lugar(0, y, 0, { gx: PI / 2 }), (o) => { o.pone('bando', { tono: 1.35 }).torno([[DISCO - 0.14, -0.12], [DISCO, -0.12], [DISCO, 0.13], [DISCO - 0.14, 0.13], [DISCO - 0.14, 0.02]], 18, { suave: 0 }); });
   p.pone('marino', { tono: 0.62 }); p.en(lugar(0, y, 0), (o) => chata(o, poli(18, DISCO - 0.08), -0.1, 0.04)); p.en(lugar(0, y, 0.04), glifo);
 };
-/** La gota de Castellane: punta arriba y panza redonda. */
-const GOTA = [[0, 0.96], [0.17, 0.52], [0.5, 0.12], [0.66, -0.24], [0.55, -0.6], [0.29, -0.83], [0, -0.9], [-0.29, -0.83], [-0.55, -0.6], [-0.66, -0.24], [-0.5, 0.12], [-0.17, 0.52]];
 export const PROPIOS = {
-  /** El auto del Agente: blanco, bajo y sin arma, con las ruedas y los vidrios del Explorador de la casa y las cinco barras en el techo. Las ruedas giran con los metros que anda. */
+  /** El Hard Asset: blanco, bajo y sin arma, con las ruedas y los vidrios del Explorador de la casa y las cinco barras en el techo. Las ruedas giran con los metros que anda. */
   age(p) {
     p.pone('marino', { tono: 0.7 }).caja(-0.86, 0.3, -2.0, 0.86, 0.6, 2.0, { sin: '' }); p.pone('panel', { tono: 1.12 }); costado(p, [[-2.15, 0.46], [2.12, 0.46], [2.2, 0.68], [1.95, 0.9], [0.98, 1.04], [-1.95, 1.1], [-2.2, 0.92]], 0.94);
     // filo del color de la casa: la cintura y una franja por el capó
@@ -232,8 +230,13 @@ export const PROPIOS = {
   fusil: letrero((p) => p.en(lugar(0, -0.02, 0, { gz: 0.62, e: [1.08, 1.25, 1] }), (o) => { o.pone('panel', { tono: 1.35 }); relieve(o, [[-0.92, -0.26], [-0.62, -0.2], [-0.4, -0.02], [-0.4, 0.14], [-0.92, 0.06]]); relieve(o, [[-0.4, -0.06], [0.2, -0.02], [0.2, 0.16], [-0.4, 0.16]], 0.13); relieve(o, [[0.2, 0.02], [0.98, 0.04], [0.98, 0.13], [0.2, 0.15]]); relieve(o, [[-0.32, -0.06], [-0.14, -0.05], [-0.24, -0.4], [-0.42, -0.36]]); relieve(o, [[-0.02, -0.03], [0.18, -0.02], [0.2, -0.36], [0.02, -0.42]]); relieve(o, [[-0.26, 0.16], [0.08, 0.16], [0.08, 0.3], [-0.26, 0.3]]); relieve(o, [[0.74, 0.13], [0.84, 0.13], [0.84, 0.26], [0.74, 0.26]]); })),
   /** Halvorsen-Ito, la comida. */
   espiga: letrero((p) => { p.pone('oro', { tono: 1.7 }); relieve(p, [[-0.05, -0.92], [0.05, -0.92], [0.04, 0.3], [-0.04, 0.3]], 0.06); const grano = (x, y, a) => p.en(lugar(x, y, 0, { gz: a }), (o) => relieve(o, [[0, -0.02], [0.13, 0.17], [0.11, 0.3], [0, 0.46], [-0.11, 0.3], [-0.13, 0.17]], 0.11)); grano(0, 0.38, 0); for (const [k, y] of [0.12, -0.18, -0.48].entries()) for (const s of [-1, 1]) grano(s * 0.05, y - k * 0.02, -s * 0.72); }),
-  /** Castellane, el agua cortada: la gota con la raya encima. */
-  gota: letrero((p) => { p.pone('panel', { tono: 1.35 }); relieve(p, GOTA, 0.08); p.en(lugar(0, 0, 0, { gz: -PI / 4 }), (o) => { o.pone('marino', { tono: 0.62 }).caja(-1.02, -0.16, 0.02, 1.02, 0.16, 0.1, { sin: 'z-' }); o.pone('oro', { tono: 1.7 }).caja(-1.08, -0.095, 0.02, 1.08, 0.095, 0.17, { sin: 'z-' }); }); }),
+  /** Lo que baja el Hard Asset cuando para y hace de Depósito: dos patas y la caja abierta atrás, con la tapa levantada y los lingotes a la vista. Va en el mismo lugar que el auto. */
+  caja(p) {
+    for (const s of [-1, 1]) { p.pone('metal', { tono: 0.8 }).barra([s * 0.85, 0.6, -1.95], [s * 1.7, 0.08, -2.3], 0.1, 5, { puntas: false }); p.pone('oro', { tono: 1.2 }).caja(s * 1.7 - 0.3, 0, -2.65, s * 1.7 + 0.3, 0.1, -1.95); p.pone('panel', { tono: 1.15 }).caja(s * 1.12 - 0.07, 0.3, -4.5, s * 1.12 + 0.07, 1.0, -2.2); }
+    p.pone('marino', { tono: 0.55 }).caja(-1.12, 0.24, -4.5, 1.12, 0.4, -2.2); p.pone('bando').caja(-1.19, 0.3, -4.62, 1.19, 0.72, -4.46); p.pone('metal', { tono: 0.8 }).barra([0, 0.3, -4.2], [0, 0, -4.2], 0.12, 5);
+    p.pone('oro', { tono: 1.5 }); for (const [x, z, y] of [[-0.5, -2.9, 0.4], [0.5, -2.9, 0.4], [-0.5, -3.8, 0.4], [0.5, -3.8, 0.4], [0, -3.3, 0.68]]) p.caja(x - 0.36, y, z - 0.34, x + 0.36, y + 0.28, z + 0.34);
+    p.en(lugar(0, 1.12, -2.25, { gx: 1.05 }), (o) => { o.pone('panel', { tono: 1.2 }).caja(-1.12, 0, -2.0, 1.12, 0.12, 0); o.pone('bando').caja(-0.3, 0.12, -1.9, 0.3, 0.16, -0.1, { sin: 'y-' }); });
+  },
   /** El avión de Obsidian Ledger: un ala negra con filos de oro, dos turbinas que giran y la cola en ve, como el Ala de Obsidiana. El morro, a +z. */
   ala(p) {
     const M = [[0, 6.2], [0.75, 4.2], [1.15, 1.6], [7.6, -2.5], [7.75, -3.7], [3.4, -2.6], [1.5, -3.6], [1.1, -4.6]], L = [...M, ...M.slice(1).reverse().map(([x, z]) => [-x, z])];

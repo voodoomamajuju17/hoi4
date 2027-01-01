@@ -2,6 +2,7 @@
  *   node tools/modelos/convertir.mjs HSN --tipos obr,bes --en /tmp/x      y para verlos: node tools/modelos/retrato.cjs HSN obr --en /tmp/x */
 import { web } from '../obrero.mjs';
 import { lugar } from '../solidos.mjs';
+import { leer } from '../leer.mjs';
 export const OBRERO = {
   cuerpo: 'asalto', casco: web(0x2fb6c0), mas: [web(0xf4f1e6), web(0xc9772a)], pantalon: web(0x17303c), lona: web(0xb8ad95), tiras: web(0xf4f1e6),
   // casco de estibador: de obra, con la visera corta, el ala que da la vuelta y dos rayas claras de adelante para atrás
@@ -40,4 +41,25 @@ export const BESTIA = {
     for (const [c, x, y, l] of [[OXIDO, 0, 2.6, 2.5], [CREMA, -0.4, 3.5, 1.6]]) K.de(K.pinta(onda(c, 0)), H).caja(x - l / 2, y, 4.25, x + l / 2, y + 0.88, 5.4, { bisel: 0.03 });
   },
   piezas: { casco: 'hull', torre: 'g_torre_FL', canon: 'g_canon_FL', boca: [['g_canon_FL', -0.2465, 0, -4.5]], rueda: 'curvaf_FL', resorte: [60, 8, 0.7] },
+};
+/**
+ * El Contenedor: el blindado del mod, que es el mismo casco del Tanque, sin su torreta. En el lomo, un contenedor cerrado con su sello de seguro, naranja y grande, que es lo que se ve desde arriba; adelante, la torrecita con la ametralladora del Explorador. Los campos, en ../convertir.mjs.
+ * El color del bando va en las puertas de atrás y en la franja del techo.
+ */
+const X = 1.36, Z0 = -0.12, Z1 = 3.3, Y0 = 1.92, Y1 = 3.86;
+export const UNICA = { k: 'ctn', tex: 'tan', meta: [3000, 1180],
+  arma: (K) => {
+    K.modelo('mod:HSN_mecanizada@6.4', { sin: ['Torre'] }); const H = K.idx.Chasis, liso = (c) => K.pinta(() => ({ c, r: 0.6, e: 0 })), cr = liso([0.86, 0.83, 0.74]), na = liso(NARANJA), pe = liso(PETROLEO.map((v) => v * 0.8)), ne = liso(NEGRO);
+    // la caja: chapa crema con las ondas de verdad, porque con la hoja prestada no hay dibujo fino; zócalo petróleo y esquineros naranja
+    K.de(cr, H).caja(-X, Y0, Z0, X, Y1, Z1, { sin: 'y-' }); for (const s of [-1, 1]) for (let k = 0; k < 6; k++) { const z = Z0 + 0.34 + k * 0.5; K.caja(s > 0 ? X : -X - 0.07, Y0 + 0.24, z, s > 0 ? X + 0.07 : -X, Y1 - 0.16, z + 0.26, { sin: `y-x${s > 0 ? '-' : '+'}` }); }
+    K.de(pe, H).caja(-X - 0.1, Y0 - 0.12, Z0 - 0.08, X + 0.1, Y0 + 0.16, Z1 + 0.08, { sin: 'y-' }); K.de(na, H); for (const x of [-X, X]) for (const z of [Z0, Z1]) K.caja(x - 0.13, Y0, z - 0.13, x + 0.13, Y1 + 0.05, z + 0.13, { sin: 'y-' }); for (const x of [-X, X]) K.caja(x - 0.1, Y1 - 0.1, Z0, x + 0.1, Y1 + 0.05, Z1, { sin: 'y-z-z+' });
+    // las barras de traba de las puertas de atrás
+    K.de(ne, H); for (const x of [-1, -0.36, 0.36, 1]) K.caja(x - 0.05, Y0 + 0.2, Z1, x + 0.05, Y1 - 0.12, Z1 + 0.08, { sin: 'y-z-' }); K.de(pe, H).caja(-0.06, Y0 + 0.16, Z1, 0.06, Y1 - 0.06, Z1 + 0.05, { sin: 'y-z-' });
+    // el sello: arriba y en los dos costados. Disco naranja con filo oscuro y la tilde clara
+    const sello = (o, r) => { o.de(ne, H).torno([[r, 0], [r, 0.07], [r * 0.86, 0.07]], 14, { suave: 0 }); o.de(na, H).torno([[r * 0.88, 0.09], [0, 0.09]], 14, { suave: 0 }); o.de(cr, H); for (const [a, b] of [[[-0.44, 0.02], [-0.12, 0.32]], [[-0.12, 0.32], [0.46, -0.34]]]) { const w = 0.15, d = Math.hypot(b[0] - a[0], b[1] - a[1]), nx = (-(b[1] - a[1]) / d) * w, nz = ((b[0] - a[0]) / d) * w; o.tronco([[a[0] + nx, a[1] + nz], [b[0] + nx, b[1] + nz], [b[0] - nx, b[1] - nz], [a[0] - nx, a[1] - nz]].map((q) => q.map((v) => v * r)), [[0.05, 0], [0.16, 0]]); } };
+    K.de(cr, H).caja(-X + 0.12, Y1 - 0.05, 2.1, X - 0.12, Y1 + 0.03, Z1 - 0.02, { sin: 'y-' }); K.en(lugar(0, Y1, 0.98), (o) => sello(o, 1)); for (const s of [-1, 1]) K.en(lugar(s * (X + 0.05), (Y0 + Y1) / 2 + 0.08, 1.55, { gz: (-s * Math.PI) / 2, gy: 0 }), (o) => sello(o, 0.66));
+    K.modelo('HSN_explorador', { en: K.sobre('HSN_explorador', 'Torre', [0, 1.98, -1.05], { e: 1.3 }), cuelga: 'Chasis', solo: ['Torre'], pre: 'm_' });
+  },
+  bando: (p, n) => p[1] > Y0 + 0.17 && ((n[1] > 0.6 && p[1] > Y1 + 0.01 && p[2] > 2.1 && Math.abs(p[0]) < X - 0.13) || (n[2] > 0.6 && p[2] > Z1 - 0.03 && p[1] < Y1 - 0.05 && Math.abs(p[0]) < X - 0.1)),
+  piezas: { casco: 'Chasis', torre: 'm_Torre', canon: 'm_Cuna', culata: 'm_Tubo', boca: [['m_Tubo', 0, 0, -0.62]], rueda: 'Eje_00', retro: 0.1, resorte: [62, 7, 1] },
 };

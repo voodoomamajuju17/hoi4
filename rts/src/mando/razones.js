@@ -8,6 +8,7 @@ import { provecho, calma, arregla } from '../nucleo/obreros.js';
 import { muelle, PESCA } from '../nucleo/agua/pesca.js';
 import { TREGUA } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
+import { recibe, pasoObrero, entraSolo, ventaja } from './ventaja.js';
 import { di } from './dedos.js';
 import { FLOJO, voltean, FICHA, fichaDe, cosaDe, RECURSO, deQue, num, lista, mmss, plu, letras, pc, RINDEN, FLOJOS, POR, UNI, EDI, ETAPAS, MEJORAS, ALCE, PUEBLO, TECHO, CENTROS, TIPOS, UNIDADES } from './fichas.js';
 
@@ -22,8 +23,10 @@ const plata = (v, fac) => `${v[0][1] === 1 && v.length === 1 ? 'Falta' : 'Faltan
 /** Lo mismo sin saber cuánto. */
 const sinPlata = (fac, k) => FACCIONES[fac]?.propio?.caja?.falta ?? `Falta ${RECURSO[k]}`;
 
+/** ¿Tiene qué cambiar? La que junta todo en una sola caja, no. */
+export const cambian = (P, b) => !P.conLey || P.ley[b].contesta(P, b, { q: 'trueque', de: 'c', a: 'h' }) !== 'nada';
 /** Si falta una sola cosa y otra sobra de lejos, que se sepa que el Centro las cambia: es lo que saca del pozo al que se quedó sin fierros. */
-const trueca = (v, r) => { if (!r || v.length !== 1) return ''; const sale = Math.ceil(v[0][1] / TRUEQUE.recibe) * TRUEQUE.da, k = RES.filter((q) => q !== v[0][0]).sort((a, b) => r[b] - r[a])[0]; return r[k] >= Math.max(10 * TRUEQUE.da, 3 * sale) ? `. Te sobra ${RECURSO[k]}: en el ${EDI.centro.n} se cambia` : ''; };
+const trueca = (v, r, P, b) => { if (!r || v.length !== 1 || (P && !cambian(P, b))) return ''; const sale = Math.ceil(v[0][1] / (P ? recibe(P, b) : TRUEQUE.recibe)) * TRUEQUE.da, k = RES.filter((q) => q !== v[0][0]).sort((a, b) => r[b] - r[a])[0]; return r[k] >= Math.max(10 * TRUEQUE.da, 3 * sale) ? `. Te sobra ${RECURSO[k]}: en el ${EDI.centro.n} se cambia` : ''; };
 
 /** «en 40 s», «en 1:10»: redondeado, que es una cuenta con lo que entró en el último minuto y no una promesa. */
 const enCuanto = (s) => (s < 60 ? `en ${Math.max(5, Math.ceil(s / 5) * 5)} s` : `en ${mmss(Math.ceil(s / 10) * 10)}`), PACIENCIA = 300;
@@ -32,7 +35,7 @@ const DONDE = { c: 'a la comida', h: 'a los fierros', l: 'al litio' };
 export function ritmo(P, b, k) {
   let s = 0; const a_ = P.ley?.[b]?.caja, va = (q) => a_?.[q]?.[0] ?? q, sale = P.conLey ? FACCIONES[P.bandos[b].fac]?.propio?.caja?.sale?.(P, b) ?? 0 : 0;   // con las reglas de cada una, en qué caja cae lo que se junta, y lo que se le va por minuto
   for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a], c = P.oficio[i] === 1 ? P.campos[P.campoDe_[i]] : null; if (c && va(c.k) === k) s += rinde(P, b, c); else if (P.oficio[i] === PESCA) { const m = P.mares[P.marDe[i]]; if (m && va(m.k) === k) s += pesca(P, b, m); } }
-  P.pueblos.forEach((i, n) => { if (P.bando[i] === b && va(P.mapa.pueblos[n]?.da) === k) s += P.ley?.[b]?.da ?? PUEBLO.da; }); return s * 60 - sale;
+  P.pueblos.forEach((i, n) => { if (P.bando[i] === b && va(P.mapa.pueblos[n]?.da) === k) s += P.ley?.[b]?.da ?? PUEBLO.da; }); return s * 60 + entraSolo(P, b, k) - sale;
 }
 /** Cuándo va a alcanzar, a como viene entrando: juntar es lento, y sin esto no se sabe si conviene esperar o poner más obreros. Lo que nadie junta se dice; lo que va para muy largo, también. */
 export function cuando(P, b, v) {
@@ -84,6 +87,7 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
     case 'terreno': return 'Ahí el suelo no da: buscá una parte más pareja';
     case 'agua': return 'Ahí hay agua: va en tierra firme';
     case 'orilla': return `El ${EDI.astillero.n} va en la orilla: en tierra firme, con un costado pegado al agua donde entre un barco`;
+    case 'notantos': return datos?.n ? `Ya tenés ${letras(datos.n)}: ${datos.mas ? 'con otra etapa entran más' : 'más no van'}` : datos?.mas ? 'Falta pasar de etapa' : 'Ya no entran más';
     case 'topemar': return `Ya tenés ${letras(UNI[k]?.tope ?? UNI.pesq.tope)} ${(POR[k] ?? POR.pesq).pl.toLowerCase()}: más no van`;
     case 'ocupado': return k === 'barricada' ? 'Ahí ya hay algo: correla un poco' : 'Está ocupado: dejá una calle libre alrededor';
     case 'vallas': return `Ya tenés ${BARRICADA.tope} tramos: más no van`;
@@ -112,9 +116,9 @@ export function frasea(no, { q, k, falta, eco, salida, espera, fac, en, datos, e
 export function traba(P, b, o) {
   const eco = P.eco[b], k = o.q === 'construir' ? o.tipo : o.q === 'barricada' ? 'barricada' : o.q === 'mejorar' ? 'aer' : o.k; let no = P.puede(b, o); const en_ = P.noEn, d_ = { en: en_, datos: P.noDatos, eco }, fac = P.conLey ? P.bandos[b].fac : undefined, et = P.conLey ? P.ley[b].cosa(P, b, k)?.et ?? 0 : etapaDe(k, eco); if (LUGAR.has(no) && o.x == null) no = ''; if (no && fac && suNo(fac, no, d_)) return { clave: no, corto: suNo(fac, no, d_, true) ?? suNo(fac, no, d_), largo: suNo(fac, no, d_), falta: {} };
   const v = no === 'maximo' ? [] : faltan(eco.r, P.cuesta(b, k, o.edif >= 0 ? { e: o.edif } : undefined)), falta = Object.fromEntries(v), arma = (clave, corto, largo = corto) => ({ clave, corto, largo, falta }), en = no === 'ya' && espera(P, b, k);
-  if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola' || no === 'topemar') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? `Hay ${uno(k)}` : no === 'topemar' ? `Ya son ${letras(UNI[k].tope)}` : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en }));
+  if (no === 'maximo' || no === 'ya' || no === 'unico' || no === 'cola' || no === 'topemar' || no === 'notantos') return arma(no, no === 'ya' ? (en ? 'Pagado, en la cola' : 'Ya está en marcha') : no === 'unico' ? `Hay ${uno(k)}` : no === 'notantos' ? (d_.datos?.n ? `Ya son ${letras(d_.datos.n)}` : 'Falta etapa') : no === 'topemar' ? `Ya son ${letras(UNI[k].tope)}` : no === 'maximo' && k === 'centro' ? `Ya tenés ${letras(CENTROS.tope)}` : frasea(no, { k }), frasea(no, { k, espera: en, datos: d_.datos }));
   if (et > eco.et || no === 'etapa') return arma('etapa', frasea('etapa', { k, eco, et }), frasea('etapa', { k, eco, et }) + `. Se pasa en el ${EDI.centro.n}.`);
-  if (v.length) { const c = cuando(P, b, v); return arma('plata', plata(v.slice(0, 1), fac), plata(v, fac) + (trueca(v, eco.r) || (c && `. ${c}`))); } return no ? arma(no, no === 'cupo' && eco.cupo < eco.techo ? (entraJusto(k, eco) ? `Falta lugar: ocupa ${UNI[k].pob}` : `Falta una ${EDI.vivienda.n}`) : no === 'cupo' ? `Tope: ${eco.techo} lugares` : frasea(no, { k, eco, en: en_ }), frasea(no, { k, eco, en: en_ })) : null;
+  if (v.length) { const c = cuando(P, b, v); return arma('plata', plata(v.slice(0, 1), fac), plata(v, fac) + (trueca(v, eco.r, P, b) || (c && `. ${c}`))); } return no ? arma(no, no === 'cupo' && eco.cupo < eco.techo ? (entraJusto(k, eco) ? `Falta lugar: ocupa ${UNI[k].pob}` : `Falta una ${EDI.vivienda.n}`) : no === 'cupo' ? `Tope: ${eco.techo} lugares` : frasea(no, { k, eco, en: en_ }), frasea(no, { k, eco, en: en_ })) : null;
 }
 
 /** Si hay que ir levantando dónde meter gente: '' si no, 'lleno' si ya no entra nadie, o 'justo' si con uno más de cada cola que anda no entra el que sigue. Una Vivienda tarda casi lo que un obrero: la que se empieza con el cupo lleno ya frenó todo. Con una en obra, o en el tope, no hay nada que decir. */
@@ -149,7 +153,7 @@ export const refugio = (P, b) => P.edis[b].reduce((n, e) => n + (P.obra[e] < 1 ?
 
 /* lo que rinde un campo: el obrero llena la carga, camina hasta la pared donde descarga y vuelve */
 const camina = (P, c, e) => Math.max(0, alBorde(P, e, c.x, c.z) - c.r * 0.78);
-const porObrero = (P, b, c, d) => (JUNTA.carga * provecho(P, b)) / (JUNTA.carga / (JUNTA.ritmo * c.rinde) + (2 * d) / UNI.obr.v + 1);
+const porObrero = (P, b, c, d) => (JUNTA.carga * provecho(P, b)) / (JUNTA.carga / (JUNTA.ritmo * c.rinde) + (2 * d) / pasoObrero(P, b) + 1);
 /** Lo que junta por segundo un obrero en ese campo, descargando donde descarga hoy. */
 const rinde = (P, b, c) => (c.baja[b] >= 0 ? porObrero(P, b, c, camina(P, c, c.baja[b])) : 0);
 /* lo mismo en el mar: el Pesquero llena la carga, va hasta donde descarga (un Astillero suyo o el faro) y vuelve */
@@ -241,8 +245,8 @@ export function desarma(P, id) {
 }
 /** La producción en serie recién terminada: cuántos tanques sin empezar bajaron de precio en las colas, y cuánto devolvieron, o null. El núcleo ya los cambió y ya puso la plata en la caja. */
 export function porSerie(P, b) {
-  const $ = P.cuesta(b, 'tan'), n = P.edis[b].reduce((s, e) => s + (P.cola[e] ?? []).filter((q) => q.k === 'tan' && RES.every((k) => q.$[k] === $[k])).length, 0);
-  return n ? { n, $: Object.fromEntries(RES.map((k) => [k, n * ((UNI.tan.$[k] ?? 0) - $[k])])) } : null;
+  const $ = P.cuesta(b, 'tan'), f = ventaja(P, b)?.precio.tan ?? 1, n = P.edis[b].reduce((s, e) => s + (P.cola[e] ?? []).filter((q) => q.k === 'tan' && RES.every((k) => q.$[k] === $[k])).length, 0);
+  return n ? { n, $: Object.fromEntries(RES.map((k) => [k, n * (Math.round((UNI.tan.$[k] ?? 0) * f) - $[k])])) } : null;
 }
 
 /* ---------- pueblos y avisos */
@@ -256,7 +260,7 @@ export const deNadie = (n) => `${n[0].toUpperCase()}${n.slice(1)} ${/^[lL][ao]s 
 /** Lo que hay cerca de un punto, para decir qué están atacando: el edificio propio más cercano. */
 export function cualEs(P, mapa, b, x, z) {
   let m = -1, d = 30 * 30; for (const i of P.edis?.[b] ?? []) { const e = (P.x[i] - x) ** 2 + (P.z[i] - z) ** 2; if (e < d) { d = e; m = i; } }
-  if (m < 0) return 'la base'; const k = TIPOS[P.tipo[m]]; return k === 'pueblo' ? puebloDe(P, mapa, m, true) : `tu ${POR[k].n}`;
+  if (m < 0) return 'la base'; const k = TIPOS[P.tipo[m]]; return k === 'pueblo' ? puebloDe(P, mapa, m, true) : `tu ${fichaDe(P.conLey ? P.bandos[b]?.fac : undefined, P.tipo[m]).n}`;
 }
 /** La cuenta de tener todos los pueblos: quién los tiene, cuántos son y cuánto falta, o null. */
 export function dominio(P) {

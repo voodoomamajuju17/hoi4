@@ -3,7 +3,7 @@
  * Sirve de ejemplo de cómo se escribe una ley, y `ley.mjs` le pasa las mismas pruebas que les va a pasar a todas. `VECES` cuenta cuántas veces llamó el núcleo a cada función, y de qué manera contestó: ninguna puede quedar en cero.
  */
 import { LEYES } from '../../src/nucleo/propio/index.js'; import { COMUN, congela } from '../../src/nucleo/propio/comun.js';
-import { enTregua, enCirculo, conTiros, quieta, entre, enMonte, tomaPor, PLANTIN, AMEDIAS, CRECIDO } from '../../src/nucleo/propio/reglas.js';
+import { enTregua, enCirculo, conTiros, quieta, entre, enMonte, tomaPor, cadaCerca, cercano, deTipo, PLANTIN, AMEDIAS, CRECIDO } from '../../src/nucleo/propio/reglas.js'; import { redondel } from '../../src/nucleo/propio/piso.js';
 import { F, T, UNI } from '../../src/nucleo/datos.js'; import { funda, seDescarga } from '../../src/nucleo/edificios.js'; import { rehaceCampos, camina, mira2, golpea, quieto } from '../../src/nucleo/obreros.js'; import { dana } from '../../src/nucleo/combate.js';
 import * as Cuentas from '../../src/nucleo/cuentas.js';
 
@@ -17,6 +17,7 @@ const PAUSA = 1, ZANJA = 3, JURADA = 77, RETENIDA = 78;       // `marca` de una 
 const PRB = {
   ...COMUN, clave: 'PRB', miedo: { fus: 1, tan: 2, bar: 1 }, viaja: false, caja: { l: ['h', 0.5] }, da: 0.5, seQueda: false, restos: true, motivos: ['noseva', 'lleno', 'fama'],
   campo: { ...COMUN.campo, monte: { k: 'h', siembra: 150, resiembra: null, lug: 3, rinde: 1.5, clase: 'trigal' } },
+  suyas: { jia: { de: 'cuartel', et: 1, tope: [2, 3, 4, 4] } },              // la única: un renglón, y sale
   /* ---- qué tiene */
   cosa(P, b, k, en) {
     if (NO_TIENE.has(k)) return null;
@@ -46,15 +47,18 @@ const PRB = {
   toma: tomaPor({ quien: (P, i) => P.marca[i] !== PAUSA && (F.arma[P.tipo[i]] || P.tipo[i] === T.obr), cuantos: 2, seg: 12, ajeno: 30 }),
   cura(P, b, i) { return quieta(P, i) ? 0.01 : 0; },
   golpe(P, b, v, g) { if (b === g.bd) { forma('golpe del que pega'); return g.arma === 'maza' ? v : v * 1.1; } forma('golpe del que recibe'); const dx = g.x0 - P.x[g.e], dz = g.z0 - P.z[g.e]; return dx * P.sen[g.e] + dz * P.cos[g.e] > 0 ? v * 0.7 : v; },   // de frente, menos
+  /** El que tiene una de ésas a menos de 8 m no recibe el tiro: lo recibe ella. */
+  tapa(P, b, g) { const t = P.tipo[g.e] === T.fus ? T.jia : T.fus, i = cercano(P, b, t, P.x[g.e], P.z[g.e], 40); if (i >= 0) forma('tapa a otro'); return i < 0 ? g.e : i; },
   /* ---- momentos */
-  anota() { return { legiones: 0, turbo: 0, zanjas: [], bajas: new Map(), vio: new Set(), guardado: null, visita: 0, pueblo: -1, nota: new Float32Array(4), hechas: 0 }; },
+  anota() { return { legiones: 0, turbo: 0, zanjas: [], bajas: new Map(), vio: new Set(), guardado: null, visita: 0, pueblo: -1, nota: new Float32Array(4), hechas: 0, camino: -1, arriba: [] }; },
   arranca(P, b, vuelta, con) {
     if (!vuelta) { COMUN.arranca(P, b, 0, con); const B = P.mapa.bases[b], s = B.x < 0 ? 1 : -1; for (let q = 0; q < 14; q++) { const x = B.x + s * 30 * Cuentas.cos(q), z = B.z + 30 * Cuentas.sin(q); if (!P.cabe(b, 'templo', x, z)) { funda(P, b, 'templo', x, z, true); break; } } return; }
     COMUN.arranca(P, b, 1, con);
   },
   paso(P, b) {
     const o = 1 - b, X = P.propio[b]; if (b === 0) forma(P.mudoA.some((v) => v) ? 'paso con algo mudo de antes' : 'paso'); for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.marca[i] === PAUSA) { P.freno[i] *= 0; P.mudo[i] = 1; } if (P.tipo[i] === T.car) P.freno[i] *= 3; if (enMonte(P, P.x[i], P.z[i], 4)) P.visto[i] = Math.min(P.visto[i], 10); }
-    if (enTregua(P)) return; for (const e of P.edis[b]) if (P.tipo[e] === T.monte && P.obra[e] >= 1 && P.marca[e] === CRECIDO) for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!P.fuera[i] && P.alBorde(e, P.x[i], P.z[i]) < 6) P.freno[i] *= 0.5; }
+    if (enTregua(P)) return; cadaCerca(P, b, T.jia, 9, o, (j) => P.frena(j, 0.5)); for (let a = 0; a < P.cuantas[o]; a++) if (P.trepan[P.lista[o][a]] >= 2) { P.freno[P.lista[o][a]] = 0; P.mudo[P.lista[o][a]] = 1; }
+    for (const e of P.edis[b]) if (P.tipo[e] === T.monte && P.obra[e] >= 1 && P.marca[e] === CRECIDO) for (let a = 0; a < P.cuantas[o]; a++) { const i = P.lista[o][a]; if (!P.fuera[i] && P.alBorde(e, P.x[i], P.z[i]) < 6) P.freno[i] *= 0.5; }
     for (const p of P.pueblos) { const ag = uno(P, b, (i) => P.tipo[i] === T.age && Cuentas.cuad(P.x[i] - P.x[p]) + Cuentas.cuad(P.z[i] - P.z[p]) < 400); if (ag < 0) continue; if (P.bando[p] === o) P.parado[p] |= 1; else if (P.bando[p] === 2) P.parado[p] |= 4; P.parado[ag] |= 8; }
     if (X.pueblo >= 0 && P.bando[X.pueblo] === b) { P.parado[X.pueblo] |= 2; P.mudo[X.pueblo] = 1; P.visto[X.pueblo] = 0; }   // el último que ganó queda desalojado un rato
     for (const c of P.campos) if (c.q > 0 && c.sitio === 'lado0') c.gasta[b] = 0;
@@ -64,6 +68,12 @@ const PRB = {
     for (const e of P.edis[b].slice()) { if (P.tipo[e] === T.monte && P.obra[e] >= 1) { if (!P.marca[e]) { P.marca[e] = PLANTIN; P.vence[e] = P.t + 20; } else if (P.marca[e] < CRECIDO && P.t >= P.vence[e]) { P.marca[e]++; P.vence[e] = P.t + 20; if (P.marca[e] === AMEDIAS) forma('monte a medias'); else { const c = P.campos.find((c) => c.huerta === e); if (c) { P.ponLug(c, 5); forma('ponLug'); } } } } if (P.tipo[e] === T.campamento && P.obra[e] >= 1 && P.t > 600) { P.desarma(e, true); forma('desarma'); } }
     const L = Array.from(P.lista[b].subarray(0, P.cuantas[b])); for (const i of L) if (P.vence[i] && P.t >= P.vence[i]) { P.saca(i); forma('saca'); }   // una copia: sacar cambia la lista
     if (P.n % 1200 === 0) { const g = P.creaTodos(b, ['fus', 'age'], B.x * 0.9, B.z + 12); if (g) { P.vence[g[0]] = P.t + 45; P.marca[g[1]] = 0; forma('creaTodos'); } P.entra(b, 'l', 40); if (!enTregua(P) && P.cobra(o, b, 30)) forma('cobra'); P.ponMal(b, 'flojera', P.t + 25, B.x, B.z); P.di(b, 'ronda', b, B.x, B.z, { n: X.legiones }); }
+    // el piso, y treparse: cada minuto un redondel de barro que se va solo, un camino que le conviene, y dos obreros arriba de una máquina del otro por diez segundos
+    if (P.n % 1200 === 600) {
+      const s = B.x < 0 ? 1 : -1, q = P.n / 1200 | 0; P.tiende(b, { que: 'barro', celdas: redondel(P, B.x + s * (60 + (q % 5) * 25), B.z, 9), frena: 0.4, tapa: { k: 0.3, de: 'propio', lejos: 12 }, hasta: P.t + 45 }); if (X.camino >= 0) P.destiende(X.camino); X.camino = P.tiende(b, { que: 'canal', celdas: redondel(P, B.x + s * 40, B.z + 30, 8), apura: 1.5, conviene: true }); forma('piso');
+      const m = uno(P, o, (i) => F.clase[P.tipo[i]] === 1 && !P.fuera[i] && !P.flota[i]); if (m >= 0 && !enTregua(P)) { let n = 0; for (const i of deTipo(P, b, T.obr)) if (n < 2 && !P.oficio[i] && P.trepa(i, m)) { n++; X.arriba.push(i, P.gen[i]); forma('trepa'); } }
+    }
+    if (P.n % 1200 === 800) { for (let k = 0; k < X.arriba.length; k += 2) { const i = X.arriba[k]; if (P.vivo[i] && P.gen[i] === X.arriba[k + 1] && P.encima[i]) { P.apea(i, P.x[i], P.z[i]); P.aJuntar(i); } } X.arriba = []; }
     if (P.n % 6000 === 0 && P.quitaMal(b, 'flojera')) forma('quitaMal'); if (P.eco[b].et === 1 && P.t > 420) { P.pasaEtapa(b); rehaceCampos(P); forma('pasaEtapa'); } if (X.pueblo >= 0 && (P.bando[X.pueblo] !== b || P.t > X.visita)) { const p = X.pueblo; X.pueblo = -1; if (P.bando[p] === b) { P.cambiaPueblo(p, 2); forma('cambiaPueblo a nadie'); } }
     if (X.guardado && P.t >= X.guardado.t) { P._tropa(b, { q: 'avanzar', ids: X.guardado.ids, x: X.guardado.x, z: X.guardado.z }, { rumbo: 1, filas: 1, callada: true }); X.guardado = null; forma('cumple lo guardado'); } for (const r of P.restos) if (!r.usado && r.vence - P.t < 60) { r.usado = 1; P.entra(b, 'h', 10); forma('restos'); }
     if (P.t > 3000 && !P.edis[b].some((e) => P.tipo[e] === T.templo)) P.pierde(b);
@@ -108,6 +118,8 @@ const PRB = {
         case 17: if (E.ej.length > 8) P.orden(b, { q: n % 48 < 24 ? 'guardia' : 'dispersar', ids: E.ej.slice(0, 8) }); break; case 18: E.obra(n % 48 < 24 ? 'campamento' : 'colonia', 1); break; case 19: if (al >= 0 && !P.cola[al].length) P.orden(b, { q: 'producir', edif: al, k: 'tan' }); break; default:
       }
     },
+    unica: { k: 'jia', cuantas: () => { forma('ia.unica'); return 2; }, desde: 60, parte: 0.4 },
+    maneja(E, L) { E.mandale(L, E.detras(12)); },                              // atrás del grueso
     sirve(P, b, p) { return P.bando[p] === 2 || P.cuantas[b] > 20; },
     aparte(E, i) { return E.P.marca[i] === PAUSA; },                            // las apagadas no son tropa del general
     ordena(E, ids, g) { return g.q === 'mover' ? ids : ids.filter((i) => i % 9 !== 4); },   // y uno de cada nueve no le hace caso
@@ -117,13 +129,13 @@ const PRB = {
   },
   pesa(P, b, i) { return i < 0 ? (P.eco[b].r.c + P.eco[b].r.h) / 10 : P.tipo[i] === T.obr ? 20 : COMUN.pesa(P, b, i); },
   flanco(P, b) { const L = []; for (const e of P.edis[b]) if (P.tipo[e] === T.monte && L.length < 5) L.push({ x: P.x[e], z: P.z[e], id: e, vale: 1.2 }); const g = uno(P, b, (i) => P.tipo[i] === T.car && !P.fuera[i]); if (g >= 0) L.push({ x: P.x[g], z: P.z[g], id: g, vale: 2 }); return L; },
-  trato(P, b) { const B = P.mapa.bases[b]; return { puntas: 2, abierto: true, congente: 2, esperaHasta: 200, noEntrar: P.t < 400 ? [{ x: B.x, z: B.z, r: 60 }] : [], estorba: P.edis[b].filter((e) => P.tipo[e] === T.templo).slice(0, 2).map((e) => ({ x: P.x[e], z: P.z[e], r: 25, cuesta: 90, id: e })) }; },
+  trato(P, b) { const B = P.mapa.bases[b]; return { puntas: 2, abierto: true, congente: 2, esperaHasta: 200, noEntrar: P.t < 400 ? [{ x: B.x, z: B.z, r: 60 }] : [], estorba: P.edis[b].filter((e) => P.tipo[e] === T.templo).slice(0, 2).map((e) => ({ x: P.x[e], z: P.z[e], r: 25, cuesta: 90, id: e })), primero: deTipo(P, b, T.jia).slice(0, 2), manda: P.t > 300 ? [{ x: B.x * 0.5, z: B.z + 20, n: 1, con: 'pie', hasta: 900 }] : [] }; },
 };
 /** Cuenta cada llamada, y nada más: contesta lo mismo. */
 const contada = (O, antes = '') => Object.fromEntries(Object.entries(O).map(([k, f]) => [k, typeof f === 'function' ? (...a) => { forma(antes + k); return f(...a); } : f]));
 export const ley = congela({ ...contada(PRB), ia: contada(PRB.ia, 'ia.'), hace: Object.fromEntries(Object.entries(PRB.hace).map(([v, h]) => [v, { ...h, haz: (P, b, o, d) => { const r = h.haz(P, b, o, d); if (d) forma(`hace.${v}${r && r[0] !== '~' ? ' que no' : ''}`); return r; } }])) });
 /** Las que tienen que haber pasado en las partidas de `ley.mjs`: todas las funciones de la ley, las formas de contestar y los momentos que sólo se ven jugando. */
-export const TODAS = [...Object.keys(COMUN).filter((k) => typeof COMUN[k] === 'function'), ...Object.keys(COMUN.ia).map((k) => `ia.${k}`), ...Object.keys(PRB.hace).map((v) => `hace.${v}`), 'golpe del que pega', 'golpe del que recibe', 'faena termina un tramo', 'faena que sigue', 'monte a medias', 'ponLug', 'saca', 'creaTodos', 'cobra', 'cumple lo guardado', 'cambiaPueblo a nadie', 'cayo un pueblo', 'restos', 'desarma', 'hecho', 'hecho para después', 'hecho con parte para después', 'contesta un motivo', 'contesta con menos ids', 'contesta ~', 'contesta { o, luego }', 'contesta otra orden', 'paso con algo mudo de antes'];
+export const TODAS = [...Object.keys(COMUN).filter((k) => typeof COMUN[k] === 'function'), ...Object.keys(COMUN.ia).map((k) => `ia.${k}`), ...Object.keys(PRB.hace).map((v) => `hace.${v}`), 'golpe del que pega', 'golpe del que recibe', 'faena termina un tramo', 'faena que sigue', 'monte a medias', 'ponLug', 'saca', 'creaTodos', 'cobra', 'cumple lo guardado', 'cambiaPueblo a nadie', 'cayo un pueblo', 'restos', 'desarma', 'hecho', 'hecho para después', 'hecho con parte para después', 'contesta un motivo', 'contesta con menos ids', 'contesta ~', 'contesta { o, luego }', 'contesta otra orden', 'paso con algo mudo de antes', 'tapa a otro', 'piso', 'trepa'];
 LEYES.PRB = ley;
 /** Deja lista la partida para `jura`: ver ley.mjs, 2b. */
 export const pone = (P, b) => { const B = P.mapa.bases[b]; for (let k = 0; k < 3; k++) { const i = P.crea(b, 'fus', B.x * 1.02, B.z + 20 + 3 * k); P.marca[i] = JURADA; } };

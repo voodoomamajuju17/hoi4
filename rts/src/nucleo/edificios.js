@@ -36,7 +36,7 @@ export function alBorde(P, e, x, z) {
 /** Qué edificio hay en un punto, o -1. */
 export const enPunto = (P, x, z) => P.ocupa[P.nav.celdaDe(x, z)];
 
-/** El Centro propio terminado (o una aldea), o el pueblo propio, que deja construir en ese punto: `{ centro, pueblo, otro }`, cada uno con a qué distancia queda (Infinity si no llega). `cual`: qué pueblo · `otro`: los que dejan construir al lado pero no poner defensas. */
+/** El Centro propio terminado, o el pueblo propio, que deja construir en ese punto: `{ centro, pueblo, otro }`, cada uno con a qué distancia queda (Infinity si no llega). `cual`: qué pueblo · `otro`: los que dejan construir al lado pero no poner defensas (la aldea). */
 export function alcance(P, b, x, z) {
   const r = { centro: Infinity, pueblo: Infinity, otro: Infinity, cual: -1 };
   for (const e of P.edis[b]) { const t = P.tipo[e], h = F.alce[t]; if (!h || P.obra[e] < 1) continue; const d = alBorde(P, e, x, z); if (d >= h) continue; if (F.casa[t]) r.centro = Math.min(r.centro, d); else if (t !== PUEBLO) r.otro = Math.min(r.otro, d); else if (d < r.pueblo) { r.pueblo = d; r.cual = e; } }
@@ -80,7 +80,7 @@ export function funda(P, b, tipo, x, z, listo = true) {
   P.fuera[i] = 1; P.celdas[i] = C; P.cola[i] = []; P.obra[i] = listo ? 1 : 0; P.hp[i] = P.hpMax[i] * (listo ? 1 : 0.1); P.alLado[i] = -1; P.toma[i] = 0; P.tomaDe[i] = 2; P.gente[i] = 0; P.golpeT[i] = -99; P.reune[i] = null; P.edis[b].push(i); P.torre[i] = P.ptorre[i] = P.x[i] < 0 ? Math.PI / 2 : -Math.PI / 2;
   if (F.arco[t] && b < 2) encara(P, i);
   if (EDI[tipo].def && t !== PUEBLO && b < 2) P.alLado[i] = cuentaDe(P, b, x, z) ?? -1;
-  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.nav.cambia(C, true); P.anf?.cambia(C, true); corre(P, i); } rehaceCampos(P);
+  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.cierra(C, true); corre(P, i); } rehaceCampos(P);
   if (!listo) P.avisa({ q: 'cimientos', id: i, tipo, bando: b, x, z }); else termina(P, i, true); return i;
 }
 /** La gente propia que quedó adentro de los cimientos sale caminando, y a la que iba para ahí se le corre el lugar. */
@@ -119,6 +119,6 @@ function trigalDe(P, e) {
 /** Se vino abajo (o lo desarmaron). Devuelve las celdas, larga a la gente y se lleva lo que tenía en la cola. */
 export function cae(P, e) {
   if (F.linea[P.tipo[e]]) { quita(P, e); alCaer(P, e); return; }
-  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) { P.nav.cambia(P.celdas[e], false); P.anf?.cambia(P.celdas[e], false); } P.celdas[e] = null;
+  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) P.cierra(P.celdas[e], false); P.celdas[e] = null;
   alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } if (F.muelle[t]) alCaerMuelle(P, e); alCaer(P, e); rehaceCampos(P); poblacion(P);
 }

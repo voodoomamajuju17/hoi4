@@ -19,8 +19,8 @@ export const REGLA = {
   nido: { lado: 5.4, alto: [4.8, 6.5], tris: 2600, partes: { torre: 1, canon: 1 }, boca: 1 },
   canon: { lado: 5.7, alto: [3, 4.6], tris: 3200, partes: { torre: 1, canon: 1 }, boca: 1 },
   // los de una sola facción, que van en su PROPIOS
-  grua: { lado: 11.5, alto: [8, 10.5], tris: 2800, partes: { anda: 1, baliza: 1 }, boca: 0 }, pozo: { lado: 11.5, alto: [7, 10.5], tris: 2200, partes: { baliza: 1 }, boca: 0 },
   templo: { lado: 11.5, alto: [9, 12.5], tris: 3600, partes: { espejo: 2, carga: 1, bandera: 1 }, boca: 0 },
+  aldea: { lado: 14.5, alto: [8.5, 11.5], tris: 3600, partes: { anda: 1, bandera: 1, baliza: 1 }, boca: 0 },
 };
 /** Pinturas por facción, KB de mallas, KB de las que sólo salen con sus reglas y KB de color. */
 export const TOPE = { pinturas: 16, mallas: 380, propios: 110, color: 150 };

@@ -13,11 +13,13 @@ import { cubre, deQue } from '../nucleo/cobijo.js';
 import { cifras, CIFRAS } from './fx/texturas.js';
 import { REC_COLOR, colorDe } from './fx/colores.js';
 import { FILO, MARCA, TONO, deQuien } from './fx/bandos.js';
+import { conSuyas } from './suyas.js';
 
 /** Alto de los edificios si edificios.js no lo dice, y en cuántas celdas se parte su barra de vida. */
 const PORTE = { centro: [13, 16], vivienda: [6, 5], huerta: [2, 4], deposito: [6, 6], cuartel: [6, 8], fabrica: [8, 10], arsenal: [7, 8], pista: [6, 8], nido: [4, 6], canon: [5, 8], anti: [7, 6], barricada: [1.6, 3], pueblo: [8, 8], monte: [5, 4], cuba: [9, 6], campamento: [3, 6], colonia: [5, 6], templo: [8, 6], andamio: [4, 4], aldea: [7, 10], astillero: [8, 8], casona: [8.4, 6], bunker: [3.4, 6], trinchera: [1.7, 4], caida: [5.2, 6], fortin: [9.4, 10] };
 /** Las unidades que vinieron después (el Antiaéreo) y las de una sola facción: a ojo, por el cuerpo que tienen en el núcleo. */
-const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 }, esc: { r: 5, alto: 3.6, barra: 5, celdas: 6 }, sub: { r: 4.4, alto: 2, barra: 4.6, celdas: 5 }, cru: { r: 6.8, alto: 4.6, barra: 7.5, celdas: 10 } };
+const DE_UNA = { aer: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, age: { r: 2.4, alto: 2.4, barra: 2.8, celdas: 4 }, car: { r: 3.4, alto: 3, barra: 4, celdas: 6 }, bar: { r: 4.2, alto: 3.2, barra: 5, celdas: 6 }, arp: { r: 4.2, alto: 3.4, barra: 5, celdas: 6 }, pesq: { r: 3.4, alto: 3, barra: 4, celdas: 5 }, exp: { r: 2.9, alto: 2.7, barra: 3.6, celdas: 6 }, fus: { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 }, esc: { r: 5, alto: 3.6, barra: 5, celdas: 6 }, sub: { r: 4.4, alto: 2, barra: 4.6, celdas: 5 }, cru: { r: 6.8, alto: 4.6, barra: 7.5, celdas: 10 } };
+conSuyas(DE_UNA, 'talle', (d) => ({ ...DE_UNA.exp, ...d }));   // y lo que diga cada una de la suya (suyas.js)
 /** Tamaño de cada tipo para marcar y para acertarle con el mouse: r, radio en el suelo (medio lado, si es un edificio); alto, de los pies al techo; barra, ancho de la vida; celdas, en cuántas se parte; lado, sólo en los edificios. Mismo orden que TIPOS. */
 export const TALLE = [
   { r: 1.15, alto: 2.9, barra: 1.9, celdas: 4 },   // fus: se dibujan agrandados
@@ -296,7 +298,7 @@ export class Marcas {
    */
   actualiza(alfa, seleccion, sobre = -1, mas = null) {
     const ya = performance.now(), dt = Math.min(0.1, (ya - this.antes) / 1000); this.antes = ya; this.t += dt; this.uT.value = this.t % 1000; this._mide();
-    const { P, S, B, mapa } = this, t = this.t, mio = (this.mio = Math.max(0, seleccion?.bando ?? 0)), ids = seleccion?.ids; S.n = B.n = 0;
+    const { P, S, B, mapa } = this, t = this.t, mio = (this.mio = Math.max(0, seleccion?.bando ?? 0)), ids = (this.elegidas = seleccion?.ids); S.n = B.n = 0;
     const uno = typeof sobre === 'number' ? sobre : -1, varios = typeof sobre === 'number' ? null : sobre instanceof Set ? sobre : new Set(sobre);
     const X = (i) => P.px[i] + (P.x[i] - P.px[i]) * alfa, Z = (i) => P.pz[i] + (P.z[i] - P.pz[i]) * alfa;
     const muchas = ids?.size > 30 ? 0.75 : 0.95; if (this.conCola && ids?.size) this._cola(ids, X, Z);
@@ -309,7 +311,7 @@ export class Marcas {
       if (f < this.ult[i] - 1e-4) this.golpe[i] = t; this.ult[i] = f;
       this.hp[i] = f >= this.hp[i] ? f : t - this.golpe[i] < 0.25 ? this.hp[i] : Math.max(f, this.hp[i] - dt * 0.9);
       if (F.edif[P.tipo[i]]) { this._edificio(i, f, mio, seleccion, i === uno || !!varios?.has(i)); continue; }
-      if ((P.oficio?.[i] === 3 && P.tipo[i] === 6) || P.oficio?.[i] === 5) continue;   // un obrero adentro del Centro, o uno subido a algo
+      if ((P.oficio?.[i] === 3 && P.tipo[i] === 6) || (P.oficio?.[i] === 5 && !P.encima?.[i])) continue;   // un obrero adentro del Centro, o uno subido a algo
       if (P.escondidos && !seLoVe(P, seleccion?.ojo ?? 0, i)) continue;
       const eleg = ids?.has(i), en = i === uno || varios?.has(i), propia = P.bando[i] === mio, mira = seleccion?.mira === i, herida = f < 0.999 && (P.estado[i] === 2 || t - this.golpe[i] < HERIDA);
       if (F.inf[P.tipo[i]] && F.arma[P.tipo[i]]) this._senas(i, X(i), Z(i), propia, eleg || en || mira || herida);
@@ -364,10 +366,10 @@ export class Marcas {
     const P = this.P, x = P.x[i], z = P.z[i], g = P.giro[i], M = BARRICADA.largo / 2, c = propio ? (eleg ? VERDE : CLARO) : ROJO; if (eleg || mira || en) this._rect(x, z, g, -M - 0.3, M + 0.3, -1, 2.3, 0.2, c, 0.95, raya); if (eleg || mira) this._frente(x, z, g, c, 0.9);
     if (!(eleg || mira || en || pega) && (obra >= 1 || !propio)) return; const y = this.mapa.alto(x, z) + 2; if (obra >= 1 || pega) this._cartel(x, y, z, f, this.hp[i], k.barra, raya ? AJENA : k.celdas, this._vida(P.bando[i], f), 1, 0, 0); if (obra < 1 && propio) this._cartel(x, y, z, obra, obra, k.barra, 1, AMBAR, 1, 0, 1);
   }
-  /** Las señas de un soldado: medio escudo si lo cubre algo natural, entero si es una barricada (o algo que cubra tanto), y dos puntas para arriba si es Antiaéreo. */
+  /** Las señas de un soldado: medio escudo si lo cubre algo natural, entero si es una barricada (o algo que cubra tanto), y dos puntas para arriba si es Antiaéreo. Al que está en `conSena`, su facción ya le puso otra en lugar del escudo (vista/propio). */
   _senas(i, x, z, propia, barra) {
-    const P = this.P; if ((this.cuadro + i) % 6 === 0) this.tapa[i] = cubre(P, i).k; const k = this.tapa[i], aer = P.tipo[i] === T.aer; if (!k && !aer) return;
-    const y = this._pies(i, x, z) + 3.1, c = propia ? CREMA : ROJO, h = barra ? 9 : 2; if (k) this._cartel(x, y, z, k >= 0.3 ? 1 : 0.5, aer ? 7 : 0, 0, 0, c, 0.95, ESCUDO, h); if (aer) this._cartel(x, y, z, 1, k ? -7 : 0, 0, 0, propia ? CELESTE : ROJO, 0.95, CIELO, h);
+    const P = this.P; if ((this.cuadro + i) % 6 === 0) this.tapa[i] = cubre(P, i).k; const k = this.tapa[i], aer = P.tipo[i] === T.aer; if (!k && !aer) return; const suya = this.conSena?.has(i);
+    const y = this._pies(i, x, z) + 3.1, c = propia ? CREMA : ROJO, h = barra ? 9 : 2; if (k && !suya) this._cartel(x, y, z, k >= 0.3 ? 1 : 0.5, aer ? 7 : 0, 0, 0, c, 0.95, ESCUDO, h); if (aer) this._cartel(x, y, z, 1, k ? -7 : 0, 0, 0, propia ? CELESTE : ROJO, 0.95, CIELO, h);
   }
   /** Lo que cubre alrededor del cursor: la franja de atrás de la barricada, o el borde de las celdas de esa mancha. */
   _cubierto({ x, z, v }) {

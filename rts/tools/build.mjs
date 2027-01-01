@@ -7,7 +7,7 @@ import { build } from 'esbuild';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { TIPOS as TODOS } from '../src/vista/modelos.js';
-import { LISTA, PRESTA } from '../src/facciones/index.js';
+import { FACCIONES, LISTA, PRESTA } from '../src/facciones/index.js';
 import { marca } from './marca.mjs';
 
 const raiz = new URL('..', import.meta.url).pathname, en = process.argv.indexOf('--en'), sale = en > 0 ? resolve(process.argv[en + 1]) + '/' : raiz + 'dist/', chico = !process.argv.includes('no'), TOPE = 9 * 1048576;
@@ -23,8 +23,8 @@ await build({ entryPoints: [raiz + 'src/mando/estilo.css'], outfile: sale + 'est
 const html = (await readFile(raiz + 'index.html', 'utf8')).replace('src/mando/estilo.css', 'estilo.css').replace('<script type="module" src="src/main.js">', '<script defer src="juego.js">');
 if (html.includes('src/')) throw new Error('index.html todavía apunta a src/'); await writeFile(sale + 'index.html', html);
 
-const van = new RegExp(`^(${LISTA.join('|')})_(${TIPOS.join('|')})(_[cmn])?\\.(json|webp)$`);
-for (const f of await readdir(raiz + 'public/unidades')) if (van.test(f)) await cp(`${raiz}public/unidades/${f}`, `${sale}unidades/${f}`);
+const van = new RegExp(`^(${LISTA.join('|')})_(${TIPOS.join('|')})(_[cmn])?\\.(json|webp)$`), suyas = new RegExp(`^(${['0', ...LISTA.flatMap((f) => (FACCIONES[f].propio?.unidades ?? []).map((k) => `${f}_${k}`))].join('|')})(_[cmn])?\\.(json|webp)$`);   // las que sólo tiene una (`propio.unidades`)
+for (const f of await readdir(raiz + 'public/unidades')) if (van.test(f) || suyas.test(f)) await cp(`${raiz}public/unidades/${f}`, `${sale}unidades/${f}`);
 await mkdir(sale + 'edificios'); const hechos = await readdir(raiz + 'public/edificios'), JUEGOS = ['comun', ...LISTA].filter((j) => hechos.includes(j + '.json'));
 for (const j of JUEGOS) for (const f of ['.json', '_c.webp', '_m.webp']) await cp(`${raiz}public/edificios/${j}${f}`, `${sale}edificios/${j}${f}`);
 for (const j of JUEGOS) if (hechos.includes(j + '_p.json')) await cp(`${raiz}public/edificios/${j}_p.json`, `${sale}edificios/${j}_p.json`);   // lo que sólo baja con las reglas de cada una (?propio=1)

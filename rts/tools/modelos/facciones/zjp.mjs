@@ -2,6 +2,7 @@
  *   node tools/modelos/convertir.mjs ZJP --tipos obr,bes --en /tmp/x      y para verlos: node tools/modelos/retrato.cjs ZJP obr --en /tmp/x */
 import { web } from '../obrero.mjs';
 import { lugar } from '../solidos.mjs';
+import { leer } from '../leer.mjs';
 const { abs, hypot, max, min } = Math, mezcla = (a, b, k) => a.map((v, i) => v + (b[i] - v) * max(0, min(1, k))), luz = (c) => c[0] * 0.21 + c[1] * 0.72 + c[2] * 0.07;
 /** Soldador de dique: mono azul noche, arnés con tiras claras y careta de soldar carmín, levantada, con un filete dorado de adelante para atrás. */
 export const OBRERO = {
@@ -80,4 +81,42 @@ export const BESTIA = {
     const y0 = 8.35 * E; for (let i = 0; i < K.H.length; i++) if (K.H[i] === K.idx.head && K.P[i * 3 + 1] > y0) { K.P[i * 3] *= 0.62; K.P[i * 3 + 1] = y0 + (K.P[i * 3 + 1] - y0) * 0.32; }
   },
   piezas: { paso: 0.18 * E, casco: 'pelvis', torre: 'spine', canon: 'railgun_R', canon2: 'railgun_L', alza: -0.17, retros: ['recoil_R', 'recoil_L'], retro: 0.55, boca: [['recoil_R', -0.03, 0.66, -3.72], ['recoil_L', 0.03, 0.66, -3.72]] },
+};
+/**
+ * El Ashigaru, lancero. El cuerpo, el casco, los hombros, las piernas y el paso son los del mecha chico del mod, sin la caja de cohetes ni el cañón: en ese brazo va la lanza, que es con lo que choca. Mide casi siete metros, cruza toda la silueta
+ * y es lo que se lee desde arriba: moharra de oro, media luna para trabar y una borla del color del bando. De armadura lleva las hombreras de tres hojas, los faldones y las grebas; en la espalda, el estandarte. No lleva ningún caño.
+ * Los colores son los del Explorador, de donde toma la textura: lo dorado y lo rojo del original se respetan, lo demás va al azul que más se le parece.
+ */
+const AZUL = web(0x2f3f51), CLARO = web(0x3e5268), NEGRO = web(0x101820), ORO_ = web(0xc98a26); let IA_ = {};   // los de la hoja del Explorador
+const deBando = (p, n, h) => h === IA_.pano || h === IA_.borla || (h === IA_.falda ? abs(p[0]) < 0.5 : (h === IA_.sodeD || h === IA_.sodeI) && n[1] > 0.3 && abs(p[0]) < 1.72);
+export const UNICA = {
+  k: 'ash', tex: 'exp', tal: 1, retazos: { mas: [[280, 28, 12], [364, 102, 12]] }, piezas: { casco: 'spine', paso: 0.12 }, meta: [2600, 760], bando: deBando,
+  arma: (K) => {
+    K.modelo('mod:ZJP_mecha@3.4', { sin: ['fore1'], retoca: (p, n, c, h) => { const l = max(...c); return { c: dorado(c) && l > 0.1 ? ORO_ : h === K.idx.head ? CLARO : l < 0.012 ? NEGRO : l < 0.05 ? AZUL : CLARO }; } });
+    // la caja de cohetes venía pegada a la espalda, en el mismo hueso: afuera
+    const fuera = (t) => K.I.slice(t * 3, t * 3 + 3).every((v) => K.H[v] === K.idx.spine && K.P[v * 3] > 0.34 && K.P[v * 3 + 1] > 4.5), I = [], mat = [], pide = []; for (let t = 0; t < K.I.length / 3; t++) if (!fuera(t)) { I.push(...K.I.slice(t * 3, t * 3 + 3)); mat.push(K.mat[t]); pide.push(K.pide[t]); } K.I = I; K.mat = mat; K.pide = pide;
+    const azul = K.pinta(() => ({ c: AZUL })), claro = K.pinta(() => ({ c: CLARO })), oro = K.pinta(() => ({ c: ORO_ })), negro = K.pinta(() => ({ c: NEGRO })), vaiven = (a, f = 0) => (k) => ({ gx: a * Math.sin(Math.PI * 4 * k + f) });
+    /* el brazo de la lanza no se balancea como el otro: va firme, apuntando adelante */
+    K.mueve('upper1', () => ({})); K.eje('lanza', 'spine', [1.33, 3.66, 0.35], vaiven(0.025)); const L = K.idx.lanza, cola = [1.34, 3.85, 2.1], punta = [0.86, 2.0, -3.15], en = (k) => cola.map((v, i) => v + (punta[i] - v) * k), mano = en(0.55);
+    K.de(azul, L).barra([1.33, 3.72, 0.35], [mano[0] + 0.06, mano[1] + 0.12, mano[2] + 0.12], 0.25, 7, { r1: 0.19 }); K.de(oro).barra([1.24, 3.5, -0.12], [1.2, 3.4, -0.34], 0.29, 7, { r1: 0.25 }); K.de(negro).caja(mano[0] - 0.2, mano[1] - 0.18, mano[2] - 0.26, mano[0] + 0.2, mano[1] + 0.2, mano[2] + 0.24, { bisel: 0.06, sin: '' });
+    K.de(negro).barra(cola, punta, 0.1, 6); K.de(oro); for (const k of [0, 0.3, 0.44, 0.68, 0.84]) K.barra(en(k), en(k + 0.022), 0.15, 6);
+    K.eje('borla', 'lanza', punta); K.de(azul, K.idx.borla).barra(en(0.9), en(0.985), 0.34, 7, { r1: 0.16 });
+    /* la moharra, acostada: dos filos y un lomo, así la luz la parte al medio */
+    K.de(oro, L).en(lugar(...punta, { gy: 0.078, gx: -Math.PI / 2 - 0.335 }), (o) => {
+      const F = [[0, 1.75], [0.3, 1.0], [0.36, 0.52], [0.13, 0]], e = 0.13; for (const s of [-1, 1]) for (const z of [-1, 1]) for (let i = 0; i < 3; i++) { const q = [[F[i][0] * s, F[i][1], 0], [F[i + 1][0] * s, F[i + 1][1], 0], [0, F[i + 1][1], e * z], [0, F[i][1], i ? e * z : 0]].map((p) => o.v(p)); s * z > 0 ? o.q(q[3], q[2], q[1], q[0], 12) : o.q(q[0], q[1], q[2], q[3], 12); }
+      o.perfil([[-0.86, 0.72], [-0.7, 0.16], [-0.3, -0.16], [0.3, -0.16], [0.7, 0.16], [0.86, 0.72], [0.48, 0.28], [0.16, 0.1], [-0.16, 0.1], [-0.48, 0.28]], -0.07, 0.07, { cerrado: true });
+    });
+    /* hombreras de tres hojas, a los dos lados */
+    for (const [s, h, n] of [[1, 'spine', 'sodeD'], [-1, 'upper-1', 'sodeI']]) { K.eje(n, h, [s * 0.95, 4.5, 0.42]); for (let k = 0; k < 3; k++) K.en(lugar(s * (1.16 + k * 0.17), 4.6 - k * 0.3, 0.42, { gz: -s * (0.5 + k * 0.16) }), (o) => { const x = (a, b) => [min(s * a, s * b), max(s * a, s * b)], [a, b] = x(-0.3, 0.34), [c, d] = x(0.34, 0.43); o.de(azul, K.idx[n]).caja(a, -0.05, -0.56, b, 0.05, 0.56, { sin: '' }); o.de(oro).caja(c, -0.07, -0.6, d, 0.08, 0.6, { sin: '' }); }); }
+    /* faldones, adelante, atrás y a los lados */
+    K.eje('falda', 'spine', [0, 3.1, 0.55]); for (const [x, z, g] of [[0, -0.02, Math.PI], [0, 1.16, 0], [0.66, 0.55, Math.PI / 2], [-0.66, 0.55, -Math.PI / 2]]) K.en(lugar(x, 3.05, z, { gy: g, gx: -0.4 }), (o) => { o.de(azul, K.idx.falda).caja(-0.46, -0.62, -0.04, 0.46, 0.1, 0.05, { sin: '' }); o.de(oro).caja(-0.5, -0.72, -0.06, 0.5, -0.62, 0.07, { sin: '' }); });
+    /* las grebas: las canillas del mod son finas como alambres desde arriba */
+    const pata = (h, a, b, r, r1, m) => K.de(m, K.idx[h]).barra(a, b, r, 6, { r1 }); pata('shin1', [1.1, 1.56, 0.1], [1.42, 0.74, 0.7], 0.3, 0.2, claro); pata('shin-1', [-1.38, 2.2, 0.02], [-0.84, 1.6, 1.42], 0.3, 0.2, claro);
+    for (const [h, p] of [['shin1', [1.1, 1.58, 0.06]], ['shin-1', [-1.4, 2.2, -0.03]]]) K.de(oro, K.idx[h]).en(lugar(...p, { gx: -0.9 }), (o) => o.cupula(0.34, 7, 2, { alto: 0.26 }));
+    /* la media luna del casco */
+    for (const s of [-1, 1]) K.de(oro, K.idx.head).barra([s * 0.02, 4.66, 0.02], [s * 0.36, 4.98, -0.2], 0.085, 4).barra([s * 0.36, 4.98, -0.2], [s * 0.48, 5.44, -0.14], 0.085, 4, { r1: 0.03 });
+    /* el estandarte: el asta sale de la espalda, echada para atrás, y el paño cuelga a un lado */
+    K.eje('pano', 'spine', [-0.3, 4.3, 1.0], vaiven(0.05, 1)); K.en(lugar(-0.3, 4.2, 1.0, { gx: 0.78, gy: 0.5 }), (o) => { o.de(negro, K.idx.spine).barra([0, 0, 0], [0, 2.5, 0], 0.06, 5).barra([0, 2.42, 0], [0.86, 2.42, 0], 0.05, 5); o.de(azul, K.idx.pano).caja(0.08, 0.62, -0.03, 0.82, 2.38, 0.03, { sin: '' }); });
+    IA_ = K.idx;
+  },
 };

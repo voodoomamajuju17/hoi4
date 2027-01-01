@@ -11,17 +11,18 @@ import { nace, Cinta, Repite, lee, escribe, acomoda } from '../../src/nucleo/rep
 
 const mapa = estepa(1), con = { mapa }, lista = (P, b) => Array.from(P.lista[b].subarray(0, P.cuantas[b])), lejos = (a, b, c, d) => Math.sqrt((a - c) ** 2 + (b - d) ** 2);
 const cab = (a, b, semilla, nivel = 2) => ({ semilla, bandos: [{ fac: a }, { fac: b }], nivel, modo: 'base', propio: 1, mapa: mapa.semilla, marca: 'ley', cuando: 0 });
-const HOY = ['nada', 'c', 'h', 'l', 'etapa', 'maximo', 'unico', 'ya', 'cola', 'cupo', 'lejos', 'terreno', 'campo', 'ocupado', 'tope', 'sincampo', 'aparte', 'sindescarga', 'tapa'];
+const HOY = ['nada', 'c', 'h', 'l', 'etapa', 'maximo', 'unico', 'ya', 'cola', 'cupo', 'lejos', 'terreno', 'campo', 'ocupado', 'tope', 'sincampo', 'aparte', 'sindescarga', 'tapa', 'notantos'];
 
 /* ---------------------------------------------------------------- lo que tiene que cerrar siempre */
 function cierra(P) {
-  const m = P.mapa.medio, gente = new Map(), suben = new Map();
+  const m = P.mapa.medio, gente = new Map(), suben = new Map(), trepan = new Map();
   for (let i = 0; i < P.tope; i++) if (P.vivo[i]) {
     const n = TIPOS[P.tipo[i]]; for (const k of ['x', 'z', 'hp', 'hpMax', 'giro', 'v', 'carga', 'vence', 'freno']) if (!Number.isFinite(P[k][i])) return `${n} con ${k} ${P[k][i]}`; if (P.hp[i] > P.hpMax[i] * 1.0001 || P.hp[i] <= 0) return `${n} con ${P.hp[i]} de vida`; if (Math.abs(P.x[i]) > m || Math.abs(P.z[i]) > m) return `${n} afuera del mapa`;
-    const o = P.oficio[i], e = P.tarea[i]; if (!F.edif[P.tipo[i]]) { if (!!P.fuera[i] !== (o === 3 || o === 5)) return `${n} con oficio ${o} y fuera ${P.fuera[i]}`; if (o === 3) gente.set(e, (gente.get(e) ?? 0) + 1); if (o === 5) { if (!P.vivo[e] || P.gen[e] !== P.genTarea[i]) return `${n} subido a algo que ya no está`; suben.set(e, (suben.get(e) ?? 0) + 1); } }
+    const o = P.oficio[i], e = P.tarea[i]; if (!F.edif[P.tipo[i]]) { if (!!P.fuera[i] !== (o === 3 || (o === 5 && !P.encima[i])) || (P.encima[i] && o !== 5)) return `${n} con oficio ${o} y fuera ${P.fuera[i]}`; if (o === 3) gente.set(e, (gente.get(e) ?? 0) + 1); if (o === 5) { if (!P.vivo[e] || P.gen[e] !== P.genTarea[i]) return `${n} subido a algo que ya no está`; const M = P.encima[i] ? trepan : suben; M.set(e, (M.get(e) ?? 0) + 1); } }
     if (P.campoDe_[i] >= 0 && P.campos[P.campoDe_[i]].quien[P.puesto[i]] !== i) return `${n} dice que trabaja donde no lo tienen anotado`; if (P.freno[i] < 0 || P.freno[i] > 2 || (P.visto[i] !== 0 && P.visto[i] < 4)) return `${n} con freno ${P.freno[i]} y visto ${P.visto[i]}`;
   }
-  for (let i = 0; i < P.tope; i++) if (P.vivo[i]) { if (P.gente[i] !== (gente.get(i) ?? 0)) return `${TIPOS[P.tipo[i]]} dice que esconde a ${P.gente[i]} y son ${gente.get(i) ?? 0}`; if (P.suben[i] !== (suben.get(i) ?? 0)) return `${TIPOS[P.tipo[i]]} dice que lleva a ${P.suben[i]} y son ${suben.get(i) ?? 0}`; }
+  for (let i = 0; i < P.tope; i++) if (P.vivo[i]) { if (P.gente[i] !== (gente.get(i) ?? 0)) return `${TIPOS[P.tipo[i]]} dice que esconde a ${P.gente[i]} y son ${gente.get(i) ?? 0}`; if (F.zanja[P.tipo[i]] ? P.suben[i] > F.entran[P.tipo[i]] : P.suben[i] !== (suben.get(i) ?? 0)) return `${TIPOS[P.tipo[i]]} dice que lleva a ${P.suben[i]} y son ${suben.get(i) ?? 0}`; if (P.trepan[i] !== (trepan.get(i) ?? 0)) return `${TIPOS[P.tipo[i]]} dice que tiene arriba a ${P.trepan[i]} y son ${trepan.get(i) ?? 0}`; }
+  { let n = 0, m = 0; for (const p of P.pisos.values()) n += p.celdas.length; for (const L of P.enPiso.values()) { m += L.length; if (L.some((id) => !P.pisos.has(id))) return 'una celda con un piso que ya no está'; } if (n !== m) return `los pisos son ${n} celdas y anotadas hay ${m}`; }
   for (const [j, c] of P.campos.entries()) { const n = c.quien.filter((i) => i >= 0).length; if (n !== c.g || c.g > c.lug || c.quien.length > c.lug) return `campo ${j} con ${c.g} anotados, ${n} de verdad y ${c.lug} lugares`; if (!(c.q >= 0)) return `campo ${j} con ${c.q}`; }
   for (const S of P.eco) for (const k of ['c', 'h', 'l']) if (!(S.r[k] >= -0.001) || !Number.isFinite(S.juntado[k])) return `una caja con ${S.r[k]} de ${k}`;
   const U = new Map(), mas = (f) => f && U.set(f, (U.get(f) ?? 0) + 1), G = new Set(); for (let i = 0; i < P.tope; i++) { if (P.manda[i]) G.add(P.manda[i]); for (const p of P.pendientes[i]) if (p.o) G.add(p.o); mas(P.flujo[i]); } for (const o of G) for (let c = 0; c < 2; c++) { mas(o.campo[c]); mas(o.nuevos[c]); } for (const f of P.nav.campos) if (f.refs !== (U.get(f) ?? 0)) return `un campo de flujo dice ${f.refs} y lo usan ${U.get(f) ?? 0}`;
@@ -33,7 +34,7 @@ function guardable(v, por = 'propio') {
   if (v instanceof Map || v instanceof Set) { for (const x of v instanceof Map ? [...v.keys(), ...v.values()] : v) { const m = guardable(x, por + '.map'); if (m) return m; } return ''; } if (!Array.isArray(v) && Object.getPrototypeOf(v) !== Object.prototype) return `una clase en ${por}`; for (const k of Object.keys(v)) { const m = guardable(v[k], `${por}.${k}`); if (m) return m; } return '';
 }
 /** Todo el estado en un número, no sólo lo que entra en la huella: para ver si preguntar cambió algo. */
-const NO = new Set(['nav', 'mapa', 'rej', 'ley', 'ias', 'manda', 'flujo', 'grupos', 'pendientes', 'no', 'noEn', 'noDatos', 'luego', 'celdas', 'eventos']);
+const NO = new Set(['nav', 'anf', 'can', 'mapa', 'rej', 'ley', 'ias', 'manda', 'flujo', 'grupos', 'pendientes', 'no', 'noEn', 'noDatos', 'luego', 'celdas', 'eventos']);
 function foto(P) { let h = P.huella() ^ P.eventos.length; const mete = (v) => { h = Math.imul(h ^ v, 16777619); h ^= h >>> 13; }; for (const k of Object.keys(P)) { const v = P[k]; if (NO.has(k) || typeof v === 'function') continue; if (ArrayBuffer.isView(v)) { const n = v.length === 1024 ? P.tope : v.length > 5000 ? 0 : v.length; for (let i = 0; i < n; i++) mete(Math.round(v[i] * 1024) | 0); } else recorre(v, mete); } return h >>> 0; }
 
 /* ---------------------------------------------------------------- las reglas de todas, mirando desde afuera */

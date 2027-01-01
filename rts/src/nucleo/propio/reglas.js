@@ -3,6 +3,7 @@
  * Los números se cambian acá; por qué es cada uno está en plan/facciones/FACCIONES.md, parte 1.
  */
 import { F, T, BARCO } from '../datos.js';
+import { pisan } from './piso.js';
 import * as Cuentas from '../cuentas.js';
 
 export const TREGUA = 150;                   // segundos: hasta acá nadie le saca vida a nadie. Es PUEBLO.abre, y tiene que seguir siéndolo
@@ -21,6 +22,14 @@ export const enTregua = (P) => P.conLey === 1 && P.t < TREGUA;
 export const enCirculo = (P, b, x, z, k = '') => { const o = P.mapa.bases[1 - b], R = Object.hasOwn(CIRCULO_DE, k) ? CIRCULO_DE[k] : CIRCULO; return Cuentas.cuad(x - o.x) + Cuentas.cuad(z - o.z) < R * R; };
 /** ¿Le tiraron recién? A ésa no se la despide ni se la retira: se negaría la baja apretando un botón. */
 export const conTiros = (P, i) => P.t - P.golpeT[i] < TIROS;
+/** Las unidades de ese tipo que tiene un bando y están en el campo, de menor a mayor. */
+export const deTipo = (P, b, t) => { const L = []; for (let a = 0; a < P.cuantas[b]; a++) { const i = P.lista[b][a]; if (P.tipo[i] === t && P.vivo[i] && !P.fuera[i]) L.push(i); } return L; };
+/** La de ese tipo que `b` tiene más cerca de (x, z), a menos de `r` metros y que cumpla `si(i)`; o -1. Dos a la misma distancia: la de número más chico. */
+export function cercano(P, b, t, x, z, r, si) { let m = -1, w = r * r; for (let a = 0, L = P.lista[b], n = P.cuantas[b]; a < n; a++) { const i = L[a]; if (P.tipo[i] !== t || !P.vivo[i] || P.fuera[i]) continue; const d = Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z); if (d < w && (!si || si(i))) { w = d; m = i; } } return m; }
+/** A cada unidad del bando `de` que esté a menos de `r` metros de una de ese tipo de `b`, una sola vez por cada una: `f(j, i, d2)`, la que está cerca, la que lo hace y metros al cuadrado. Ni las que están adentro de algo ni la misma. Es para el `paso` de una ley: el que moja, el que arregla. */
+export function cadaCerca(P, b, t, r, de, f) {
+  const r2 = r * r, L = P.lista[de], n = P.cuantas[de]; for (const i of deTipo(P, b, t)) { const x = P.x[i], z = P.z[i]; for (let a = 0; a < n; a++) { const j = L[a], dx = P.x[j] - x; if (dx > r || dx < -r || j === i || P.fuera[j] || !P.vivo[j]) continue; const dz = P.z[j] - z, d2 = dx * dx + dz * dz; if (d2 < r2) f(j, i, d2); } }
+}
 /** ¿Está parada? */
 export const quieta = (P, i) => Math.abs(P.vel[i]) < 0.3;
 /** Metros de un punto a un tramo. */
@@ -90,7 +99,8 @@ export function rehace(P) {
   const n = P.tope; P.paradoA.set(P.parado); P.mudoA.set(P.mudo); P.freno.fill(1, 0, n); P.mudo.fill(0, 0, n); P.visto.fill(Infinity, 0, n); P.parado.fill(0, 0, n); for (const c of P.campos) c.gasta[0] = c.gasta[1] = 1;
   if (P.restos.length) P.restos = P.restos.filter((r) => !r.usado && P.t < r.vence); for (const L of P.mal) for (let k = 0; k < L.length; ) if (L[k].hasta && P.t >= L[k].hasta) L.splice(k, 1); else k++;
   for (const b of [0, 1]) { const V = P.ley[b].ventaja?.anda, L = P.lista[b]; if (V) for (let a = 0; a < P.cuantas[b]; a++) P.freno[L[a]] = V[P.tipo[L[a]]]; }   // a lo que anda siempre: encima de eso, los `paso`
-  P.ley[0].paso(P, 0); P.ley[1].paso(P, 1); for (let i = 0; i < n; i++) { if (P.freno[i] > 2) P.freno[i] = 2; if (P.visto[i] < 4 && P.visto[i] > 0) P.visto[i] = 4; }
+  P.lerdo.fill(1, 0, n); P.apuro.fill(1, 0, n); P.ley[0].paso(P, 0); P.ley[1].paso(P, 1); pisan(P);   // el que más frena y el que más apura, de todo lo que hay (`P.frena`, `P.apura` y el piso): dos iguales no se suman
+  for (let i = 0; i < n; i++) { if (P.lerdo[i] < 1 || P.apuro[i] > 1) P.freno[i] *= P.lerdo[i] * P.apuro[i]; if (P.freno[i] > 2) P.freno[i] = 2; if (P.visto[i] < 4 && P.visto[i] > 0) P.visto[i] = 4; }
 }
 /** «Entrale ahora»: los dos se enteran, con hora si la tiene. `hasta: 0`, hasta que la ley lo saque. La misma clave se renueva en su lugar y no avisa de nuevo; con tres a la vez no entra otro. */
 export function ponMal(P, b, clave, hasta, x, z) { const L = P.mal[b], ya = L.find((m) => m.clave === clave); if (ya) { ya.hasta = hasta; ya.x = x; ya.z = z; return true; } if (L.length >= MALES) return false; L.push({ clave, hasta, x, z }); P.di(2, clave, b, x, z, { mal: 1, hasta }); return true; }

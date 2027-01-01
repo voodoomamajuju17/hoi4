@@ -265,6 +265,13 @@ export const PROPIOS = {
     espejo(p, 0, 9.1, 0, 2.75, { pie: 2.2 }); mastil(p, -2.35, 6.05, -2.1, 5, { ancho: 2, caida: 1.3, tela: 'estandarte', palo: 'oro', punta: 'oro', r: 0.09 });
   },
   centro: (p) => PLANOS.centro(p, { apunta: true }),
+  /** La capa de los Hijos del Cóndor, colgada del cuello (el 0): cuello y hombros blancos, de plumón, que se ven desde arriba mire para donde mire; atrás, el paño oscuro con una franja del bando y el ruedo de plumas blancas. En metros del soldado, que mira a +z. */
+  capa(p) {
+    p.pone('marfil', { tono: 1.25 }).torno([[0.14, 0.12], [0.24, 0.1], [0.38, 0], [0.52, -0.2], [0.46, -0.24]], 10, { suave: 40 }); const F = [[-0.06, 0.3, -0.2, 0.2], [-0.42, 0.4, -0.27, 0.14], [-0.8, 0.47, -0.33, 0.12], [-1.02, 0.52, -0.37, 0.1], [-1.2, 0.54, -0.4, 0.1]], N = 6, q = (f, k) => { const u = (k / N) * 2 - 1, [y, w, z, c] = F[f]; return [u * w, y + (f === 4 && k % 2 ? 0.13 : 0), z + c * u * u]; };
+    for (let f = 0; f < 4; f++) for (let k = 0; k < N; k++) { p.pone(...(f === 3 ? ['marfil', { tono: 1.25 }] : k === 2 || k === 3 ? ['bando', {}] : ['esmalte', { tono: 0.42 }])).cartel(q(f + 1, k + 1), q(f + 1, k), q(f, k), q(f, k + 1), { doble: true }); }
+  },
+  /** Una soga de un metro, para abajo desde el 0, con su nudo: la Nave cuelga cuatro. */
+  soga(p) { p.pone('marfil', { tono: 0.9 }).barra([0, 0, 0], [0, -1, 0], 0.05, 4, { puntas: false }); },
 };
 /** Desde dónde se saca la foto de cada uno (tira.cjs). */
 export const FOTO = { templo: { giro: 0.5, alza: 0.52 } };

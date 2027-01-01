@@ -5,16 +5,21 @@
  *   los espejos     juntando miran al sol y dan vueltas despacio; apuntando se ponen a mitad de camino entre el sol y el redondel, que es como refleja un espejo de verdad; las baterías suben y bajan con la luz guardada
  *   los encandilados un destello encima de cada uno, y cuántos son
  *   el Sol Hambriento los discos caen boca abajo, las baterías se apagan, donde estaba el redondel queda un manchón oscuro y a todo el campo se le va un poco de sol
+ *   los Cóndores    en el punto, el círculo que se llena y los segundos; la Nave de siempre que llega de la Pista, se clava encima y larga cuatro sogas; por cada una baja uno. En el campo son Fusileros con una capa: hombros blancos, que se ven desde arriba
  * Nada de esto es una luz de verdad: son dos mallas chicas por bando, una en el suelo y otra en el aire.
  */
 import * as THREE from 'three';
 import { Vista, COLORES } from './piezas.js';
 import { SOL } from '../motor.js';
 import { T, F } from '../../nucleo/datos.js';
-import { HOJA, ALUMBRA, CIEGA, FONDO, espejos, techoDe, adentro, aLaVista, llego, lomasDe, enLoma } from '../../nucleo/propio/NAS.js';
+import { DT } from '../../nucleo/partida.js';
+import { HOJA, ALUMBRA, CIEGA, FONDO, espejos, techoDe, adentro, aLaVista, llego, lomasDe, enLoma, SON, caen, ocupada } from '../../nucleo/propio/NAS.js';
 
 const { sin, cos, atan2, acos, hypot, min, max, exp, PI } = Math, R = HOJA.radio, LEJOS = 4, vuelta = (a) => a - 2 * PI * Math.round(a / (2 * PI)), azar = (i) => { const s = sin(i * 127.1 + 3.7) * 43758.5453; return s - Math.floor(s); };   // LEJOS: metros desde los que se marca adónde va
 const AL_SOL = [atan2(SOL.x, SOL.z), acos(SOL.y)], CAIDO = 2.85, HILOS = 6, ORO = [1, 0.8, 0.36], BLANCO = [1, 0.97, 0.86];                       // para dónde mira el que junta · cuánto se vuelca el del Sol Hambriento (rad) · a lo sumo, cuántos hilos
+
+const smooth = (f) => max(0, (f - 0.6) / 0.4), ALTURA = 13, BAJAN = 1.9, VUELVE = 3.2, RX = 0.5 * SOL.x / SOL.y, RZ = 0.5 * SOL.z / SOL.y, LADOS = [[1.5, 1.7], [-1.5, 1.7], [1.5, -1.7], [-1.5, -1.7]];   // la Nave de los Cóndores: a cuántos metros se clava · cuánto antes de pisar se largan · cuánto se la ve irse · se para a mitad de camino del rayo del sol: ni la Nave se va lejos ni su sombra se sale del círculo · de dónde cuelga cada soga
+const CUELLO = [0, 1.62, 0.02];   // en el soldado parado, de dónde cuelga la capa
 
 /* ---------------------------------------------------------------- las dos mallas */
 const AROS = [0, 0.12, 0.26, 0.4, 0.55, 0.7, 0.84, 0.94, 1.02, 1.1, 1.22], GAJOS = 44, PARED = 40, QUADS = HILOS * 3 + PARED + 72 + 22;
@@ -85,7 +90,7 @@ class Luz {
 }
 
 export default class ReinoCeleste extends Vista {
-  constructor(d) { super(d); this.luz = new Luz(d.motor, d.mapa); this.esp = new Map(); this.t = 0; this.al = this.ci = this.os = 0; this.nubla = 0; this.modo = null; this._o = new THREE.Vector3(); this._d = new THREE.Vector3(); }
+  constructor(d) { super(d); this.luz = new Luz(d.motor, d.mapa); this.esp = new Map(); this.t = 0; this.al = this.ci = this.os = 0; this.nubla = 0; this.modo = null; this.vuelos = []; this._o = new THREE.Vector3(); this._d = new THREE.Vector3(); }
   get color() { return this.b === this.yo ? 'mio' : 'suyo'; }
   /** Dónde se dibuja: en la partida se mueve de a cuatro pasos, y acá va parejo. */
   _sigue(dt) { const X = this.P.propio[this.b]; if (!this.en || hypot(X.x - this.en.x, X.z - this.en.z) > 20) this.en = { x: X.x, z: X.z }; const f = dt > 0 ? min(1, dt * 12) : 0; this.en.x += (X.x - this.en.x) * f; this.en.z += (X.z - this.en.z) * f; return this.en; }
@@ -102,6 +107,45 @@ export default class ReinoCeleste extends Vista {
     }
     for (const e of this.esp.keys()) if (!van.has(e)) { this.esp.delete(e); G.delete(e); }
   }
+  /* ---------- los Hijos del Cóndor */
+  _hora() { return this.P.t + ((this.piezas.alfa ?? 1) - 1) * DT; }
+  /** Dónde va a pisar cada uno, con la misma cuenta que hace el núcleo cuando llegan. */
+  _lugares(v) { const P = this.P, ya = []; for (let n = 0; n < SON; n++) { const p = P._hueco(T.con, v.x, v.z, ya) ?? v; ya.push({ t: T.con, x: p.x, z: p.z }); } return ya; }
+  /** La Nave y los que cuelgan. `solidos` corre antes de que se dibuje la tropa: van en el mismo dibujo que ella (`unidades.sueltas`), y las sogas, en el de los edificios. */
+  _naves(t) {
+    const P = this.P, b = this.b, U = this.unidades, S = U?.sueltas[b], E = this.edificios, H = this.mapa; if (!S) return; S.length = 0; const van = caen(P, b);
+    for (const v of van) if (!this.vuelos.some((q) => q.v === v)) { const e = v.de, l = P.vivo[e] ? { x: P.x[e], z: P.z[e] } : P.mapa.bases[b]; let dx = v.x - l.x, dz = v.z - l.z; const d = hypot(dx, dz) || 1; this.vuelos.push({ v, x: v.x, z: v.z, hora: v.hora, l, d, g: atan2(dx, dz), ux: dx / d, uz: dz / d, L: null }); this.sonido?.propio?.(P.bandos[b].fac, 'nave', v.x, v.z); }
+    this.vuelos = this.vuelos.filter((q) => t < q.hora + VUELVE + (van.includes(q.v) ? 9 : 0)); const o = P.mapa.bases[1 - b];
+    for (const q of this.vuelos) {
+      const falta = q.hora - t, llega = HOJA.cae - BAJAN - 0.3, f = min(1, max(0, (HOJA.cae - falta) / llega)), va = 1 - (1 - f) ** 2.2, s = max(0, -falta), lejos = q.d * (1 - va) - s * s * 7, piso = H.alto(q.x, q.z), y = ALTURA + 7 * (1 - va) + s * s * 1.4 + 0.25 * sin(t * 2.3), x = q.x - q.ux * lejos + y * RX, z = q.z - q.uz * lejos + y * RZ;
+      S.push({ t: T.nav, x, y: piso + y, z, g: q.g, ip: f < 1 ? 0.2 * (1 - f) - 0.13 * smooth(f) : 0.16 * min(1, s), ir: 0.03 * sin(t * 1.7), paso: t * 1.2 }); if (falta > BAJAN + 0.2) continue;
+      q.L ??= this._lugares(q); const c = cos(q.g), n = sin(q.g), g = atan2(o.x - q.x, o.z - q.z), sube = min(1, s * 1.6), tira = min(1, (BAJAN + 0.2 - falta) / 0.35);
+      q.L.forEach((l, k) => {
+        const [a, d] = LADOS[k], sx = x + a * c + d * n, sz = z - a * n + d * c, alto = y - 0.6, u = min(1, max(0, (BAJAN - 0.16 * k - falta) / (BAJAN - 0.16 * k))), baja = (alto - 2.4) * (1 - u) ** 1.3, hx = l.x + (sx - l.x) * (baja / alto), hz = l.z + (sz - l.z) * (baja / alto), suelo = H.alto(l.x, l.z);
+        if (sube < 1) { const L = hypot(sx - l.x, alto, sz - l.z) * tira * (1 - sube); E?.pieza('NAS_soga', b, sx, piso + alto, sz, { giro: atan2(l.x - sx, l.z - sz), tx: -atan2(hypot(sx - l.x, sz - l.z), alto), ey: L, alza: 0, sombra: false }); }
+        if (falta > 0 && u > 0) { S.push({ t: T.con, x: hx, y: suelo + baja, z: hz, g, ip: 0.1 * (1 - u) * sin(t * 3 + k), ir: 0.08 * sin(t * 2.4 + k * 2) }); this._capa(hx, suelo + baja, hz, g, 0, this._esc() * CUELLO[1], -0.9 * (1 - u) - 0.1, k); }
+      });
+    }
+  }
+  _esc() { return (this._lote ??= this.unidades?.lotes?.[this.b]?.[T.con])?.esc ?? 1.5; }
+  /** La capa, colgada de ese lugar: `echa` es cuánto vuela para atrás. */
+  _capa(x, y, z, g, dx, alto, echa, i, dz = 0) { const e = this._esc(), s = sin(g), c = cos(g); this.edificios?.pieza('NAS_capa', this.b, x + dx * c + dz * s, y + alto, z - dx * s + dz * c, { giro: g, tx: max(-1.3, echa) * -1 + 0.05 * sin(this.t * 5 + i * 2.1), tz: 0.04 * sin(this.t * 3.1 + i), esc: e }); }
+  /** La de cada uno que anda por el campo. El modelo trae, por cuadro, el giro y el corrimiento de cada hueso: con el del pecho la capa va pegada al hombro aunque corra, se arrodille o apunte. */
+  _capas() {
+    const P = this.P, U = this.unidades, b = this.b; if (!U) return; let l = null;
+    for (let a = 0; a < P.cuantas[b]; a++) {
+      const i = P.lista[b][a]; if (P.tipo[i] !== T.con || P.fuera[i] || !U.esta[i]) continue; l ??= U.lotes[b]?.[U.con[b][T.con]]; if (!l?.m.D) return; const m = l.m, h = (m.pecho ??= max(0, m.partes.indexOf(1))), W = m.huesos * 8, de = (f) => { const o = f * W + h * 8, D = m.D, [x, y, z, w] = [D[o], D[o + 1], D[o + 2], D[o + 3]], [u, v, k] = CUELLO, p = y * k - z * v, q = z * u - x * k, r = x * v - y * u; return [u + 2 * (w * p + y * r - z * q) + D[o + 4], v + 2 * (w * q + z * p - x * r) + D[o + 5], k + 2 * (w * r + x * q - y * p) + D[o + 6]]; };
+      const A = de(U.f0[i] | 0), B = de(U.f1[i] | 0), k = U.mez[i], e = l.esc, [px, py, pz] = [0, 1, 2].map((j) => (A[j] + (B[j] - A[j]) * k) * e), v = U.v[i]; this._capa(U.x[i], U.y[i], U.z[i], U.g[i] + U.tor[i] * 0.6, -px, py, -0.1 - min(0.85, v * 0.13), i, -pz);
+    }
+  }
+  solidos() { this._naves(this._hora()); this._capas(); }
+  evento(e) { if (e.q === 'aviso' && e.clase === 'propio' && e.de === this.b && e.clave === 'pisan' && this.fx) for (let k = 0; k < SON; k++) this.fx._sale(this.fx.t, e.x + LADOS[k][0], e.z + LADOS[k][1]); }
+  /** Dónde caen y cuánto falta, para los dos; y a su dueño, hasta cuándo esa Pista no saca nada. */
+  _cielo() {
+    const P = this.P, b = this.b, p = this.piezas, c = this.color, t = this._hora(); for (const v of caen(P, b)) { const f = max(0, v.hora - t); p.circulo(v.x, v.z, 5, { color: c, grosor: 0.35, parte: min(1, 1 - f / HOJA.cae) }); p.circulo(v.x, v.z, 5, { color: c, grosor: 0.12, a: 0.5 }); p.marca(v.x, v.z, 1.6, { color: c }); p.numero(v.x, v.z, f, { color: c }); }
+    if (P.propio[b].caen) for (const e of P.edis[b]) { const h = ocupada(P, e); if (h) p.reloj(e, h, { color: b === this.yo ? 'ambar' : 'gris', parte: 1 - (h - t) / HOJA.quieta }); }
+  }
+
   /** Lo que se oye al cambiar: se prende, encandila, se corta o se vacía. */
   _suena(modo, x, z) { if (this.modo !== null && modo !== this.modo) { const q = modo === 9 ? 'hambre' : modo >= CIEGA ? (this.modo >= CIEGA ? '' : 'ciega') : modo ? 'prende' : this.modo === 9 ? '' : 'corta'; if (q) this.sonido?.propio?.(this.P.bandos[this.b].fac, q, x, z); } this.modo = modo; }
 
@@ -119,7 +163,7 @@ export default class ReinoCeleste extends Vista {
       luz.borde(x, z, 1.7 + this.ci * 2.6, tono, this.al * 0.26 + this.ci * 0.4);
       for (let i = 0; i < 22; i++) { const v = 0.1 + azar(i) * 0.09, f = (this.t * v + azar(i + 50)) % 1, n = Math.floor(this.t * v + azar(i + 50)), r = R * 0.92 * Math.sqrt(azar(i * 7 + n * 13)), a = azar(i * 3 + n * 5) * 2 * PI, u = x + cos(a) * r, w = z + sin(a) * r; luz.punto(u, this.mapa.alto(u, w) + 0.3 + f * 5.5, w, 0.24, 3, tono, this.al * sin(f * PI) * 0.85); }
     }
-    this._marcas(X, L, x, z, c, { hambre, ciega, encima, techo }); luz.termina(this.t, this.al, this.ci, this.os);
+    this._cielo(); this._marcas(X, L, x, z, c, { hambre, ciega, encima, techo }); luz.termina(this.t, this.al, this.ci, this.os);
   }
   /** El destello del disco que refleja: entero si se le ve la cara; de atrás, sólo lo que asoma por el borde. */
   _brillo(e, A, tono) {
@@ -138,6 +182,7 @@ export default class ReinoCeleste extends Vista {
 
   /** Al apuntar: hasta dónde llega cada espejo, el redondel que saldría y, si va a encandilar, los que quedan adentro. */
   fantasma(o, no) {
+    if (o?.v === 'salto' && o.x !== undefined) { const p = this.piezas, c = no ? 'suyo' : 'mio'; p.circulo(o.x, o.z, 5, { color: c, grosor: 0.4 }); p.marca(o.x, o.z, 2, { color: c }); return true; }
     if (!o || o.v !== 'luz' || o.x === undefined) return; const P = this.P, b = this.b, p = this.piezas, L = espejos(P, b), lejos = no === 'alcance';
     for (const s of L) p.circulo(s.x, s.z, s.r, { color: lejos ? 'ambar' : 'claro', a: lejos ? 0.8 : 0.35, raya: 6, grosor: 0.4 }); const c = no ? 'suyo' : o.k === CIEGA ? 'naranja' : 'mio'; p.circulo(o.x, o.z, R, { color: c, grosor: 0.45 });
     if (!no && o.k === CIEGA) { p.marca(o.x, o.z, R * 0.62, { color: 'naranja' }); for (const i of aLaVista(P, b, o.x, o.z)) p.aro(i, { color: 'naranja' }); }
@@ -146,7 +191,7 @@ export default class ReinoCeleste extends Vista {
   /** Al ubicar un Templo: las dos lomas donde también entra, y hasta dónde llegarían sus espejos desde ahí. */
   obra(o) { if (o.tipo !== 'templo') return; this.ubica = true; const P = this.P, b = this.b, p = this.piezas, alto = enLoma(P, b, o.x, o.z); for (const l of lomasDe(P, b)) p.circulo(l.x, l.z, l.r, { color: 'ambar', grosor: 0.5 }); p.circulo(o.x, o.z, alto ? HOJA.altura : HOJA.alcance, { color: alto ? 'ambar' : 'claro', a: 0.5, raya: 6, grosor: 0.4 }); }
   radar(r) {
-    const P = this.P, X = P.propio[this.b]; if (this.ubica) for (const l of lomasDe(P, this.b)) r.punto(l.x, l.z, { color: 'ambar', r: 4 }); if (X.hasta > P.t || (!X.modo && !X.usada)) return; const L = [], c = X.modo ? this.color : 'gris'; for (let k = 0; k <= 16; k++) L.push([X.x + cos((k * PI) / 8) * R, X.z + sin((k * PI) / 8) * R]); r.linea(L, { color: c, raya: !X.modo }); if (X.modo >= CIEGA) r.punto(X.x, X.z, { color: c, r: 4 });
+    const P = this.P, X = P.propio[this.b]; for (const v of caen(P, this.b)) r.punto(v.x, v.z, { color: this.color, r: 4 }); if (this.ubica) for (const l of lomasDe(P, this.b)) r.punto(l.x, l.z, { color: 'ambar', r: 4 }); if (X.hasta > P.t || (!X.modo && !X.usada)) return; const L = [], c = X.modo ? this.color : 'gris'; for (let k = 0; k <= 16; k++) L.push([X.x + cos((k * PI) / 8) * R, X.z + sin((k * PI) / 8) * R]); r.linea(L, { color: c, raya: !X.modo }); if (X.modo >= CIEGA) r.punto(X.x, X.z, { color: c, r: 4 });
   }
-  suelta() { for (const e of this.esp.keys()) this.edificios?.guia.delete(e); this.luz.suelta(); }
+  suelta() { if (this.unidades) this.unidades.sueltas[this.b].length = 0; for (const e of this.esp.keys()) this.edificios?.guia.delete(e); this.luz.suelta(); }
 }

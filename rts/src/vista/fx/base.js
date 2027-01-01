@@ -34,8 +34,8 @@ export const BASE = {
   /* ---------- juntar y levantar ---------- */
   /** Una palada o un martillazo: hasta cuarenta por segundo en toda la partida, así que son dos o tres motas y sólo de cerca. */
   _golpea(t, e) {
-    if (this.lejos > 125) return; const P = this.P, i = e.id, g = this.unidades?.g?.[i] ?? P?.giro?.[i] ?? 0, x = (P?.x?.[i] ?? e.x) + sin(g) * 1.3, z = (P?.z?.[i] ?? e.z) + cos(g) * 1.3, y = this.mapa.alto(x, z); if (!this.enCuadro(x, y, z, 0.05)) return;
-    if (P?.oficio?.[i] === 2) {
+    if (this.lejos > 125) return; const P = this.P, i = e.id, sube = P?.encima?.[i], l = sube ? 0.6 : 1.3, g = this.unidades?.g?.[i] ?? P?.giro?.[i] ?? 0, x = (P?.x?.[i] ?? e.x) + sin(g) * l, z = (P?.z?.[i] ?? e.z) + cos(g) * l, y = sube ? (this.unidades?.y?.[i] ?? 0) - 1.2 : this.mapa.alto(x, z); if (!this.enCuadro(x, y, z, 0.05)) return;
+    if (sube || P?.oficio?.[i] === 2) {
       this.fuego.pon(t, x, y + 1.5, z, 0, 0, 0, 0.07, 0.34, 0.12, 0, 0, C.estrella, 0, 0, CHISPA, 0.8);
       for (let k = 0; k < 3; k++) this.fuego.pon(t, x, y + 1.5, z, az(-2.6, 2.6), az(1, 3.6), az(-2.6, 2.6), az(0.18, 0.36), 0.05, 0.02, 1, 12, C.chispa, 4, 0, CHISPA, 0.9);
       if (R() < 0.4) this.humo.pon(t, x, y + 0.4, z, az(-0.5, 0.5), 0.5, az(-0.5, 0.5), az(0.7, 1.1), 0.25, 0.9, 3, 0.2, polvo(), 0, POLVO, 0.32); return;

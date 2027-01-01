@@ -2,13 +2,13 @@
 
 Para los que programan a la vez sin hablarse. Si algo no está acá, no se inventa: se anota y se pregunta. Rutas desde `rts/`. **N** = `src/nucleo/`. Los renglones `archivo:123` son los del juego de antes de los ganchos (los que cita `plan/facciones/FACCIONES.md` son de uno más viejo todavía): en el núcleo de ahora ya no coinciden, y se busca por el nombre de la función.
 
-**Qué hay.** Los ganchos están **programados y probados**, los tres pedazos en una sola copia: el núcleo (partes 2 a 7), la computadora (8) y la pantalla (9). Con reglas propias hay cuatro facciones, `NAS`, `ZJP`, `ASC` y `FCU`, hechas cuando a cada una le faltaba algo: hay que sacarles eso. Las diez ventajas están en `N propio/ventajas.js`. Lo que manda hoy es `FACCIONES.md` y `hojas/XXX.md`; **donde este texto cite una regla de FACCIONES.md que ya no está ahí, es de la hoja vieja** (en git, `b61facb5`), y el gancho sigue valiendo. Si este texto y el código dicen cosas distintas, vale el código y está mal el texto. Los números que no salen de FACCIONES.md ni del código dicen «a ojo».
+**Qué hay.** Los ganchos están **programados y probados**, los tres pedazos en una sola copia: el núcleo (partes 2 a 7), la computadora (8) y la pantalla (9). Las diez tienen su ley en la lista, con su ventaja puesta (los números, en `N propio/ventajas.js`). Seis son la común con eso y nada más (`EFE NRE ZAL SHD APF HSN`); `NAS`, `ZJP`, `ASC` y `FCU` ya se rehicieron: parten de `SOLAS.XXX` y suman su poder. Lo que manda hoy es `FACCIONES.md` y `hojas/XXX.md`; **donde este texto cite una regla de FACCIONES.md que ya no está ahí, es de la hoja vieja** (en git, `b61facb5`), y el gancho sigue valiendo. Si este texto y el código dicen cosas distintas, vale el código y está mal el texto. Los números que no salen de FACCIONES.md ni del código dicen «a ojo».
 
 **El juego es sólo para PC**, con mouse y teclado, en pantallas de 1280×720 a 2560×1440. Nada de lo nuevo se piensa, se programa ni se prueba para los dedos ni para una pantalla chica. Lo que ya hay para teléfono queda como está, y no se toca.
 
 **Dos facciones ya se escribieron en borrador contra estos ganchos**, Alta Mar y Roma, para ver si alcanzaban. No están en el juego; qué sirve todavía de cada una, en `borradores/LEEME.md`. Lo que les faltó o les estorbó se arregló, y lo que cambió desde la primera versión de este texto está junto en la parte 13.
 
-Dónde está cada cosa: comparaciones a mano, 1 · modo, archivos, estado, huella y repetición, 2 · efectos, 3 · la ley función por función, 4 · la orden propia, 5 · tipos, faenas, pueblos y gris, 6 · reglas iguales, 7 · computadora, 8 · pantalla, 9 · hoja por hoja, 10 · lo que no entra limpio, 10.4 · pruebas, 11 · qué dijo la crítica y dónde quedó, 12 · qué cambió después de los dos borradores, 13 · la Comuna, la Unión y lo que salió al juntarlas, 15 a 17 · las ventajas, 18 · **qué gancho nuevo hace falta, 19**.
+Dónde está cada cosa: comparaciones a mano, 1 · modo, archivos, estado, huella y repetición, 2 · efectos, 3 · la ley función por función, 4 · la orden propia, 5 · tipos, faenas, pueblos y gris, 6 · reglas iguales, 7 · computadora, 8 · pantalla, 9 · hoja por hoja, 10 · lo que no entra limpio, 10.4 · pruebas, 11 · qué dijo la crítica y dónde quedó, 12 · qué cambió después de los dos borradores, 13 · la Comuna, la Unión y lo que salió al juntarlas, 15 a 17 · lo común de las únicas y de los seis poderes que faltan, 21 · las ventajas, 18 · **qué gancho nuevo hace falta, 19**.
 
 ## 0. Lo que no se negocia
 
@@ -428,7 +428,7 @@ Van en `tablas.js` con `et: 9` y `de: null`: en el juego común no se encargan, 
 
 | | Precio | t | pob | vida | blindaje | arma | v |
 |---|---|---|---|---|---|---|---|
-| `age` Agente | h 80 | 20 | 1 | 200 | lig | — | 10 · `unico` |
+| `age` Hard Asset (era el Agente: h 80, 20 s, 200 de vida) | h 160 | 25 | 1 | 450 | lig | — | 10 · `unico` |
 | `car` Carguero | c 30 h 60 | 30 | 1 | 450 | lig | — | 6 |
 | `bar` Barcaza | c 100 h 200 | 35 | 4 | 480 | lig | bala 19 cada 0,5 a 30 | 7 |
 | `arp` Arponera | c 110 h 210 | 35 *a ojo* | 4 | 480 | lig | cohete 130 cada 3 a 38 | 7 |
@@ -449,7 +449,7 @@ Precio, tiempo y etapa son un punto de partida: los que valen son los que diga `
 | `colonia` | 0 | 120 *a ojo* | 1 | 800 | 4 *a ojo* | | sí | sí | | | 25 | |
 | `templo` | h 90 | | 20 | 700 | 4 *a ojo* | | | | | | | |
 | `andamio` | 0 | 100 *a ojo* | 150 | 400 *a ojo* | 3 *a ojo* | | | sí | | | | |
-| `aldea` | c 60 h 150 | | 35 | 2000 | 5 *a ojo* | sí | sí | | | 4 | 45 *a ojo* | 6 |
+| `aldea` | c 40 h 100 | | 35 | 2000 | 5 *a ojo* | sí | sí | | | 4 | 45 *a ojo* | 6 |
 
 `val`: lo que vale para el que lo rompe y para lo que sale repararlo, cuando ponerlo no cuesta nada. Llena `F.precio`; lo que se cobra al construir sigue saliendo de `cosa`.
 
@@ -535,9 +535,9 @@ Todo con `conLey`. Sin eso, `estratega.js` hace exactamente lo de siempre: **ni 
 | `ia.guarda` | `(E)` → cuánto de lo que hay en la caja no se gasta ahora, sumados los tres recursos. No compra nada, ni junta para nada, ni cambia un recurso por otro si con eso queda menos: es la plata de un verbo (el sobre de Sakaguchi). Se apaga con el gesto | `null`: nada |
 | `pesa` | `(P, b, i)` → cuánto vale ahora esa unidad propia. Con `i = -1`, lo que vale el bando fuera de su tropa. La llama también `P.pesa` | precio por la vida que le queda, si tiene arma; −1: 0 |
 | `flanco` | `(P, b)` → `[{ x, z, id, vale }]`: por dónde **me** duele, mirado por el rival. Hasta 8. `id` de una unidad viva: algo que cazar mientras anda. `id` de un edificio, o −1: un lugar adonde ir a pegar; `vale` 1 es como un edificio cualquiera, y 1,4 como un Depósito | `[]` |
-| `trato` | `(P, b)` → `{ puntas, abierto, congente, esperaHasta, noEntrar, estorba, sale, deja, manda }`: cómo conviene jugar **contra mí**. Se puede decir sólo lo que cambia: `{ puntas: 2 }` | `{ puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], estorba: [], sale: [], deja: 0, manda: [] }` |
+| `trato` | `(P, b)` → `{ puntas, abierto, congente, esperaHasta, noEntrar, recula, estorba, sale, deja, manda }`: cómo conviene jugar **contra mí**. Se puede decir sólo lo que cambia: `{ puntas: 2 }` | `{ puntas: 1, abierto: false, congente: 0, esperaHasta: 0, noEntrar: [], recula: null, estorba: [], sale: [], deja: 0, manda: [] }` |
 
-`trato`, que el general lee cada vez que decide y deja en `E.tr`: `congente`: cuánto a pie por cada vehículo, en plata; si le falta, pide a pie · `esperaHasta`: hora hasta la que el grueso no empieza nada. **No espera** para defender su casa, ayudar a un pueblo suyo, cuando el otro tiene los cinco, ni si le sobra tropa para terminar la partida · `noEntrar`: `[{ x, z, r }]`, ahí no va ningún grupo salvo a defender · `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro pero se puede. `cuesta`: cuántos metros de rodeo valen la pena; `id`: lo que hay que romper para que deje de estorbar, o −1. Con eso el general da la vuelta si le conviene; si no hay por dónde, y a 120 m le sobra con qué (que alcance con el 60 % de lo que lleva), lo rompe; y si no, paga · `sale`: `[{ x, z, r }]`, lo que tienen encima y se esquiva caminando: el que quedó adentro **y mudo** camina de costado hasta salir y vuelve a lo suyo, y los demás siguen. Tarda en darse cuenta lo que diga su nivel: el fácil 3 s, el normal 1,5, el difícil 0,75 (`REFLEJO`) · `deja`: cuántos a pie deja parados al lado de cada pueblo suyo; salen del grueso, los que están más a mano, y al que cae lo repone a los 75 s (`PUESTO`). No cuentan como partida suelta · `manda`: `[{ id, n }]`, a qué unidad mía hay que correr **ya** y con cuántos: van los más cercanos, si ahí no hay tropa que los pare · `puntas`: con 2, le entra por dos lados a la vez: 8.2 · `abierto`: marcha en tres filas separadas 26 m, y se cierra al llegar o cuando hay con quién pelear. Los relojes del rival los sabe por `P.mal[1 - b]`, igual que una persona.
+`trato`, que el general lee cada vez que decide y deja en `E.tr`: `congente`: cuánto a pie por cada vehículo, en plata; si le falta, pide a pie · `esperaHasta`: hora hasta la que el grueso no empieza nada. **No espera** para defender su casa, ayudar a un pueblo suyo, cuando el otro tiene los cinco, ni si le sobra tropa para terminar la partida · `noEntrar`: `[{ x, z, r }]`, ahí no va ningún grupo salvo a defender · `recula`: `{ x, z, r, hasta }`, para el que pega de más por un rato: si el grueso ya está peleando ahí, se va hasta 100 m para atrás (`RECULA`, a ojo) y a esa hora vuelve a lo que estaba haciendo. El fácil no se da cuenta, y en su propia casa nadie recula · `estorba`: `[{ x, z, r, cuesta, id }]`, donde pasar sale caro pero se puede. `cuesta`: cuántos metros de rodeo valen la pena; `id`: lo que hay que romper para que deje de estorbar, o −1. Con eso el general da la vuelta si le conviene; si no hay por dónde, y a 120 m le sobra con qué (que alcance con el 60 % de lo que lleva), lo rompe; y si no, paga · `sale`: `[{ x, z, r }]`, lo que tienen encima y se esquiva caminando: el que quedó adentro **y mudo** camina de costado hasta salir y vuelve a lo suyo, y los demás siguen. Tarda en darse cuenta lo que diga su nivel: el fácil 3 s, el normal 1,5, el difícil 0,75 (`REFLEJO`) · `deja`: cuántos a pie deja parados al lado de cada pueblo suyo; salen del grueso, los que están más a mano, y al que cae lo repone a los 75 s (`PUESTO`). No cuentan como partida suelta · `manda`: `[{ id, n }]`, a qué unidad mía hay que correr **ya** y con cuántos: van los más cercanos, si ahí no hay tropa que los pare · `puntas`: con 2, le entra por dos lados a la vez: 8.2 · `abierto`: marcha en tres filas separadas 26 m, y se cierra al llegar o cuando hay con quién pelear. Los relojes del rival los sabe por `P.mal[1 - b]`, igual que una persona.
 
 **Una mezcla con claves que no son tipos** (`leg`) o de tipos nuevos (`bar`) anda: lo que vale es lo que cuesta según `cosa`, el lugar es el de los que da `sale`, contra qué sirve sale del arma y el blindaje de los que salen, y es «de guerra» si sale alguno con arma. Lo prueba `ganchos.mjs`.
 
@@ -545,7 +545,7 @@ Todo con `conLey`. Sin eso, `estratega.js` hace exactamente lo de siempre: **ni 
 - Lo que `cosa` da `null` o `verbo: true` no entra en la lista de lo que quiere, y no junta para eso. Lo que sale con un verbo es de `ia.gesto`.
 - Pasa de etapa pidiendo el edificio de siempre (Cuartel, Fábrica, Arsenal) sólo si su ley lo tiene; si no, le alcanza con **tener de dónde sacar tropa**. Obreros, mejoras y Artillería, en cualquier edificio que `sale` diga. Y si su `manera` pide menos obreros que los que hacen falta para la etapa que sigue, pasa con los que pide.
 - Busca dónde construir al lado de cualquier edificio con `F.alce`, y dónde descargar por `F.baja`.
-- Su tropa es lo que tiene arma y no está `aparte`; el Agente, el Carguero y los de `ia.aparte` van a `E.otros` y no los mueve; los subidos, a ninguno.
+- Su tropa es lo que tiene arma y no está `aparte`; el Hard Asset, el Carguero y los de `ia.aparte` van a `E.otros` y no los mueve; los subidos, a ninguno.
 - No se queda parada en un pueblo que no avanza: al minuto al lado sin que se mueva `toma`, ni la vida, ni haya con quién pelear, lo deja, y por dos minutos no vuelve. A los tapados y los desalojados no va.
 - **No mira `ley.cura`**: manda a los heridos a un Centro o a un pueblo suyo, como siempre. La facción que se cura en otro lado los lleva con `ia.gesto`.
 
@@ -597,7 +597,7 @@ Cada campo está explicado arriba de `src/facciones/index.js`. Los de siempre si
 
 ```js
 propio: {
-  verbo: { v, n, forma, quien, elegi, ayuda, dibujo, arma, dice, radio, ancho, tipo, circulo, mantiene, largo, k, frase, lee, dicho, opciones, fijos, segura },   // la W y el botón grande
+  verbo: { v, n, forma, quien, elegi, ayuda, dibujo, arma, dice, radio, ancho, tipo, circulo, mantiene, largo, k, frase, lee, dicho, opciones, fijos, segura, consejo },   // la W y el botón grande
   otros: [ … igual que el verbo, y con su `tecla` … ],                   // hasta tres, al lado
   clic: [{ v, cuando(P, yo, ids, blanco, p), dice }],                   // el clic derecho que es un verbo
   cuenta: { n, dice, dibujo, lee(P, b), ajena },                        // el único contador propio; `ajena`: el rival también lo ve. `lee` → { v, de, reloj, tono, dice, parte, raya }: `dice`, qué alcanza con eso, al lado; `parte` (0 a 1), una tira llena hasta ahí, con una marca en `raya`
@@ -620,6 +620,10 @@ propio: {
 | `forma` | **`ya`**: sale al apretar · **`punto`**: se apunta y sale con un clic · **`linea`**: se aprieta, se arrastra y sale al soltar, en **una** orden |
 | `quien` | `null` (no manda ids), `'obreros'`, `'tropa'`, `'todos'` o `(P, i) => sí o no`: se filtra lo elegido |
 | `elegi` | lo que dice el botón si no hay ninguno elegido que sirva: «Elegí cargueros». Unas veinte letras |
+| `solo` | 1: sin nadie elegido sale igual, porque la ley busca a quién mandar |
+| `opta` | `'tropa'`: con `quien` en `null`, manda a los elegidos de esa clase si hay alguno; si no, sale sin `ids` |
+| `funda` | el edificio que pasa a ubicar el mismo botón cuando no hay elegido ninguno de `quien`. El nombre, entonces, lo dice `lee` |
+| `como` | qué hay que hacer con el mouse, si no alcanza con lo de su forma: «Clic en el lugar» |
 | `arma(P, yo, o)` | completa la orden (`k`, `n`, `blanco`) a partir de `{ q, v, ids, x, z, x2, z2, blanco, largo }` |
 | `dice(P, yo, o, no)` | el texto al lado del cursor mientras se apunta: precio, segundos, «5 aldeas dicen que sí» |
 | `radio`, `ancho` | metros del redondel o del trazo que se apunta; si no dice, 3 |
@@ -634,7 +638,8 @@ propio: {
 | `caja` | con ella arriba queda un número solo, el de `h`, y todos los precios llevan ese dibujo. Las frases que dicen «chatarra» dicen `n`; las que no saben cuánto falta, `falta` y `corto`. El Centro no muestra el trueque si la ley contesta `'nada'`. Con `sale`, el «Alcanza en…» descuenta lo que se le va |
 | `dibujo` | trazos de SVG de 24 × 24. Un trazo con `class="papel"` y `style="--papel:color"` va relleno: apagado si no corre nada, vaciándose con el reloj de `lee` o de `ajenas` (que tiene que decir `de`), y rojo si es un mal momento |
 | `tecla` | la de cada uno de los `otros`: si no dice, **J**, **L** y **Mayús+W**. Las tomadas: `A M S G X Q P W O C B Z H Y` y, en los botones, `F T E R N V U D I K` |
-| `mantiene`, `largo` | segundos que hay que tenerlo apretado, con un anillo que se llena, y cómo se llama lo que hace. El que se apunta queda en la mano al apretar, y el clic no espera a que suelten; el `ya` sale al soltar. Manda el mismo `v`; `arma` recibe `o.largo` y pone otra `k` |
+| `mantiene`, `largo` | segundos que hay que tenerlo apretado, con un anillo que se llena, y cómo se llama lo que hace. Un `ya` con `mantiene` y sin `largo` sale **sólo** apretado: el toque llega sin la `k` y la ley lo niega con un motivo que lo explica. El que se apunta queda en la mano al apretar, y el clic no espera a que suelten; el `ya` sale al soltar. Manda el mismo `v`; `arma` recibe `o.largo` y pone otra `k` |
+| `consejo` | `(P, yo)` → una o dos frases, o nada: cuándo conviene usarlo. Sale una vez por partida entre los consejos, la primera vez que diga algo |
 | `cuando` | contesta si ahora el clic derecho es ese verbo, o lo que se le suma a la orden. En el radar vale lo mismo, con el edificio o el pueblo que haya a menos de 9 m |
 | `lee` | `{ v, de, reloj, tono }`: el número, sobre cuánto, hasta qué hora, y `'mal'` si va en rojo |
 | `filas` | una por legión, por deuda, por aldea: `n`, un nombre corto; `dice`, cómo está, hasta doce letras; `reloj`, hasta qué hora. Tocarla elige a `ids` y lleva a `x, z` |
@@ -654,7 +659,7 @@ import { Vista } from './piezas.js';
 export default class extends Vista { actualiza(alfa, dt, camara) {}  evento(e) {}  fantasma(o, no) {}  obra(o) {}  radar(r) {}  suelta() {} }
 ```
 
-La clase recibe `{ motor, P, mapa, yo, b, modelos, edificios, unidades, fx, sonido, piezas }`. Mira `P` y no escribe nunca. Con `edificios.guia.set(id, [giro, echado, carga, vuelta])` mueve las partes `espejo` y `carga` de un edificio (al irse, las borra; `carga` negativa: en brasa); con `edificios.oscuro.set(id, 0 a 1)` lo deja a oscuras y con `unidades.apaga[i] = 1` le corta la luz a una unidad; con `sonido?.propio?.(fac, clave, x, z)` hace sonar lo de `propio.sonidos`; en `nubla`, de 0 a 1, dice cuánto sol se le va al campo (manda la que más pide); y en `senala`, un `Set`, a qué unidades mudas o quietas ya marca a su manera, para que no lleven además el aro gris. **Se arma una por bando que la juega** (`b`), la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. `fantasma(o, no)` pinta la orden que se está apuntando, y con `null` la borra; si devuelve `true` ya pintó todo, y el fantasma de fábrica no va. `obra(o)`, sólo en la del que juega: el edificio que se está por ubicar, `{ tipo, x, z, no }`, en cada cuadro.
+La clase recibe `{ motor, P, mapa, yo, b, modelos, edificios, unidades, fx, sonido, piezas }`. Mira `P` y no escribe nunca. Con `edificios.guia.set(id, [giro, echado, carga, vuelta])` mueve las partes `espejo` y `carga` de un edificio (al irse, las borra); con `edificios.oscuro.set(id, 0 a 1)` lo deja a oscuras y con `unidades.apaga[i] = 1` le corta la luz a una unidad; con `sonido?.propio?.(fac, clave, x, z)` hace sonar lo de `propio.sonidos`; en `nubla`, de 0 a 1, dice cuánto sol se le va al campo (manda la que más pide); y en `senala`, un `Set`, a qué unidades mudas o quietas ya marca a su manera, para que no lleven además el aro gris. **Se arma una por bando que la juega** (`b`), la maneje quien la maneje: lo que el otro tiene que ver sale de la suya. `fantasma(o, no)` pinta la orden que se está apuntando, y con `null` la borra; si devuelve `true` ya pintó todo, y el fantasma de fábrica no va. `obra(o)`, sólo en la del que juega: el edificio que se está por ubicar, `{ tipo, x, z, no }`, en cada cuadro.
 
 Se pinta con `this.piezas`, que se piden **en cada cuadro**: la que no se pide, no está. `circulo(x, z, r, { color, raya, parte })` · `camino([[x, z], …], { ancho, color, lleno })` · `marca(x, z, r)` («esto se toca») · `aro(i)` · `reloj(i, hasta, { parte })` · `numero(x, z, n, { alto, de })`, con `de`, «3/5» · `cartel(x, z, 'XII', { alto, talla })`, hasta doce letras · `abanico(x, z, giro, medio, r)`, para dónde mira y cuánto cubre · `precio(clave, { x, z, texto, $, o, no, dibujo })`, un cartelito que se toca y manda la orden `o`; `dibujo`, los trazos que lleva adelante. `piezas.elegido[v]` dice con cuál de sus `opciones` saldría un verbo. Van adentro de las mallas de `marcas.js` y no suman dibujos, menos `cartel`, que es uno por cada uno: tres o cuatro están bien, cuarenta no. El color es `'mio'`, `'suyo'` o uno suelto: el de la facción no va, que verde y rojo son de uno y del otro.
 
@@ -663,8 +668,6 @@ Se pinta con `this.piezas`, que se piden **en cada cuadro**: la que no se pide, 
 Y lo que agregó la Unión. Lo que se pone, se borra al soltar:
 - `dibuja`, un `Set` de tipos que la vista deja puesto al crearse: a esas unidades las pinta ella con sus piezas, y la caja gris no sale. Su clave va en `propio.modelos`, y la foto del botón sale de ahí.
 - `this.unidades.sueltas[b]`, en cada cuadro: tropa que se ve y no está en el campo, `{ t, x, y, z, g, ip, ir, paso }`. Son los que bajan en paracaídas y los que se fueron y siguen caminando. No llevan barra ni se tocan.
-- `this.edificios.aire.set(id, [alto, tamaño, dx, dz])`: el que baja hecho, sin andamio ni grúa; con `alto` negativo todavía no se ve.
-- `this.edificios.apagados.set(id, cuánto)`, de 0 a 1: el edificio pierde el color. Es «ahora no da nada».
 - `this.fx?._sale(fx.t, x, z)`, el polvo de siempre.
 - Lo que baja del cielo, por el rayo del sol: `x + alto · SOL.x / SOL.y`, y lo mismo en z. Así la sombra está desde el principio en el lugar donde va a caer.
 
@@ -696,7 +699,7 @@ Lo común a las diez, en `todas.js`: el fantasma de fábrica, el círculo de la 
 - **Elegir**: la caja toma a los de `freno` 0. El que va subido (5) no se elige. `junto` se aplica a todo lo que entra en la selección.
 - **Los botones** de un edificio salen de `ley.sale` y `ley.cosa` (`sacaDe` y `obrasDe`, en mando `ley.js`); los que vienen con `verbo: true` no van: los pone el verbo.
 - **F1** suma una sección con los verbos. **El radar** pinta los círculos, `P.mal` y lo que ponga la vista de cada una, y el clic derecho ahí pasa por `clic`. **La línea de tiempo** (`relato.js`) dice un pueblo que quedó de nadie.
-- **La guía y los consejos** están apagados con `conLey`: hablan de Vivienda y Huerta, y varias no las tienen. Hoy el verbo se lo enseñan a quien empieza sólo la tarjeta, la ayuda del botón y F1. En la hoja del final hay un renglón, «Lo suyo», con lo que diga `propio.final`; los consejos de esa hoja no miran las reglas de cada una.
+- **La guía y los consejos** salen con `conLey` desde el paso 1, y le preguntan a la ley qué hay (`M ley.js`: `tiene`, `dondeSale`, `haceObreros`, `dosCajas`). Un paso de la guía lleva `si(P, b)` si hay leyes que no lo tienen, y `nom(P, b)` si el nombre cambia. El verbo lo enseña el consejo `poder`, con lo que diga `verbo.consejo(P, yo)`; además lo cuentan la tarjeta, la ayuda del botón y F1. En la hoja del final hay un renglón, «Lo suyo», con lo que diga `propio.final`; los consejos de esa hoja no miran las reglas de cada una.
 
 ---
 
@@ -709,12 +712,12 @@ Las reglas y los números son los de `hojas/XXX.md`. **efectos** = lo que escrib
 | | Con qué | De dónde sale |
 |---|---|---|
 | **EFE** · monte | `hace.bosque` `Ip`; plantar es `faena`; tipo `monte` con su `marca`; `segundo` lo hace crecer y lo pisa; efecto `freno` ×0,5 al ajeno; `golpe` con `x0, z0` y `arma` para lo que tapa | De cero. El `golpe` está probado en `plan/simulador/facciones/monte.mjs` |
-| **ASC** · sobrecarga | `hace.carga` con `mantiene: 1`; `golpe` ×1,3; efectos `freno` 0 y `mudo` a los dormidos; `P.ponMal` | `ASC.js`, sin el Cómputo |
-| **FCU** · contratos | `hace.firma` `knp` con `circulo: 1`, `hace.echa` `i` con `conTiros`, `hace.compra` `b`; `segundo` hace caer con `P.creaTodos`, cobra y saca con `P.saca`; `toma`, lo mejor entre la común y comprar | `FCU.js`, sin la caja única ni la válvula |
+| **ASC** · sobrecarga | `hace.carga` con `mantiene: 1`; `golpe` ×1,3; efectos `freno` 0 y `mudo` a los dormidos; `P.ponMal`; `trato.recula` | **Hecho**, en `ASC.js`, desde la común |
+| **FCU** · contratos | `hace.firma` `kp` con `circulo: 1`, `hace.echa` `i` con `conTiros`, `hace.compra` `b`; `segundo` hace caer con `P.creaTodos`, cobra y saca con `P.saca`; `toma`, lo mejor entre la común y comprar | `FCU.js`, sin la caja única ni la válvula |
 | **ZJP** · las Casas | `hace.pide` y `hace.paga` `k`; `cayo` cuenta lo roto y el cuarto que se lleva el otro; efecto `mudo` al que se va; `P.saca`; `P.ponMal`, uno por deuda; `propio.ajenas` | `ZJP.js`, arrancando como todos |
 | **NRE** · el águila | `hace.aguila` con los elegidos; la legión en `P.propio[b].leg` y su número en `marca`; `segundo` escribe `P.galon`; `cayo` cuenta y pierde el águila. En la pantalla, `junto` y `filas` | De cero, con pedazos del borrador |
 | **ZAL** · treparse | `hace.trepar` `ib` con `tregua: 1`; ir y martillar es `faena`, con `dana(…, 'maza')`; efectos `freno` 0 y `mudo` a la máquina con tres arriba | De cero. Probado en `plan/simulador/facciones/campo.mjs` |
-| **NAS** · la luz | `hace.luz` `Pk`; `rinde` ×1,3; `cura` y `toma`, lo mejor entre la común y la luz; efecto `mudo` al ciego; `P.ponMal` en el fondo; tipo `templo` | `NAS.js`, sin lo que tapaba sus faltas |
+| **NAS** · la luz | `hace.luz` `Pk`; `rinde` ×1,2; `cura` y `toma`, lo mejor entre la común y la luz; efecto `mudo` al ciego; `P.ponMal` en el fondo; tipo `templo` | `NAS.js`, sin lo que tapaba sus faltas |
 | **SHD** · canal y compuerta | `hace.canal` `Ipl` con `circulo: 1`; cavar es `faena` con `sigue: true`; `hace.abre` `p`; efecto `freno` ×1,5 en el canal y ×0,4 en el barro; `segundo` mira quién lo tapa; `P.ponMal` con hora | De cero |
 | **APF** · radio y aldeas | `hace.radio` `Ip`; `segundo` larga a cada uno a su hora con `P._tropa`; efectos `freno` ×1,3 y `mudo` al que corre; `P.ponMal`; `hace.funda` y tipo `aldea`, con `donde` | De cero |
 | **HSN** · el flete | `hace.flete` `Ib`; el pueblo, en `lazo`; `segundo` cobra con `P.entra` y lo manda a la otra punta con `P._tropa`, `callada`; `P.sube` y `P.apea` para esconderse; `cayo` le paga al que rompió | De cero, con la ruta del borrador |
@@ -917,7 +920,7 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 
 ## 15. Qué cambió al hacer la Comuna
 
-`ASC` también está entera. Lo que se sumó sirve para cualquiera, y con la ley común da lo mismo que antes.
+**Esto es de la primera Comuna, la del Cómputo, y de esa ley no queda nada**: la de hoy es la común, su ventaja y la Sobrecarga (10.1). Los ganchos siguen, y sirven para otra. Lo que se sumó sirve para cualquiera, y con la ley común da lo mismo que antes.
 
 | | Antes | Ahora | Parte |
 |---|---|---|---|
@@ -942,8 +945,9 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 
 **Cómo quedó dibujada, y qué sirve para otra.** Todo en `src/vista/propio/ASC.js`; no hay luces de verdad ni sombras de más.
 - **Una unidad sin luz**: `unidades.apaga[i] = 1`. Es un dato por unidad en el material: se va el color y el brillo, y la figura se vence desde las rodillas (los vehículos bajan el caño y se asientan). Va y vuelve sola: se cae en medio segundo y tarda en levantarse los 2 s que tarda en prenderse, parpadeando. Sus ids van a `this.senala`, para que no lleve además el aro gris.
-- **Un edificio a oscuras**: `edificios.oscuro.set(id, 0 a 1)`. **Al rojo**: la `carga` de `edificios.guia` en negativo, de 0 a -1, prende lo mismo pero en brasa.
-- **El Datacenter y el Desguace**: `PROPIOS`, en `tools/edificios/asc.mjs`. Los montones y la grúa del Desguace son piezas sueltas (`edificios.pieza`), y los montones se achican con `campo.q / campo.max`.
+- **Un edificio a oscuras**: `edificios.oscuro.set(id, 0 a 1)`.
+- **El Datacenter y el Desguace** se sacaron, con sus archivos (en git, `86266a6`). Los montones y la grúa eran piezas sueltas (`edificios.pieza`).
+- **Lo que trabaja a tope**: `edificios.oscuro` en negativo, de 0 a -1, prende todas las ventanas. Es el Centro al rojo.
 - **El vapor** sale de `fx`, que ahora recibe cada vista, y sólo de lo que está en cuadro.
 - **El corte** apaga la mitad de adelante de los edificios. El Centro, lo que tira y lo que está fabricando nunca se ven a oscuras: andan igual, y mentiría.
 - **Un aviso con número en la frase**: si `avisos` lleva `frase`, la frase puede usar los mismos `{n}`. Y `cosas.XXX.cae`: qué dice la radio cuando le tiran uno. Las de `pueblo`, `perdido`, `perdida` y `sintrabajo` que estén en `propio.frases` ahora también se leen cuando pasan, una vez cada minuto y medio a lo sumo y sin tapar a otra.
@@ -958,7 +962,7 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 | `{h}` en un aviso | «+150 de chatarra», también al que no tiene chatarra | cómo la llama el que lee: «+150 de dividendos» | 9.1 |
 | `propio.obra` | «Está parado: mandale obreros», aunque no los levanten ellos | lo que diga la facción | 9.1 |
 | `dibujo` en `piezas.precio`, y `piezas.elegido` | sólo texto y precio | la marca adelante | 9.2 |
-| `dibuja`, `unidades.sueltas`, `edificios.aire`, `edificios.apagados`, `alza`, `fx` | una unidad sin modelo era una caja, y lo que caía aparecía de golpe | la vista pinta la suya, y pone lo que baja, lo que se va y lo que no da nada | 9.2 |
+| `dibuja`, `unidades.sueltas`, `alza`, `fx` | una unidad sin modelo era una caja, y lo que caía aparecía de golpe | la vista pinta la suya, y pone lo que baja y lo que se va | 9.2 |
 | `gesto2`, `calla` | la radio repetía la misma frase; el auto roto salía dos veces | una segunda frase, y un solo aviso | 9.1 |
 | Reusar un lugar de `P` | `gente` quedaba con lo del muerto de antes | con leyes empieza en 0 (`_nueva`) | 2.3 |
 | `segura` en un verbo; `propio.pueblo(…, tropa)` | un `'ya'` salía siempre a la primera; el rótulo del pueblo no sabía qué había elegido | pide dos veces si hay mucho que perder; y al que lleva soldados se le dice que no lo toman | 9.1 |
@@ -973,6 +977,10 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 - **Al otro se le pide algo sólo si puede.** Un aviso que dice qué hacer tiene que mirar antes si llega, o si la amenaza se puede cumplir: si no, dice qué pasa y dónde.
 - **Un cartel arriba de un pueblo lo tapa el techo o lo tapa a él.** El de la válvula va plantado afuera, del lado del que mira.
 
+**Los contratos, rehechos sobre la común** (hoy). La Unión hace su tropa como todas y además la contrata. De esta parte salieron `caja`, la válvula, los edificios que caen, `trato.deja` y su cabeza entera; `propio.caja` y `propio.obra` siguen en el juego y no los usa ninguna de las diez. Lo que se aprendió:
+- **Lo que está por llegar ocupa lugar**: después de sumar a `envios` hay que llamar a `poblacion(P)`, que si no la caja de población queda vieja por un paso y entra uno de más.
+- **La regla de oro se prueba con la huella**: `LEYES.X = SOLAS.XXX`, la misma partida con `gesto: 0`, y se comparan las dos con `P.propio` vacío (`pruebas/propio/FCU.mjs`, `raros`).
+
 ## 17. Qué salió al juntarlas
 
 La Comuna y la Unión se hicieron por separado y con el mismo punto de partida. Donde las dos habían tocado lo mismo quedó una sola manera, para las cuatro:
@@ -982,12 +990,11 @@ La Comuna y la Unión se hicieron por separado y con el mismo punto de partida. 
 | El tercer dato de `lee`, en un verbo | los elegidos | la opción elegida | `lee(P, yo, ids, k)`, siempre los cuatro | 9.1 |
 | `caja` en la ley | la comida entra en chatarra, a pérdida: el trigal no se usa | los tres recursos entran en la misma caja, a la par: se usan todos | un recurso no se usa si entra en otro **y** rinde menos de 1 (`E.usa(k)`). En la pantalla, `noUsa` mira en qué entra: la chatarra de la Unión es su caja y nunca se esconde | 8.1, 9.4 |
 | Lo que da un pueblo | `dicePueblo`, con el recurso que ella junta | «Cerrado: ahora no da nada», y el nombre de su caja | `dicePueblo(P, b, k, p, pone)`: si se le da el pueblo `p`, mira si está cerrado | 9.4 |
-| Un edificio apagado | `edificios.oscuro`: sin luz | `edificios.apagados`: sin color | las dos: una es «está cortado», la otra «ahora no da nada» | 9.2 |
 | La radio | dice sola las de `pueblo`, `perdido`, `perdida` y `sintrabajo` | la compra de un pueblo ya la dice su aviso | las dos; la que tiene un aviso para eso no pone además esa clave en `propio.frases`, o se oyen dos seguidas | 9.1 |
 
 Y lo que una le rompía a la otra, o a las demás, y sólo se veía con las dos adentro:
 
-- **El que cuida un pueblo tiene que poder llegar.** `trato.deja` elige al que está más a mano, y en la Comuna suele estar dormido en la base: ahí se quedaba, con el lugar ya ocupado, y nadie más iba. Su `ia.gesto` lo prende hasta que llega. La que frene o duerma gente (`P.freno`) mira a los grupos con `pt` y hace lo mismo.
+- **El que cuida un pueblo tiene que poder llegar.** `trato.deja` elige al que está más a mano, y en la Comuna suele estar dormido en la base: ahí se quedaba, con el lugar ya ocupado, y nadie más iba. Su `ia.gesto` lo prendía hasta que llegaba; hoy duerme 25 s y sigue solo, porque la orden le queda. La que frene o duerma gente (`P.freno`) mira a los grupos con `pt` y hace lo mismo.
 - **Mirando una repetición**, lo que da un pueblo se cuenta desde el que lo tiene, y de quién es lo dice `Hud._deQuien`, que ahí se cambia entero: antes se buscaba «por minuto» en la frase, y ni «Suma 2 de Cómputo» ni «Cerrado: ahora no da nada» lo dicen. El renglón del panel es `Panel._da_pueblo`, también para el que mira. Y la caja que se nombra en una Huerta seca es la de su dueño.
 - **Un número se vuelve a usar.** Si cae un edificio a oscuras, `Edificios` le borra lo de `oscuro`: si no, el próximo que nace con ese número, sea de quien sea, nace sin luz.
 
@@ -995,7 +1002,7 @@ La cuenta de las dos no se movió por juntarlas, con una excepción: `gente` emp
 
 ## 18. Qué cambió con las ventajas
 
-Los números de las diez están juntos en `N propio/ventajas.js`, son los de `FACCIONES.md`, parte 2, y se midieron en `EQUILIBRIO.md`, pasada 9. Con la ley común, y con las de `NAS` y `ZJP` como estaban, da la misma partida, huella por huella.
+Los números de las diez están juntos en `N propio/ventajas.js`, son los de `FACCIONES.md`, parte 2, y se midieron en `EQUILIBRIO.md`, pasadas 9 y 12. Con la ley común, y con las de `NAS` y `ZJP` como estaban, da la misma partida, huella por huella.
 
 | | Antes | Ahora | Parte |
 |---|---|---|---|
@@ -1004,7 +1011,7 @@ Los números de las diez están juntos en `N propio/ventajas.js`, son los de `FA
 | La Pista de la computadora | recién en Ciudad | en la etapa en que su ley se la deje; en Villa, con la mitad de tropa | 8.1 |
 | `nace`, de `economia.js` | de adentro | la usa la ley común para el obrero que sale de regalo | 4.6 |
 
-Las diez leyes con su ventaja sola (`SOLAS`) **no están en `LEYES`**: el modo escondido no cambia hasta que cada una tenga su tarjeta, que es lo que pide `pantalla.mjs`. Lo que mira cada número es `pruebas/propio/ventajas.mjs`.
+Las diez están en `LEYES` y parten de `SOLAS.XXX`: seis son `congela({ ...SOLAS.XXX })` y nada más, y `NAS`, `ZJP`, `ASC` y `FCU` le suman su poder. La que escribe su `segundo` sin llamar al de `COMUN` tiene que llamar a `deVentaja(P, b, casa)`, de `comun.js`, que es lo que entra solo y el obrero de regalo; ese obrero avisa con `P.di(b, 'regalo', …)`, y el texto va en `avisos.regalo` de su facción. Lo que mira cada número es `pruebas/propio/ventajas.mjs`; que la hoja, la ficha y la tarjeta digan lo mismo, `pruebas/propio/XXX.mjs`.
 
 ## 19. Qué gancho nuevo hace falta
 
@@ -1014,30 +1021,30 @@ Para las diez de `FACCIONES.md`, con su poder y su unidad única. **Con la ley c
 
 | | Qué | Para quién | Dónde no alcanza hoy | Cómo | Paso |
 |---|---|---|---|---|---|
-| 1 | **La ficha dice los números de su facción** | las diez | `src/mando/fichas.js` lee `tablas.js` | vida, daño, paso, precio y tiempo salen de `ley.cosa` y de `ley.ventaja`; al lado, el de siempre | 1 |
-| 2 | **`aldea` deja de ser casa** | APF | `ES.casa` (`datos.js:69`) y `CASA` (`src/mando/seleccion.js:10`) | se saca de las dos. Ahí `alcance` la cuenta sola en `otro`: deja construir al lado, y no Nidos ni Cañones, que es lo que pide la hoja | 2b |
-| 3 | **Un camino que a un bando le conviene** | SHD | `nav.js` tiene un costo por celda para los dos | el agua ya hizo una red por bando, `P.anf` con `P.red(i)` (`N agua/cruce.js`, en el repositorio de quien hace el agua): la del canal es otra igual, con las celdas del canal a 3 y no a 5, que es lo que cuesta un paso en tierra, y `cambia` cuando se cava, se tapa o se abre. Falta ver con ellos cómo conviven las dos en un campo con agua | 2b |
-| 4 | **Un Depósito que camina** | FCU | `COMUN.baja` (`comun.js:48`) y `descarga` (`obreros.js:158`) recorren sólo edificios | **lo más barato no toca el núcleo**: al estar quieto 3 s, `segundo` pone abajo un `campamento`, que ya descarga, se pisa y no se encarga, y al arrancar lo levanta con `P.desarma(e, true)`. Dos cuidados: se le puede tirar aparte, y si cae, cae el auto; y a 25 m de un `campamento` se puede construir (`ALCE`), que acá no va: lo niega el `donde` de la Unión. Si en la mano se siente mal, recién ahí se tocan esas dos funciones | 3a |
+| 1 | **La ficha dice los números de su facción**: **hecho** | las diez | `src/mando/fichas.js` leía `tablas.js` | `M ventaja.js`: `suFicha` (la ficha con sus números), `veces` (por cuánto cambia cada cosa) y `dicho`, `que`, `suVentaja` (las frases). En el campo, `src/vista/propio/ventaja.js` | 1 |
+| 2 | **`aldea` deja de ser casa**: **hecho** | APF | `ES.casa` (`datos.js:69`) y `CASA` (`src/mando/seleccion.js:10`) | se saca de las dos. Ahí `alcance` la cuenta sola en `otro`: deja construir al lado, y no Nidos ni Cañones, que es lo que pide la hoja | 2b |
+| 3 | **Un camino que a un bando le conviene**: **hecho**, parte 21.3 | SHD | `nav.js` tiene un costo por celda para los dos | el agua ya hizo una red por bando, `P.anf` con `P.red(i)` (`N agua/cruce.js`, en el repositorio de quien hace el agua): la del canal es otra igual, con las celdas del canal a 3 y no a 5, que es lo que cuesta un paso en tierra, y `cambia` cuando se cava, se tapa o se abre. Falta ver con ellos cómo conviven las dos en un campo con agua | 2b |
+| 4 | **Un Depósito que camina**: **hecho** | FCU | `COMUN.baja` (`comun.js:48`) y `descarga` (`obreros.js:158`) recorren sólo edificios | **no toca el núcleo, y tampoco hizo falta el `campamento`**: `baja` de la ley devuelve el id del auto si está plantado y queda más a mano que un edificio, y cuando para, arranca o cae, la ley llama a `rehaceCampos(P)`, que ya existía. Lo que lee `campo.baja` y `alBorde` anda igual con una unidad. Queda sin `campamento`: no se le tira aparte ni se construye al lado. En `N propio/FCU.js`, `baja`, `paso` y `cayo` | 3a |
 | 5 | **La Vigía cuenta como defensa** | ASC | `guardias` y `cuentaDe` (`edificios.js:39-46`) cuentan `P.edis` | no hace falta tocarlas: `hace.planta` pregunta `guardias` más las Vigías ya plantadas ahí, y el `donde` de la Comuna suma lo mismo a los Nidos y Cañones. La computadora llama a `guardias` directo (`estratega.js:324-328`): va a pedir de más y le van a decir que no | 3a |
-| 6 | **`tapa(P, b, g)`**: a quién le pega | NRE | `golpe` cambia cuánto entra, no a quién (`combate.js:119`) | en `dana`, antes del `golpe`, sólo con `conLey`: devuelve el id del que se lo come, o `g.e`. `g` ya trae de dónde vino (`x0, z0`), de quién y con qué arma. Lo que explota no pregunta. La común devuelve al mismo | 3b |
-| 7 | **El que embiste** | ZJP | no hay un arma que pegue por la velocidad, y el que ataca frena al llegar (`marcha.js`) | un renglón `embiste` en `CONTRA` (`tablas.js:23`); la cuenta de la velocidad, en `golpe`; y un dato del tipo, `F.pasa`, para que `marcha.js` no lo frene contra su blanco | 3b |
+| 6 | **`tapa(P, b, g)`**: a quién le pega: **hecho**, parte 21.5 | NRE | `golpe` cambia cuánto entra, no a quién (`combate.js:119`) | en `dana`, antes del `golpe`, sólo con `conLey`: devuelve el id del que se lo come, o `g.e`. `g` ya trae de dónde vino (`x0, z0`), de quién y con qué arma. Lo que explota no pregunta. La común devuelve al mismo | 3b |
+| 7 | **El que embiste**: **hecho**, parte 21.6. La cuenta quedó en el núcleo (`EMBISTE`, en `tablas.js`) y no en `golpe`: así la hace igual la pantalla | ZJP | no hay un arma que pegue por la velocidad, y el que ataca frena al llegar (`marcha.js`) | un renglón `embiste` en `CONTRA` (`tablas.js:23`); la cuenta de la velocidad, en `golpe`; y un dato del tipo, `F.pasa`, para que `marcha.js` no lo frene contra su blanco | 3b |
 
 Son **siete**, y cuatro no tocan el paso del juego (1, 2, 4 y 5). Los que sí, 3, 6 y 7, van detrás de `P.conLey`, y se compara cuánto tarda el paso antes y después.
 
-### 19.2 Los tipos nuevos
+### 19.2 Los tipos nuevos: hecho
 
-Al final de `TIPOS`, **después de los que haya sumado el agua** (`pesq`, `astillero` y los que sigan), con `et: 9`. En la tabla va el número **sin** la ventaja, y la hoja dice el que se ve con ella. Precios y números, a ojo.
+Al final de `TIPOS`, **después de los que haya sumado el agua** (`pesq`, `astillero` y los que sigan), con `et: 9`. En la tabla va el número **sin** la ventaja, y la hoja dice el que se ve con ella, y cuáles están medidos.
 
 | Clave | Qué es | Precio | Vida | Paso | Arma | Lista de `ventajas.js:10` |
 |---|---|---|---|---|---|---|
 | `cpi` | Carpincho, EFE | 60 c 140 h | 380 | 7 | bala 7 cada 0,5 a 22 | |
 | `vig` | Vigía, ASC | 60 c 220 h 60 l | 400 | 3,5 | bala 23 cada 0,4 a 35, `aire` | |
-| `age` | Hard Asset, FCU: **ya está**, cambia | 160 h (80) | 450 (200) | 10 | ninguna | |
-| `ash` | Ashigaru, ZJP | 80 c 160 h 80 l | 625, y 700 con la ventaja | 7,4, y 8,5 | embiste | `RUEDA` |
-| `tes` | Testudo, NRE | 60 c 180 h | 900 | 5,5 | bala 7 cada 1 a 22 | `TROPA`, para que suba de grado |
+| `age` | Hard Asset, FCU: **hecho** | 160 h | 450 | 10 | ninguna | |
+| `ash` | Ashigaru, ZJP | 60 c 140 h 60 l | 654, y 719 con la ventaja | 7,4, y 8,5 | embiste | `RUEDA` |
+| `tes` | Testudo, NRE | 60 c 180 h | 1.050 | 4,8 | bala 7 cada 1 a 22 | `TROPA`, para que suba de grado |
 | `tej` | Tejón, ZAL | 60 c 160 h | 420 | 7 | bala 7 cada 0,5 a 22 | |
 | `con` | Hijo del Cóndor, NAS: a pie, como el Fusilero | 150 c 60 h 90 l los cuatro | 165 | 4,6 | bala 9,5 cada 1 a 27 | |
-| `jia` | Jiaolong, SHD | 80 c 180 h, y 76 y 171 | 320 | 7, y 7,7 | bala 2 cada 0,5 a 30 | `TROPA` |
+| `jia` | Jiaolong, SHD | 60 c 120 h, y 54 y 108 | 420 | 7, y 7,7 | bala 2 cada 0,5 a 30 | `TROPA` |
 | `kib` | Kiboko, APF | 60 c 180 h | 460 | 9 | bala 7 cada 0,5 a 22 | |
 | `ctn` | Contenedor, HSN | 80 c 200 h | 540, y 502 con su contra | 6 | bala 7 cada 0,5 a 22 | `TIERRA` |
 | `car` | Carguero, HSN: **ya está**, cambia | 90 h (30 c 60 h) | 450 | 6 | ninguna | |
@@ -1071,3 +1078,88 @@ Lo que se decidió de cada una, con lo más simple que no rompe su regla, y qued
 | Unión | El auto cruza como cualquier vehículo; a flote no compra (`alLado`) | Si compra el faro al pisar la isla, es lo de siempre: no se tocó |
 | Reino Celeste | Nada propio | |
 | Shogunato | Nada propio: lo prestado cruza con el permiso del bando que lo manda | |
+
+## 21. Lo común de las únicas y de los poderes que faltan
+
+Lo que usa más de una facción, ya puesto y probado (`pruebas/propio/comunes.mjs`; `mentira.mjs` lo usa todo; en la pantalla, `node pruebas/propio/unicas.mjs XXX`). Cada equipo toca **lo suyo y nada más**: `N propio/XXX.js`, `src/facciones/XXX.js`, `src/vista/propio/XXX.js`, `tools/edificios/xxx.mjs`, `tools/modelos/facciones/xxx.mjs`, `pruebas/propio/XXX.mjs` y sus modelos. Si falta algo común, se pide: no se agrega de a siete. Con la ley común nada de esto corre.
+
+### 21.1 El tipo y el botón: `suyas`
+
+Los diez tipos están al final de `TIPOS`, con sus números y en su lista de `ventajas.js` (el Carguero también, con los nuevos). **La única ya se puede encargar**, con su precio, su traba por etapa y la U; lo que hace cada una es lo que falta. Si se quita `suyas`, no existe.
+
+```js
+suyas: { kib: { de: 'fabrica', et: 2 } },                       // también `tope: 3`, o uno por etapa: [2, 3, 5, 5]
+suyas: { con: { de: 'pista', et: 3, salen: 4, verbo: 'salto' } } // la que sale con un verbo: no hay botón en el edificio, lo pone `hace.salto`
+```
+
+Un edificio único va igual, sin `de`: `{ templo: { et: 2, tope: 3 } }`. El que pasa del tope lee `'notantos'`, con el número en `P.noDatos`.
+
+### 21.2 La computadora: `ia.unica`, `ia.maneja` y lo que sabe el otro
+
+```js
+ia: { ...SOLAS.APF.ia, unica: { k: 'kib', cuantas: 1, desde: 0, parte: .2 }, maneja: (E, ids) => { E.mandale(ids, E.detras(12)); } },
+trato: (P, b) => ({ ...COMUN.trato(P, b), primero: deTipo(P, b, T.kib), manda: [{ x, z, n: 2, con: 'pie', r: 3, hasta: P.t + 12 }] }),
+```
+
+- `cuantas`: un número, uno por etapa, o `(E) => …`. `parte`: cuánto de la plata de su tropa puede ser de ésas. **0,2 es a ojo.** Con eso, en cuatro partidas de 20 minutos, siete de los ocho bandos hicieron 2 o 3, la primera entre los 9,7 y los 14,8 minutos; el Imperio, ninguna. Subilo si no llega a usarse.
+- `maneja(E, ids)`: una vez por segundo, con las suyas. La ley que lo trae las saca de la tropa del general. Sin él, van con la tropa como una más. `E.mandale(ids, orden)` no repite lo ya dicho; `E.detras(metros, costado)` es el lugar atrás del grueso.
+- `primero`: a quiénes de los tuyos les tira antes el otro, cuando los tiene a tiro (el fácil no). `manda` con un punto: que vaya alguien a pararse ahí, `con` 'pie' o 'rueda'. Lo demás de `trato`, `flanco` y `contesta` es lo de siempre.
+- Para medir sin la única: `P.computadora(b, { unica: 0 })`, o `+unica=0` en `cruces.mjs`. La prueba de «el que no toca la W juega la ventaja sola» va con `gesto: 0, unica: 0`.
+
+### 21.3 Algo en el suelo: `P.tiende` (`N propio/piso.js`)
+
+El monte, el barro, el canal, la trinchera. Por celdas; no es un edificio y no se rompe: si se tiene que romper, se cuelga de uno y se levanta con `cayo`.
+
+```js
+const id = P.tiende(b, { que: 'canal', celdas: franja(P, x, z, x2, z2, 4), frena: .6, conviene: true, x, z, x2, z2, ancho: 4 });
+P.tiende(b, { que: 'zanja', celdas, tapa: { k: .3, de: 'todos' }, hasta: P.t + 120 });   P.apagaPiso(id);   P.destiende(id);
+```
+
+- **Dos frenos no se suman**: manda el que más frena, contando la barricada y lo que ponga la ley con `P.frena(i, .5)`, desde su `paso`. Igual para apurar, con `P.apura`. **Dos coberturas tampoco**: vale la mejor, sea del mapa, de la barricada o de acá. Lo que explota pasa igual.
+- `conviene`: la red del canal (`P.can[b]`, al lado de `P.anf`). Al que se le ordena ir lejos entra y sale solo, si así llega antes. Convive con el agua: el que sabe cruzar tiene una red con las dos cosas. Quien cierre o abra celdas a mano usa **`P.cierra(celdas, si)`**, que toca todas las redes.
+- Con cuánto se marca: `propio.pisos` (21.7). Evento: `{ q: 'piso', id, que, bando, si, x, z }`.
+
+### 21.4 Subirse y trepar
+
+`P.sube(i, m)` es adentro, como a una casa: no se lo ve ni se le tira. **`P.trepa(i, m)`** es arriba, a la vista, de lo propio o de lo ajeno: le pueden tirar, y va con la máquina.
+
+```js
+P.trepa(i, m);   P.trepan[m];   P.arribaDe(m);   P.encima[i];   P.apea(i, x, z);
+```
+
+`P.trepan[m]`, cuántos tiene; lo que le hace eso a la máquina lo dice la ley. Si la máquina cae, bajan solos. No se trepa a lo que vuela, a un barco, a lo que va a flote ni a un edificio.
+
+### 21.5 A quién le pega: `tapa`, y los de cerca
+
+```js
+tapa: (P, b, g) => cercano(P, b, T.tes, P.x[g.e], P.z[g.e], 10, (t) => deFrente(P, t, g)) ,   // -1: a nadie más
+cadaCerca(P, b, T.jia, 9, 1 - b, (j) => P.frena(j, .5));                                       // f(j, i, d²) por cada uno a menos de 9 m
+```
+
+`deTipo`, `cercano` y `cadaCerca` están en `N propio/reglas.js`, van por número y no miran a los que están adentro de algo. `tapa` se pregunta en cada tiro que llega, antes del `golpe`, y no por lo que explota ni por lo que embiste. Lo que se come el otro no se vuelve a pasar. Evento: `{ q: 'tapa', id, a, x0, z0 }`.
+
+### 21.6 El que embiste
+
+`arma: 'embiste'` en la tabla y listo: no frena contra su blanco (`F.pasa`), pega una vez según la velocidad **con que se acerca**, y se queda con un cuarto de la que traía. Los números, en `EMBISTE`. Medido: a 7,4 m/s le saca 220 a un Tanque o a un Explorador, 287 a un Nido y 55 a un Fusilero; a 5,2, 120. Evento, el `golpe` de siempre con `arma: 'embiste'` y `v`.
+
+### 21.7 La pantalla: todo en lo tuyo
+
+En `src/facciones/XXX.js` ya están `unica` (la línea del inicio, hasta 90 letras) y `propio.cosas.<k>` con el nombre, la tecla, `dice`, `mas` y `contra` (lo que lee el otro la primera vez que la ve). La guía la nombra sola al pasar a Villa, y un consejo avisa cuando ya se puede: con `consejo(P, b)` decís vos cuándo y qué. **El que cambie un número de la regla cambia el texto.**
+
+```js
+propio: { unidades: ['kib'], pisos: { zanja: { tapa: 'en la trinchera' } },
+  cosas: { kib: { …, campo: { como: 'exp', talle: { r: 2.2, alto: 3 }, tiro: 'ametralla', motor: 'tan', oruga: true } } } }
+```
+
+- **El modelo**: `public/unidades/XXX_kib.json`, y en `unidades` la clave. Mientras no esté, se dibuja con el Explorador de tu facción (la de a pie, con el Fusilero), sin bajar nada. El retrato: `retrato.cjs --suyas` saca `img/XXX_u.webp`. El armado y el peso ya lo cuentan. La que se dibuja con piezas de edificio, como el Hard Asset, va en `propio.modelos` y con `dibuja` en su vista.
+- **Cómo se hace el modelo**: un renglón en `tools/modelos/facciones/xxx.mjs`, y dos órdenes. Ya hay siete hechos así, para arrancar: `cpi`, `vig`, `ash`, `tes`, `tej`, `kib` y `ctn` (de 93 a 137 KB); faltan `con` y `jia`, que no están en el mod. Si el de uno no lo convence, corrige su renglón y lo convierte de nuevo. `leer('mod:NOMBRE@metros')` trae uno del mod, con sus huesos y su marcha; `leer('APF_bestia@6.6')`, uno del shooter, achicado; y se puede armar uno con `injerto.mjs`. Si falta caño de lejos, o el tiro no sale de la punta, lo dice al convertir (`meta: [3000, 1500]`, `boca`). **No suma textura**: se pinta con retazos de la hoja del Tanque o del Explorador, los que más se parecen a la pintura que traía (`prestar.mjs`), y atrás, en el techo, el color del bando.
+
+```js
+export const UNICA = { k: 'cpi', arma: () => leer('mod:EFE_mecanizada@6.6'), tex: 'tan', piezas: { casco: 'hull', torre: 'torre', canon: 'canon', boca: [['canon', 0, 0, -2]], rueda: 'rueda_D0' } };
+// MOD=<carpeta de los modelos del mod> node tools/modelos/convertir.mjs EFE --tipos cpi
+// NODE_PATH=$(npm root -g) node tools/modelos/retrato.cjs EFE cpi --suyas --a mira.png      y después, 'cpi' en `unidades`
+```
+
+- **La vista**: las seis que faltaban tienen su `src/vista/propio/XXX.js` vacío y anotado. Lo tendido en el suelo sale con un borde común hasta que su nombre esté en `pisos` de tu vista: `this.pisos = new Set(['zanja'])`.
+- **Los avisos**: `P.di(b, 'cavo', { x, z })` en la ley y `avisos.cavo` en tu facción, como siempre. La ficha de la única no se compara con «lo común», que no hay.
+- **Teclas**: la U es de la única en su edificio, y por eso los Hijos del Cóndor, que son un verbo, van con Mayús+U. W, J, L y Mayús+W, de los verbos.
