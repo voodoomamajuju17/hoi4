@@ -2,9 +2,8 @@
  * Lo que se ve en la pantalla con las reglas de cada facción. Nada de esto existe en el juego de siempre: lo arma Hud.conecta sólo con `P.conLey`, y al terminar no queda ni un elemento.
  *   el botón grande de la W, siempre en el mismo lugar, y al lado los otros verbos, cada uno con su letra
  *     el verbo con `lee` lleva además su cuenta: cómo va, cuánto le queda y una vela que se achica
- *   arriba, la cuenta de la tregua, y al lado de la gente el contador de la facción (de la caja, si es una sola)
+ *   arriba, la cuenta de la tregua, y al lado de la gente el contador de la facción
  *   a la izquierda, hasta tres tarjetas fijas si la facción las tiene, y una franja por cada mal momento, de los dos, con su reloj
- *   si junta todo en una sola caja, arriba queda ésa sola, con su dibujo, y con ese dibujo van todos los precios
  *   con un verbo en la mano que tiene de qué elegir, sus tarjetas en el lugar del panel, cada una con su número
  *   los avisos propios, las marcas con precio que se tocan en el campo, y lo que dice la radio
  * Los textos salen de src/facciones/XXX.js: el núcleo manda la clave y nada más.
@@ -14,7 +13,7 @@ import { frasea, llena, suNo } from './razones.js';
 import { suyo, verbos, conMiedo } from './ley.js';
 import { FACCIONES } from '../facciones/index.js';
 import { precio, pon, figura } from './panel.js';
-import { mmss, num, ETAPAS, deQue } from './fichas.js';
+import { mmss, num, ETAPAS, RECURSO } from './fichas.js';
 import { enTregua, TREGUA } from '../nucleo/propio/reglas.js';
 import { TONO } from '../vista/fx/bandos.js';
 
@@ -26,12 +25,12 @@ const aviso = (P, e) => FACCIONES[P.bandos[e.de]?.fac]?.avisos?.[e.clave];
 /** En el inicio, y sólo si la página se abrió con el modo: con qué reglas se juega, la tarjeta de la propia y, de la del otro, la línea que dice a qué le teme. Devuelve lo que lo vuelve a pintar. */
 export function opcion(hud) {
   const e = el(`<dl><dt class="de-base">Reglas</dt><dd class="de-base"><div class="seg" role="radiogroup" aria-label="Con qué reglas se juega" data-op="propio"><button type="button" role="radio" data-v="1">Las de cada una</button><button type="button" role="radio" data-v="0">Iguales para todas</button></div></dd></dl>`), t = el('<div class="tarjeta-fac de-base"></div>'), r = hud.$('[data-v=inicio] .reglas'); r.after(t); hud.$('[data-v=inicio] [data-op=nivel]').closest('dl').prepend(...e.children);
-  return () => { const o = hud.op, si = +o.propio === 1, F = FACCIONES[o.bando]; r.hidden = si; t.hidden = !si; t.innerHTML = si && F.tarjeta ? `<ol>${F.tarjeta.map((x) => `<li>${x}</li>`).join('')}</ol>${F.unica ? `<p class="unica"><b>Nadie más lo tiene.</b> ${F.unica}</p>` : ''}${F.lema ? `<p class="suyo">«${F.lema}»</p>` : ''}` : ''; const R = FACCIONES[o.rival], teme = si && o.rival !== o.bando && R?.tarjeta?.[2]; if (teme) t.innerHTML += `<p class="contra"><b>Contra ${R.el}:</b> ${teme[0].toLowerCase()}${teme.slice(1)}</p>`; };
+  return () => { const o = hud.op, si = +o.propio === 1, F = FACCIONES[o.bando]; r.hidden = si; t.hidden = !si; t.innerHTML = si && F.tarjeta ? `<ol>${F.tarjeta.map((x) => `<li>${x}</li>`).join('')}</ol>${F.unica ? `<p class="unica"><b>Nadie más lo tiene.</b> ${F.unica}</p>` : ''}${F.edificio ? `<p class="unica"><b>Desde ${ETAPAS[3].n}.</b> ${F.edificio}</p>` : ''}${F.lema ? `<p class="suyo">«${F.lema}»</p>` : ''}` : ''; const R = FACCIONES[o.rival], teme = si && o.rival !== o.bando && R?.tarjeta?.[2]; if (teme) t.innerHTML += `<p class="contra"><b>Contra ${R.el}:</b> ${teme[0].toLowerCase()}${teme.slice(1)}</p>`; };
 }
 
 export class Propio {
   constructor(hud) {
-    this.h = hud; this.P = hud.P; this.b = Math.max(0, hud.yo); this.L = hud.entrada?.propio?.L ?? verbos(this.P, this.b); this.t = 0; this.una = null; this.dicho = {}; this.quita = []; this.marcas = new Map(); this.males = new Map();
+    this.h = hud; this.P = hud.P; this.b = Math.max(0, hud.yo); this.L = hud.entrada?.propio?.L ?? verbos(this.P, this.b); this.t = 0; this.dicho = {}; this.quita = []; this.marcas = new Map(); this.males = new Map();
     const raiz = hud.raiz, manda = hud.yo >= 0; raiz.classList.add('conley'); const pone = (e, a, donde) => { a[donde](e); this.quita.push(() => e.remove()); return e; };
     if (this.L.length && manda) {                         // mirando una repetición no hay nada que apretar
       const [V, ...otros] = this.L[0].q === 'propio' ? this.L : [null, ...this.L]; this.caja = pone(el('<div class="verbo pz"></div>'), hud.$('.abajo'), 'append'); for (const v of [...otros].reverse()) this.caja.append(this._boton(v)); if (V) this.caja.append(this._boton(V, true)); this.caja.classList.toggle('cuatro', otros.length > 2); this.caja.classList.toggle('parejos', this.L.some((v) => v.lee)); this.caja.classList.toggle('solo', this.L.length === 1);
@@ -41,7 +40,7 @@ export class Propio {
       const alza = (e) => { if (e.button === 0) this.h.entrada?.propio?.alza(); }; window.addEventListener('mouseup', alza); this.quita.push(() => window.removeEventListener('mouseup', alza));
     }
     // el mío, al lado de la gente; el del otro, si se ve, cuelga del costado con su nombre: en la barra de arriba no entran los dos
-    this.cuentas = [0, 1].map((k) => { const b = k ? 1 - this.b : this.b, c = suyo(this.P, b).cuenta; if (!c?.lee || (k && !c.ajena)) return null; const n = FACCIONES[this.P.bandos[b].fac].n, e = pone(el(`<div class="${k ? 'delotro pz' : 'rec suya'}">${k ? `<span>${n}</span>` : ''}${c.disco ? '<i class="disco"></i>' : trazo(c.dibujo ?? 'galon')}<b></b><small></small></div>`), hud.$(k ? '.costado' : suyo(this.P, b).caja ? '.rec[data-r=h]' : '.rec.gente'), k ? 'prepend' : 'after'); e.dataset.globo = `t:${k ? `${n}: ` : ''}${c.n}${c.dice ? `. ${c.dice}` : ''}`; if (c.gente && !k) { const g = hud.$('.rec.gente'); g.hidden = true; this.quita.push(() => { g.hidden = false; }); } return { b, c, e, n: k ? `${n}: ` : '' }; });
+    this.cuentas = [0, 1].map((k) => { const b = k ? 1 - this.b : this.b, c = suyo(this.P, b).cuenta; if (!c?.lee || (k && !c.ajena)) return null; const n = FACCIONES[this.P.bandos[b].fac].n, e = pone(el(`<div class="${k ? 'delotro pz' : 'rec suya'}">${k ? `<span>${n}</span>` : ''}${c.disco ? '<i class="disco"></i>' : trazo(c.dibujo ?? 'galon')}<b></b><small></small></div>`), hud.$(k ? '.costado' : '.rec.gente'), k ? 'prepend' : 'after'); e.dataset.globo = `t:${k ? `${n}: ` : ''}${c.n}${c.dice ? `. ${c.dice}` : ''}`; if (c.gente && !k) { const g = hud.$('.rec.gente'); g.hidden = true; this.quita.push(() => { g.hidden = false; }); } return { b, c, e, n: k ? `${n}: ` : '' }; });
     // las tarjetas: las mías, y las de la que deja ver las suyas. Mirando una repetición no están sus botones, así que se ven las de los dos
     this.filas = [0, 1].flatMap((k) => { const b = k ? 1 - this.b : this.b, p = suyo(this.P, b), lee = [!k && p.filas, (k || !manda) && p.ajenas]; return lee.map((f, a) => f && { b, lee: f, siempre: a, n: FACCIONES[this.P.bandos[b].fac].n, e: pone(el(`<div class="filas${a ? ` ajenas ${k ? 'suyas' : 'mias'}` : ''}"></div>`), hud.$('.costado'), 'prepend') }).filter(Boolean); }); this.franjas = pone(el('<div class="males" role="status"></div>'), hud.$('.costado'), 'append'); this.capa = pone(el('<div class="precios"></div>'), raiz, 'prepend'); if (manda) this._teclas();
     if (this.P.t < 1 && manda) { hud.aviso('tregua', `Tregua: hasta las ${mmss(TREGUA)} nadie le saca vida a nadie`, null, null, null, 'bien'); this.habla('arranca'); }
@@ -51,12 +50,11 @@ export class Propio {
   _globo(V, mas, no = false, { n = V.n, largo = V.largo } = {}) { const seg = String(V.mantiene).replace('.', ','); return `t:<b>${n}</b>${mas ?? V.ayuda ? `. ${mas ?? V.ayuda}` : ''}.${no || (V.mantiene && !largo) ? '' : ` ${V.como ?? COMO[V.forma]}.`}${V.mantiene && !largo ? (no ? '' : ` Dejalo apretado ${seg} s.`) : V.mantiene ? ` Si lo mantenés apretado ${seg} s: ${largo}.` : ''}`; }
   /** La ayuda de F1 dice lo que hay: la W es del verbo, y el grupo pasa a la Y. De lo que hace apretada, el nombre: lo que va antes de la primera coma de `largo`. */
   _teclas() {
-    if (suyo(this.P, this.b).obra) for (const t of this.h.raiz.querySelectorAll('[data-v=teclas] td')) if (t.textContent.includes(', levantar o ')) { const viejo = t.textContent; t.textContent = viejo.replace(', levantar o ', ' o '); this.quita.push(() => { t.textContent = viejo; }); }   // lo suyo no lo levantan los obreros
     const kbd = [...this.h.raiz.querySelectorAll('[data-v=teclas] tr')].find((r) => r.querySelector('kbd')?.textContent === 'W'); if (!kbd || !this.L.length) return; if (this.L.some((V) => V.tecla === 'W')) { const viejo = kbd.innerHTML; kbd.querySelector('kbd').textContent = 'Y'; this.quita.push(() => { kbd.innerHTML = viejo; }); }
     if (!conMiedo(this.P, this.b)) { const z = [...this.h.raiz.querySelectorAll('[data-v=teclas] tr')].find((r) => r.querySelector('kbd')?.textContent === 'Z'); if (z) { z.hidden = true; this.quita.push(() => { z.hidden = false; }); } }
     const s = el(`<section><h3>${FACCIONES[this.P.bandos[this.b].fac].n}</h3><table><tbody>${this.L.map((V) => `<tr><td>${V.tecla.split('+').map((k) => `<kbd>${k}</kbd>`).join(' + ')}</td><td>${V.n}${V.ayuda ? `: ${V.ayuda[0].toLowerCase()}${V.ayuda.slice(1)}` : ''}${V.mantiene && V.forma === 'ya' ? `. Apretada ${String(V.mantiene).replace('.', ',')} s${V.largo ? `, ${V.largo.split(',')[0]}` : ''}` : ''}</td></tr>`).join('')}</tbody></table></section>`); this.h.raiz.querySelector('[data-v=teclas] .cols').lastElementChild.append(s); this.quita.push(() => s.remove());
   }
-  suelta() { this.quita.forEach((f) => f()); this.h.raiz.classList.remove('conley', 'apunta', 'unacaja'); this.h.raiz.style.removeProperty('--moneda'); }
+  suelta() { this.quita.forEach((f) => f()); this.h.raiz.classList.remove('conley', 'apunta'); }
 
   /* ---------- textos */
   /** Lo que dice la franja de abajo mientras se apunta. */
@@ -73,7 +71,7 @@ export class Propio {
   /** Lo que se dice de algo que pasó (un pueblo, una baja, un edificio que cayó): sólo si esa facción tiene escrita la suya en `propio.frases`, de vez en cuando y sin tapar a otra. */
   comenta(clave) { if (FACCIONES[this.P.bandos[this.b].fac].propio?.frases?.[clave] && performance.now() - (this.hablo ?? -1e9) > 3000) this.habla(clave, null, SOLA); }
   /** Los datos de un aviso para el que lo lee: `{h}` es cómo llama ése a la chatarra, si junta todo en una sola caja. */
-  _datos(e, b) { return { h: deQue(this.P.bandos[b].fac, 'h'), ...e }; }
+  _datos(e, b) { return { h: RECURSO['h'], ...e }; }
   /** Un aviso propio: a cada uno el suyo, y al que no tiene texto no se le dice nada. Los malos momentos van aparte, en su franja. */
   avisa(e) {
     const P = this.P, A = aviso(P, e), mio = e.de === this.b, voz = A?.frase ?? (e.mal ? 'mal' : ''), t = llena(mio ? A?.mio : A?.suyo, this._datos(e, this.b)), hay = Number.isFinite(e.x); if (hay && (t || e.mal)) this.h.radar?.destello(e.x, e.z, e.mal && mio ? undefined : TONO.claro, 5);
@@ -93,10 +91,10 @@ export class Propio {
       const V = this.L.find((v) => v.q === b.dataset.verbo), { no, en, datos } = p.estado(V), d = { q: 'propio', en, datos, fac: P.bandos[this.b].fac, eco: P.eco[this.b] }, puesta = String(p.V === V || (!!V.funda && this.h.entrada.obra?.tipo === V.funda)); if (b.getAttribute('aria-pressed') !== puesta) b.setAttribute('aria-pressed', puesta);
       const si = String(!!no); if (b.getAttribute('aria-disabled') !== si) b.setAttribute('aria-disabled', si); if (V.lee) { this._vela(b, V, V.lee(P, this.b, p.elegidos(V), p.kDe(V)) ?? {}, !no ? '' : no === 'espera' && en > 0 ? mmss(Math.ceil(en)) : corto(no, V, d)); continue; } const reloj = no === 'espera' && en > 0; b.classList.toggle('tarda', reloj); pon(b.querySelector('small'), 't', !no ? '' : reloj ? mmss(Math.ceil(en)) : corto(no, V, d, b.offsetWidth > 100));
     }
-    this._opciones(p); this._caja();
+    this._opciones(p);
     for (const c of this.cuentas) if (c) { c.e.hidden = c.b === this.b && !!this.h.repite?.V && this.h.repite.ojo === 1; if (c.c.gente && c.b === this.b) this.h.$('.rec.gente').hidden = !c.e.hidden;   // en una repetición, si se miran los números del otro, el mío no va
-      const r = c.c.lee(P, c.b) ?? {}, falta = Number.isFinite(r.reloj) ? Math.max(0, Math.ceil(r.reloj - P.t)) : -1; const yasta = c.b === this.b && this.una; if (yasta && falta < 0 && !r.dice) c.e.hidden = true;   // el número ya es la caja: acá va sólo para cuánto alcanza
-      pon(c.e.querySelector('b'), 't', r.v != null && !yasta ? `${num(r.v)}${r.de != null ? `/${num(r.de)}` : ''}` : ''); pon(c.e.querySelector('small'), 't', falta >= 0 ? mmss(falta) : r.dice ?? ''); c.e.classList.toggle('mal', r.tono === 'mal'); c.e.classList.toggle('corre', falta >= 0); if (r.globo) { const g = `t:${c.n}${c.c.n}${r.globo}`; if (c.e.dataset.globo !== g) c.e.dataset.globo = g; }
+      const r = c.c.lee(P, c.b) ?? {}, falta = Number.isFinite(r.reloj) ? Math.max(0, Math.ceil(r.reloj - P.t)) : -1;
+      pon(c.e.querySelector('b'), 't', r.v != null ? `${num(r.v)}${r.de != null ? `/${num(r.de)}` : ''}` : ''); pon(c.e.querySelector('small'), 't', falta >= 0 ? mmss(falta) : r.dice ?? ''); c.e.classList.toggle('mal', r.tono === 'mal'); c.e.classList.toggle('corre', falta >= 0); if (r.globo) { const g = `t:${c.n}${c.c.n}${r.globo}`; if (c.e.dataset.globo !== g) c.e.dataset.globo = g; }
       if (r.parte != null) { const i = c.e.querySelector('.tira,.disco') ?? c.e.appendChild(el('<i class="tira"></i>')); if (c.c.disco) i.classList.toggle('pasa', r.raya > 0 && r.parte >= r.raya); pon(i, '--f', r.parte.toFixed(3)); pon(i, '--r', (r.raya ?? -1).toFixed(3)); }
     }
     this._filas(); this._franjas();
@@ -109,13 +107,6 @@ export class Propio {
       pon(e, 'h', `${figura(o.k, fac, eco, fac)}<span class="nom${o.n.length > 12 ? ' largo' : ''}">${o.n}</span><kbd>${n + 1}</kbd><span class="cos">${o.antes ? `<i>${o.antes}</i>` : ''}${precio(o.$, no === 'h' ? { h: 1 } : {})}</span><span class="por">${no === 'etapa' && d.et ? `Falta ${ETAPAS[d.et].n}` : no ? frasea(no, d) : o.dice ?? ''}</span>`); const si = String(!!no); if (e.getAttribute('aria-disabled') !== si) e.setAttribute('aria-disabled', si); const g = `t:${o.globo ?? ''}`; if (o.globo && e.dataset.globo !== g) e.dataset.globo = g;
     });
   }
-  /** Una sola caja (`propio.caja`): los otros dos números no van, y el dibujo es el suyo, arriba y en cada precio. En una repetición, según de quién se miren los números. */
-  _caja() {
-    const b = this.h.repite?.V && this.h.repite.ojo === 1 ? 1 - this.b : this.b, C = suyo(this.P, b).caja ?? null; if (C === this.una) return; this.una = C; const R = this.h.raiz; R.classList.toggle('unacaja', !!C);
-    if (C) R.style.setProperty('--moneda', `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke-width="2">${C.dibujo}</svg>`)}")`); else R.style.removeProperty('--moneda');
-  }
-  /** Lo que dice esa caja con el mouse encima, o '' si no la hay. */
-  globoCaja() { const C = this.una, P = this.P, b = this.h.repite?.V && this.h.repite.ojo === 1 ? 1 - this.b : this.b; if (!C) return ''; const n = this.h.juntan?.h ?? 0; return `<h3>${C.n[0].toUpperCase()}${C.n.slice(1)}</h3><p>Entran <b>${num(P.eco[b].entra.h)}</b> por minuto, de lo que sea: ${n === 1 ? 'junta un obrero' : n ? `juntan ${n} obreros` : 'no junta nadie'}.${C.dice ? `<br>${C.dice(P, b)}` : ''}</p>`; }
   /** El botón que lleva su cuenta: qué da o cuánto va, abajo el reloj, o por qué no, y la vela, que es lo que queda. Mientras corre no va apagado, aunque apretarlo no haga nada. */
   _vela(b, V, r, no) {
     const P = this.P, falta = r.reloj > P.t ? r.reloj - P.t : 0; pon(b.querySelector('small'), 't', r.dice ?? ''); pon(b.querySelector('em'), 't', falta ? mmss(Math.ceil(falta)) : no || r.pie || ''); pon(b, '--f', falta && r.de ? Math.min(1, falta / r.de).toFixed(3) : '0');
@@ -151,4 +142,4 @@ export class Propio {
 }
 /** El mismo «no», para un botón: entero si es ancho; si no, en dos palabras. Con una sola caja, lo que ella diga cuando no alcanza. Primero a quién hay que elegir, después el corto de la facción si lo tiene. */
 const CORTO = { tregua: 'Tregua', tiros: 'Le tiran', manda: 'No hacen caso', c: 'Falta comida', h: 'Falta chatarra', l: 'Falta litio', etapa: 'Falta etapa', cupo: 'Sin lugar' }, ELEGI = { obreros: 'Elegí obreros', tropa: 'Elegí tropa' };
-const corto = (no, V, d, ancho) => (no === 'quienes' && V.elegi) || ('chl'.includes(no) && FACCIONES[d.fac]?.propio?.caja?.corto) || suNo(d.fac, no, d, true) || (!suNo(d.fac, no, d) && no === 'quienes' ? ELEGI[V.quien] ?? 'Elegí quién' : ancho ? frasea(no, d) : CORTO[no] ?? 'Ahora no');
+const corto = (no, V, d, ancho) => (no === 'quienes' && V.elegi) || suNo(d.fac, no, d, true) || (!suNo(d.fac, no, d) && no === 'quienes' ? ELEGI[V.quien] ?? 'Elegí quién' : ancho ? frasea(no, d) : CORTO[no] ?? 'Ahora no');

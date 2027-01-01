@@ -8,7 +8,8 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { El, FACCIONES, LISTA, PRESTA, de, rivales, sortea } from '../src/facciones/index.js';
-import { TIPOS as ORDEN, UNIDADES } from '../src/nucleo/datos.js';
+import { TIPOS as ORDEN, UNIDADES, EDIFICIOS_UNICOS } from '../src/nucleo/datos.js';
+import { LEYES } from '../src/nucleo/propio/index.js';
 import { TIPOS } from '../src/vista/modelos.js';
 import { PLANOS } from '../src/vista/modelosedi.js';
 import { ORDENES, VOCES, recetasDe, propiasDe } from '../src/vista/son/recetas.js';
@@ -45,6 +46,7 @@ const DEL_MODO = ['arranca', 'gesto', 'gesto2', 'propio', 'mal'], suyas = (F) =>
 { const todas = new Set([...Object.keys(NEUTRAS), ...LISTA.slice(0, 2).flatMap((f) => Object.keys(FACCIONES[f].frases).filter((c) => !suyas(FACCIONES[f]).includes(c)))]); todas.delete('tipos');
   revisa('la tarjeta de sus reglas, si la tiene: tres líneas que entran en el inicio', (k, F, no) => { if (!F.tarjeta) return; if (F.tarjeta.length !== 3 || !F.tarjeta.every(texto)) no('no son tres'); [80, 210, 155].forEach((m, q) => { if (F.tarjeta[q]?.length > m) no(`la ${q + 1}: ${F.tarjeta[q].length} letras (hasta ${m})`); }); });
   revisa('y una línea más para la unidad que no tiene nadie más, con su nombre', (k, F, no) => { if (!F.tarjeta) return; if (!texto(F.unica) || F.unica.length > 90) no(`${F.unica?.length} letras (hasta 90)`); if (!Object.values(F.propio?.cosas ?? {}).some((c) => c.contra && (F.unica.startsWith(c.n) || F.unica.startsWith(c.pl)))) no('no la nombra, o le falta su `contra`'); });
+  revisa('y otra para su edificio único, si su ley ya lo trae: con su nombre, y qué tiene que hacer el otro', (k, F, no) => { const e = EDIFICIOS_UNICOS.find((e) => LEYES[k]?.suyas?.[e]), c = F.propio?.cosas?.[e]; if (!e) return; if (!texto(F.edificio) || F.edificio.length > 90) no(`${F.edificio?.length} letras (hasta 90)`); if (!c?.contra || !(F.edificio.startsWith(c.n) || F.edificio.startsWith(c.pl))) no('no lo nombra, o le falta su `contra`'); for (const q of [...Object.keys(LEYES[k].mejoras ?? {}), ...Object.keys(LEYES[k].suyas)]) { const b = F.propio.cosas[q]?.boton?.n; if (b?.length > 14) no(`el botón «${b}» no entra`); if (LEYES[k].mejoras?.[q] && !(F.propio.cosas[q]?.n && F.propio.cosas[q].dice)) no(`la mejora «${q}» no tiene palabras`); } });
   revisa('frases de radio: cortas, con claves que el juego usa', (k, F, no) => { for (const [c, L] of Object.entries(F.frases)) { if (c === 'tipos') { for (const [t, S] of Object.entries(L)) if (!TIPOS.includes(t) && !(F.tarjeta && (ORDEN.includes(t) || Object.hasOwn(F.propio?.cosas ?? {}, t)))) no(`tipos.${t}`); else for (const [q, l] of Object.entries(S)) if (!Array.isArray(l) || !l.every(texto)) no(`tipos.${t}.${q}`); continue; } if (!todas.has(c) && !suyas(F).includes(c)) no(`«${c}» no la dice nadie`); else if (!Array.isArray(L) || !L.length || !L.every((s) => texto(s) && s.length <= hasta(F, c))) no(`${c}: vacía o de más de ${hasta(F, c)} letras`); }
     const no_ = [...todas].filter((c) => !F.frases[c]); if (no_.length) falta(k, `${no_.length} frases de radio (${no_.slice(0, 5).join(', ')}${no_.length > 5 ? '…' : ''})`); if (!Object.keys(F.frases.tipos ?? {}).length) falta(k, 'frases por tipo de tropa'); }); }
 

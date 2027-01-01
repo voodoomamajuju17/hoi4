@@ -152,3 +152,32 @@ export const PLANOS = {
 
 /** Lo que le pone al Astillero, que es común (tools/edificios/mar.mjs lo planta en la casilla del capataz): caja blanca de paneles con la franja roja y el panel solar. Medidas a ojo. */
 export const REMATE = (o) => { o.pone('panel').caja(-1.5, 0, -1.5, 1.5, 3.4, 1.5, { bisel: 0.25 }); o.pone('rojo').caja(-1.56, 2.3, -1.56, 1.56, 2.85, 1.56, { sin: 'y-y+' }); o.pone('solar').en(lugar(0, 3.55, 0, { gx: 0.35 }), (q) => q.caja(-1.2, 0, -1.0, 1.2, 0.08, 1.0, { sin: '' })); o.pone('metal').barra([1.1, 3.4, -1.1], [1.1, 6.0, -1.1], 0.05, 4); o.fino(() => o.pone('porton').cartel([-0.5, 0, 1.52], [0.5, 0, 1.52], [0.5, 1.9, 1.52], [-0.5, 1.9, 1.52])); };
+
+/** Un dron parado: cuerpo chato, cuatro brazos y los rotores. */
+const dron = (p, x, y, z, gy) => p.en(lugar(x, y, z, { gy }), (o) => {
+  o.pone('pizarra').tronco([[-0.34, -0.7], [0.34, -0.7], [0.42, 0.1], [0.16, 0.85], [-0.16, 0.85], [-0.42, 0.1]], [[0.22, 0.12], [0.42, 0], [0.62, 0.16]]); o.pone('bando').caja(-0.2, 0.6, -0.5, 0.2, 0.68, 0.2); o.pone('foco').caja(-0.1, 0.34, 0.8, 0.1, 0.46, 0.9, { sin: 'z-' });
+  for (const a of [-1, 1]) for (const b of [-1, 1]) { o.pone('metal').barra([a * 0.25, 0.46, b * 0.25], [a * 0.95, 0.56, b * 0.8], 0.07, 4, { puntas: false }); o.pone('bando').en(lugar(a * 0.95, 0.5, b * 0.8), (q) => q.torno([[0.44, 0], [0.5, 0.1], [0.42, 0.1]], 8)); o.pone('pizarra', { tono: 0.6 }).en(lugar(a * 0.95, 0.55, b * 0.8), (q) => q.torno([[0.42, 0], [0, 0.02]], 8)); }
+});
+/** Lo que sale sólo con sus reglas: el edificio único. Es el ejemplo para las otras nueve (CONTRATO.md, parte 22): las mismas pinturas, las medidas de su renglón en reglas.mjs, y cada adorno chico en `fino`. */
+export const PROPIOS = {
+  /** El Hangar de drones: galpón blindado con tres bocas de lanzamiento y sus rieles para afuera, la cubierta de aterrizaje arriba con dos drones, la torre de control y el plato que gira. */
+  hangar(p) {
+    p.pone('piso').losa(11.5, 11.5, 0.22, { n: 7, borde: 'pizarra' });
+    // el galpón: zócalo, paredes y la cornisa del color del bando. El frente lo hacen las tres bocas
+    p.pone('pizarra').caja(-5.3, 0.2, -5.3, 5.3, 0.7, 0.9, { sin: 'y-y+' }); p.pone('panel').caja(-5.15, 0.6, -5.15, 5.15, 3.7, 0.7, { sin: 'y-y+z+' }); p.pone('pizarra').caja(-5.35, 3.6, -5.35, 5.35, 4.05, 1, { sin: 'y-y+' });
+    p.pone('panel').caja(-5.15, 3.05, 0.5, 5.15, 3.62, 0.8, { sin: 'y-y+z-' }); for (const x of [-4.75, -1.63, 1.63, 4.75]) { p.pone('panel').caja(x - 0.4, 0.22, 0.1, x + 0.4, 3.1, 0.85, { sin: 'y-y+z-' }); p.pone('bando').caja(x - 0.22, 0.7, 0.84, x + 0.22, 2.9, 0.92, { sin: 'z-' }); }
+    for (const x of [-3.19, 0, 3.19]) { p.pone('metal', { tono: 0.3 }).cartel([x - 1.2, 0.22, 0.15], [x + 1.2, 0.22, 0.15], [x + 1.2, 3.1, 0.15], [x - 1.2, 3.1, 0.15]); p.pone('aviso').caja(x - 1.2, 2.72, 0.5, x + 1.2, 3.06, 0.9, { sin: 'y+z-' });
+      // el riel: sube para afuera, y termina en una luz
+      p.en(lugar(x, 0.2, 0.2, { gy: -PI / 2 }), (o) => { o.pone('pizarra').perfil([[0, 0], [4.9, 0], [4.9, 1.25], [4.5, 1.25], [0, 0.3]], -0.34, 0.34, { cerrado: true, suave: 0 }); for (const s of [-0.5, 0.5]) o.pone('metal').barra([0, 0.42, s], [4.85, 1.45, s], 0.07, 4); }); p.pone('aviso').caja(x - 0.6, 0.2, 4.95, x + 0.6, 1.2, 5.2); baliza(p, x, 1.5, 5.1, 0.12); }
+    // en el riel del medio, uno por salir
+    dron(p, 0, 1.0, 3.1, 0);
+    // arriba: la cubierta con el aro, dos parados y las mangueras
+    p.en(lugar(0, 4.05, -2.2), (o) => o.pone('cubierta').losa(10.3, 6, 0.03, { n: 5, hondo: 0.1 })); p.en(lugar(1.7, 4.08, -2.2), (o) => { o.pone('bando').torno([[2.75, 0], [2.7, 0.07], [2.2, 0.07], [2.15, 0]], 12, { suave: 0 }); o.pone('gajo').caja(-0.9, 0.01, -0.16, 0.9, 0.07, 0.16); o.caja(-0.16, 0.01, -0.9, 0.16, 0.07, 0.9); });
+    dron(p, 1.7, 4.15, -2.2, 0.5); dron(p, 4.3, 4.1, -4.2, -0.4);
+    // la torre: caja alta, vidrio corrido y techo con el color; encima el plato que gira
+    p.en(lugar(-3.5, 0, -3.3), (o) => { o.pone('gajo').tronco(poli(6, 1.35), [[4, 0], [5.6, 0.2]], { sin: 'y-y+' }); o.pone('pizarra').tronco(poli(6, 1.75), [[5.3, 0.55], [5.65, 0]], { sin: 'y+' }); o.pone('vidriera').tronco(poli(6, 1.7), [[5.65, 0], [6.5, -0.12]], { sin: 'y-y+' }); o.pone('bando').tronco(poli(6, 1.95), [[6.5, 0], [6.75, 0], [6.95, 0.35]]); });
+    plato(p, -3.5, 6.95, -3.3, 0.85, { v: 0.6 }); p.fino(() => p.pone('metal').barra([-4.4, 6.9, -4.1], [-4.4, 8.7, -4.1], 0.05, 4)); baliza(p, -4.9, 4.05, 0.6); baliza(p, 4.9, 4.05, 0.6);
+    // al costado, cajones y un tambor
+    cajon(p, -3.6, 4.08, 0, 0.8, 0.2, 'rojo'); cajon(p, -2.5, 4.08, -0.2, 0.7, 0.6, 'panel'); tambor(p, 5, 0.22, 2.2, 'rojo'); tambor(p, 5, 0.22, 3, 'metal'); cajon(p, -5, 0.22, 3.2, 0.8, 0.1, 'panel');
+  },
+};

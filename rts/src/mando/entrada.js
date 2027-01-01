@@ -20,7 +20,9 @@ import { atraque, recibe } from '../nucleo/agua/pesca.js';
 import { planea, deFrente, vallaEn, resguarda } from '../nucleo/cobijo.js';
 import { mudan } from '../nucleo/ordenes.js';
 import { libres, pueden, adentroDe, rumboA } from '../nucleo/ocupa.js';
-import { esMejora, POR, pc, plu, recursos } from './fichas.js';
+import { deUna, enLinea } from './unico.js';
+import { planeaLinea } from '../nucleo/propio/unico.js';
+import { esMejora, fichaDe, POR, pc, plu, recursos } from './fichas.js';
 import { Verbos } from './verbo.js';
 import { sacaDe, obrasDe, teclaEn, conMiedo, comoToma, cuarto, alOtroLado, dondeTapa, cuantoTapa } from './ley.js';
 import { frasea, faltan, traba, espera, sobraron, masCampo, paraJuntar, sinObreros, noLePegan, noAlcanza, flojos, lugar as lugarDe, enCalma, CAMPO } from './razones.js';
@@ -95,7 +97,7 @@ export class Entrada {
   edificioEn(px, py, s = this.camara.suelo(px, py)) {
     const P = this.P, o = this.camara.cam?.position; if (!P.edis || !s || !o) return -1; let mejor = -1, ya = -1;
     for (const L of [...P.edis, P.sitios]) for (const id of L) {
-      const t = P.tipo[id], h = F.radio[t]; if (!P.vivo[id] || Math.abs(P.x[id] - s.x) > 40 || Math.abs(P.z[id] - s.z) > 40) continue; const al = Math.max(1, TALLE[t].alto * Math.max(0.2, P.obra?.[id] ?? 1));
+      const t = P.tipo[id], h = F.radio[t]; if (!P.vivo[id] || (P.escondidos && !this.seleccion.ve(id)) || Math.abs(P.x[id] - s.x) > 40 || Math.abs(P.z[id] - s.z) > 40) continue; const al = Math.max(1, TALLE[t].alto * Math.max(0.2, P.obra?.[id] ?? 1));
       for (let y = al; y >= 0; y -= al / 8) { if (y <= ya) break; const k = y / (o.y - s.y), x = s.x + (o.x - s.x) * k, z = s.z + (o.z - s.z) * k; if (Math.abs(x - P.x[id]) <= h && Math.abs(z - P.z[id]) <= h) { mejor = id; ya = y; break; } }
     }
     for (let y = 1.6; mejor < 0 && y >= 0; y -= 0.4) { const k = y / (o.y - s.y); mejor = vallaEn(P, s.x + (o.x - s.x) * k, s.z + (o.z - s.z) * k, 0.5); }   // las barricadas van giradas, y son bajas
@@ -114,12 +116,12 @@ export class Entrada {
    * Cruza si el punto es agua, o tierra de otra zona que la de donde está: por tierra, si se llega, va por tierra. Sale de las zonas de la red, que no cambian con preguntar.
    */
   _cruza(x, z) {
-    const P = this.P, A = this.mapa?.agua, N = P.nav; if (!A || !P.anf || Math.abs(x) >= N.borde || Math.abs(z) >= N.borde) return ''; const i = this._deTierra(); if (i < 0) return '';
+    const P = this.P, A = this.mapa?.agua, N = P.nav; if (!A || !P.anf || Math.abs(x) >= N.borde || Math.abs(z) >= N.borde) return ''; const i = this._deTierra(); if (i < 0 || F.anfibio[P.tipo[i]]) return '';
     const c = F.cr[P.tipo[i]], k = N.celdaDe(x, z), puede = P.cruza[this.mio] ? 'si' : 'no'; if (A.flota[k]) return puede; const zd = N.zona[c][k]; if (!zd || !P.pisa(c, k)) return '';   // una piedra, un bolsón: ahí no va nadie, cruce o no
     if (P.flota[i]) return puede; const q = N.apoyo(c, P.x[i], P.z[i]); return q < 0 || N.zona[c][q] === zd ? '' : puede;
   }
   /** Uno de lo elegido que va por tierra (ni vuela ni es barco), o -1. */
-  _deTierra() { const P = this.P, s = this.seleccion; if (s.edificio >= 0) return -1; for (const o of s.ids) if (F.clase[P.tipo[o]] < 2 && !s.barco(o)) return o; return -1; }
+  _deTierra() { const P = this.P, s = this.seleccion; if (s.edificio >= 0) return -1; for (const o of s.ids) if (F.clase[P.tipo[o]] < 2 && !s.barco(o) && !F.anfibio[P.tipo[o]]) return o; return -1; }
   /** Propias dentro de un rectángulo de la pantalla (con la mitad del cuerpo alcanza). Edificios no: para esos está `aLaVista`. */
   dentro(x0, y0, x1, y1) {
     const P = this.P, v = [], a = Math.min(x0, x1), b = Math.max(x0, x1), c = Math.min(y0, y1), d = Math.max(y0, y1), m = this.ppm || 8;
@@ -210,7 +212,7 @@ export class Entrada {
     if (!n) return no ? this._no(no) : false; this.marcas.orden('reunion', x, z); this.sonido?.ui?.('reunion'); return true;
   }
   /** ¿De ahí sale gente? */
-  _saca(edif) { return sacaDe(this.P, this.mio, edif).some((k) => !esMejora(k) && k !== 'etapa'); }
+  _saca(edif) { return sacaDe(this.P, this.mio, edif).some((k) => UNI[k]); }
   /** El obrero que conviene sacar de lo suyo: uno sin trabajo o, si no hay, el que esté más cerca de lo que se mira. */
   _peon() {
     const P = this.P, s = this.seleccion, f = this.camara.foco, libre = new Set(s.libres()); let m = -1, d = Infinity;
@@ -231,17 +233,17 @@ export class Entrada {
   construye(tipo) {
     const P = this.P, s = this.seleccion; if (!this.base) return false; if (this.obra?.tipo === tipo) return this._modo(null);
     const ya = this._ocupado(); if ((ya || !s.obreros().length) && !this._ponPeon(ya)) return false;
-    const t = traba(P, this.mio, tipo === 'barricada' ? { q: tipo } : { q: 'construir', tipo, ids: s.obreros() }); if (t) { this._modo(null); return this._no(t.largo, { clave: t.clave, falta: t.clave === 'plata' ? Object.entries(t.falta) : null }); }
+    const t = traba(P, this.mio, tipo === 'barricada' ? { q: tipo } : enLinea(P, this.mio, tipo) ? { q: 'linea', tipo, ids: s.obreros() } : { q: 'construir', tipo, ids: s.obreros() }); if (t) { this._modo(null); return this._no(t.largo, { clave: t.clave, falta: t.clave === 'plata' ? Object.entries(t.falta) : null }); }
     this._modo(null); this.obra = { tipo, hechas: 0, x: NaN, z: NaN, t: -1e9, no: '', falta: [] }; this._modo('construir'); this.sonido?.ui?.('boton'); this._fantasma(true); return true;
   }
   /** El edificio por ubicar, pegado a la grilla. Que quepa se pregunta sólo al cambiar de celda, o cada tanto por si algo se corrió. */
   _fantasma(ya = false) {
     const o = this.obra, P = this.P; if (!o) return; const s = this.conDedo || (this.encima && this.adentro && !this.medio) ? this.camara.suelo(this.px, this.py) : null;
-    if (!s) return this._sinFantasma(); if (o.tipo === 'barricada') return this._fantasmaValla(s, ya);
+    if (!s) return this._sinFantasma(); if (o.tipo === 'barricada') return this._fantasmaValla(s, ya); if (enLinea(P, this.mio, o.tipo)) return this._fantasmaLinea(s, ya);
     const p = o.de ?? s, a = P.ajusta(o.tipo, p.x, p.z), t = performance.now();
     if (ya || a.x !== o.x || a.z !== o.z || t - o.t > 250) { Object.assign(o, a, { t }); const lugar = P.cabe(this.mio, o.tipo, a.x, a.z); o.falta = faltan(P.eco[this.mio].r, P.cuesta(this.mio, o.tipo)); o.no = lugar || (o.falta[0]?.[0] ?? ''); o.dato = o.no ? null : lugarDe(P, this.mio, o.tipo, a.x, a.z); }   // la plata puede acabarse con el fantasma en la mano
     const arco = F.arco[TIPOS.indexOf(o.tipo)] > 0; if (arco) { const c = this._apunta(o, s), h = P.mapa.bases[1 - this.mio]; Object.assign(o, c ? { x2: c.x, z2: c.z } : { x2: undefined, z2: undefined }); o.mira = rumboA(o.x, o.z, c?.x ?? h.x, c?.z ?? h.z); }
-    const q = { tipo: o.tipo, bando: this.mio, x: o.x, z: o.z, no: o.no, mira: o.mira }; this.edificios?.fantasma?.(q); this.marcas.ubica?.(q); this.hud?.rotulo?.(o.no ? frasea(o.no, { k: o.tipo, falta: o.falta }) : o.dato?.t ?? null, this.px, this.py, o.no ? true : o.dato?.bien ? 'bien' : 'ojo', this.conDedo);
+    const q = { tipo: o.tipo, bando: this.mio, x: o.x, z: o.z, no: o.no, mira: o.mira }; this.edificios?.fantasma?.(q); this.marcas.ubica?.(q); this.hud?.rotulo?.(o.no ? frasea(o.no, { k: o.tipo, falta: o.falta, ...(this.propio ? { fac: P.bandos[this.mio].fac, datos: P.noDatos } : {}) }) : o.dato?.t ?? null, this.px, this.py, o.no ? true : o.dato?.bien ? 'bien' : 'ojo', this.conDedo);
   }
   /** A dónde mira lo que se está poniendo, si ya se arrastró lo suficiente como para que se entienda; si no, null, y mira a la casa del otro. */
   _apunta(o, s) { return o.de && Math.hypot(s.x - o.de.x, s.z - o.de.z) > GESTO ? { x: cuarto(s.x), z: cuarto(s.z) } : null; }
@@ -253,22 +255,30 @@ export class Entrada {
     if (ya || ['x', 'z', 'x2', 'z2'].some((k) => l[k] !== o[k]) || t - o.t > 250) { Object.assign(o, l, { t }); const q = (o.plan = planea(P, b, l)), mal = q.L.find((x) => x.no)?.no; o.no = q.no; o.falta = 'chl'.includes(q.no || '-') ? faltan(P.eco[b].r, P.cuesta(b, 'barricada')) : []; o.dato = q.no ? null : { t: `${mal ? `${q.n} de ${q.L.length} tramos` : plu(q.n, 'tramo', 'tramos')}: ${recursos(q.$, this.propio && P.bandos[b].fac)}${mal ? `. ${'chl'.includes(mal) ? 'No alcanza para más' : frasea(mal, { k: o.tipo })}` : ''}`, bien: !mal }; }
     this.edificios?.fantasma?.({ tipo: o.tipo, bando: b, L: o.plan.L }); this.marcas.ubica?.({ tipo: o.tipo, L: o.plan.L, no: o.no }); this.hud?.rotulo?.(o.no ? frasea(o.no, { k: o.tipo, falta: o.falta }) : o.dato.t, this.px, this.py, o.no ? true : o.dato.bien ? 'bien' : 'ojo', this.conDedo);
   }
+  /** Lo de una facción que se pone arrastrando (`linea`, en su ley): van uno al lado del otro sobre la grilla, desde donde se apretó hasta el cursor. */
+  _fantasmaLinea(s, ya) {
+    const o = this.obra, P = this.P, b = this.mio, a = o.de ?? s, t = performance.now(), fac = this.propio && P.bandos[b].fac, l = { x: cuarto(a.x), z: cuarto(a.z), x2: cuarto(s.x), z2: cuarto(s.z) };
+    if (ya || ['x', 'z', 'x2', 'z2'].some((k) => l[k] !== o[k]) || t - o.t > 250) { Object.assign(o, l, { t }); const q = (o.plan = planeaLinea(P, b, o.tipo, l)), mal = q.L.find((x) => x.no)?.no, f = fichaDe(fac, TIPOS.indexOf(o.tipo)); o.no = q.no; o.falta = 'chl'.includes(q.no || '-') ? faltan(P.eco[b].r, P.cuesta(b, o.tipo)) : []; o.dato = q.no ? null : { t: `${mal ? `${q.n} de ${q.L.length} ${f.pl.toLowerCase()}` : plu(q.n, f.n.toLowerCase(), f.pl.toLowerCase())}: ${recursos(q.$, fac)}${mal ? `. ${'chl'.includes(mal) ? 'No alcanza para más' : frasea(mal, { k: o.tipo, fac, datos: P.noDatos })}` : ''}`, bien: !mal }; }
+    this.edificios?.fantasma?.({ tipo: o.tipo, bando: b, L: o.plan.L }); this.marcas.ubica?.({ tipo: o.tipo, L: o.plan.L, no: o.no }); this.hud?.rotulo?.(o.no ? frasea(o.no, { k: o.tipo, falta: o.falta, fac, datos: P.noDatos }) : o.dato.t, this.px, this.py, o.no ? true : o.dato.bien ? 'bien' : 'ojo', this.conDedo);
+  }
   /** Con los dedos, hasta que se toca no hay fantasma, pero sí la zona donde se puede: de ella habla el cartel. */
   _sinFantasma() { this.edificios?.fantasma?.(null); this.marcas.ubica?.(this.obra && conDedos() ? { tipo: this.obra.tipo, no: '' } : null); this.hud?.rotulo?.(null); }
   _planta(mayus) {
     const o = this.obra, P = this.P, ids = this.seleccion.obreros(); if (!o || !ids.length) return this._modo(null); this._fantasma(true);
     if (o.no || Number.isNaN(o.x)) { o.de = null; return this._no(o.no || 'lejos', { k: o.tipo, falta: o.falta }); }
     // con Mayús la segunda espera a la primera; y si ya estaban levantando algo, también la primera. Sin Mayús, si todos los elegidos están en una obra, la terminan antes: nadie quiere dejarla pagada y por la mitad
-    const cola = o.hechas > 0 || (mayus ? ids.some((i) => P.oficio[i] === 2) : ids.every((i) => P.oficio[i] === 2 && P.obra[P.tarea[i]] < 1)); if (P.orden(this.mio, o.plan ? { q: 'barricada', ids, x: o.x, z: o.z, x2: o.x2, z2: o.z2, cola } : { q: 'construir', ids, tipo: o.tipo, x: o.x, z: o.z, ...(o.x2 === undefined ? {} : { x2: o.x2, z2: o.z2 }), cola }) === false) return this._no(P.no || 'nada', { k: o.tipo });
+    const cola = o.hechas > 0 || (mayus ? ids.some((i) => P.oficio[i] === 2) : ids.every((i) => P.oficio[i] === 2 && P.obra[P.tarea[i]] < 1)); if (P.orden(this.mio, o.plan && o.tipo !== 'barricada' ? { q: 'linea', tipo: o.tipo, ids, x: o.x, z: o.z, x2: o.x2, z2: o.z2, cola } : o.plan ? { q: 'barricada', ids, x: o.x, z: o.z, x2: o.x2, z2: o.z2, cola } : { q: 'construir', ids, tipo: o.tipo, x: o.x, z: o.z, ...(o.x2 === undefined ? {} : { x2: o.x2, z2: o.z2 }), cola }) === false) return this._no(P.no || 'nada', { k: o.tipo });
     o.hechas++; o.de = null; this.marcas.orden('construir', o.plan ? (o.x + o.x2) / 2 : o.x, o.plan ? (o.z + o.z2) / 2 : o.z); this.sonido?.ui?.('construir'); this.hud?.dice?.('construir', ids); if (!mayus) this._modo(null); else this._fantasma(true); return true;
   }
   /** Encarga `n` de `k` en lo elegido; con varios edificios iguales, cada una va al que tenga menos en la cola. */
   produce(k, n = 1) {
     const P = this.P, v = this.seleccion.edificios.filter((id) => !(P.obra[id] < 1)); if (!v.length) return false; let van = 0;
-    if (esMejora(k) || k === 'etapa') n = 1;
+    if (esMejora(k) || k === 'etapa' || deUna(P, this.mio, k)) n = 1;
     for (; van < n; van++) { const edif = v.reduce((a, b) => ((P.cola[b]?.length ?? 0) < (P.cola[a]?.length ?? 0) ? b : a)); if (P.orden(this.mio, { q: 'producir', edif, k }) === false) break; }
     if (!van) return this._no(P.no || 'nada', { k, falta: faltan(P.eco[this.mio].r, P.cuesta(this.mio, k)), espera: P.no === 'ya' && espera(P, this.mio, k) }); this.sonido?.ui?.('encarga'); this.hud?.yaPanel?.(); return true;
   }
+  /** Reponer a los caídos de un pelotón: `i`, cualquiera de los que quedan. */
+  repone(i) { const P = this.P; if (P.orden(this.mio, { q: 'reponer', blanco: i }) === false) return this._no(P.no || 'nada', { q: 'reponer', falta: null }); this.sonido?.ui?.('encarga'); this.hud?.yaPanel?.(); return true; }
   /** Los de adentro salen y quedan elegidos: `uno`, sólo ése. */
   sale(uno = -1) {
     const P = this.P, s = this.seleccion, v = s.edificios.filter((e) => F.entran[P.tipo[e]] && P.suben[e]); if (!v.length) return this._no(s.edificios.some((e) => F.entran[P.tipo[e]]) ? 'vacio' : 'nada', { q: 'salir' });
@@ -281,7 +291,7 @@ export class Entrada {
     this.marcas.orden('girar', x, z); this.sonido?.ui?.('girar'); this.hud?.yaPanel?.(); return true;
   }
   /** De lo elegido, lo que tira para un lado solo y se puede girar. */
-  _giran() { const P = this.P; return this.seleccion.edificios.filter((e) => F.arco[P.tipo[e]] && !F.lugar[P.tipo[e]]); }
+  _giran() { const P = this.P; return this.seleccion.edificios.filter((e) => F.arco[P.tipo[e]] && !F.lugar[P.tipo[e]] && !F.fijo[P.tipo[e]]); }
   cancela(edif, n) { if (this.P.orden(this.mio, { q: 'cancelar', edif, n }) === false) return this._no(this.P.no || 'nada'); this.sonido?.ui?.('boton'); this.hud?.yaPanel?.(); return true; }
   trueca(de, a, n = 1) { const P = this.P; let van = 0; while (van < n && P.orden(this.mio, { q: 'trueque', de, a }) !== false) van++; if (!van) return this._no(P.no || 'nada', { q: 'trueque', falta: null }); this.sonido?.ui?.('trueque'); return true; }
   /** Tirar abajo pide dos veces lo mismo; lo que está a medio hacer se desarma y vuelve lo pagado. */
@@ -344,7 +354,7 @@ export class Entrada {
   }
   _bajaIzq(e) {
     const s = this.camara.suelo(this.px, this.py);
-    if (this.modo === 'construir') { const t = this.obra?.tipo; if (t !== 'barricada' && !F.arco[TIPOS.indexOf(t)]) return this._planta(e.shiftKey); if (s) { this.obra.de = { x: s.x, z: s.z, boton: e.button }; this._fantasma(true); } return; }   // la barricada es una línea, y al Cañón se le elige para dónde mira: se ponen al soltar
+    if (this.modo === 'construir') { const t = this.obra?.tipo; if (!enLinea(this.P, this.mio, t) && !F.arco[TIPOS.indexOf(t)]) return this._planta(e.shiftKey); if (s) { this.obra.de = { x: s.x, z: s.z, boton: e.button }; this._fantasma(true); } return; }   // la barricada es una línea, y al Cañón se le elige para dónde mira: se ponen al soltar
     if (this.modo === 'girar') { if (s) this.gira(s.x, s.z); if (!e.shiftKey) this._modo(null); return; } if (this.modo === 'propio') return this.propio.baja(e);
     if (this.modo === 'reunion') { if (s) this.reune(s.x, s.z, this.campoEn(s.x, s.z)); if (!e.shiftKey) this._modo(null); return; }
     if (this.modo && this.modo !== 'varios') {                                // A + clic: sale al apretar

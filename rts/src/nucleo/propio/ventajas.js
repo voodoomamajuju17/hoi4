@@ -9,7 +9,8 @@ import { COMUN, congela } from './comun.js';
 
 const PIE = ['fus', 'at', 'aer'], RUEDA = ['exp', 'tan', 'art', 'bes'], TIERRA = [...PIE, ...RUEDA], TROPA = [...TIERRA, 'nav'], DEFENSA = ['nido', 'canon', 'anti'], OBRA = Object.keys(EDI), SUBE = Object.keys(MEJORAS);
 const BARCO = ['esc', 'sub', 'cru'];         // los de guerra (plan/AGUA.md, parte 9). Lo de tierra no sube al barco: por eso TROPA se escribe a mano y no sale de «todo lo que tiene arma»
-// La única de cada una se suma a mano donde le toca (`ash`, `tes`, `jia` y `ctn`; CONTRATO.md, 19.2): la que no está en ningún renglón no lleva la ventaja, y eso lo mira pruebas/propio/ventajas.mjs
+// La única de cada una, su edificio único y lo que saca se suman a mano donde les toca (CONTRATO.md, 19.2 y 22): lo que no está en ningún renglón no lleva la ventaja, y eso lo mira pruebas/propio/ventajas.mjs
+// De lo de los edificios únicos: la Pieza gigante sube de grado como la tropa de NRE, y el Nido escondido de APF se levanta rápido, como todo lo suyo (OBRA son todos). El resto no lleva nada: sus números ya son los de ellos. Los marines, a propósito, tampoco la contra de tierra de HSN (EDIFICIOS.md, parte 3)
 const por = (L, v) => Object.fromEntries(L.map((k) => [k, v]));
 
 /**
@@ -22,7 +23,7 @@ export const TABLA = {
   ASC: { regala: 150, vida: por(DEFENSA, 1.25), pega: por(DEFENSA, 1.25), general: { cadaDef: 0.5, tPon: 0.7 } },
   FCU: { precio: { ...por(SUBE, 0.98), etapa: 0.98 }, da: 0.4, trueque: 75, general: { armas0: 0.7 } },
   ZJP: { anda: por([...RUEDA, 'ash'], 1.15), vida: por([...RUEDA, 'ash'], 1.1), general: { gusta: { exp: 1.3, tan: 1.5, art: 1.2, fus: 0.8 } } },
-  NRE: { pega: por(['art'], 1.5), grado: por([...TROPA, 'tes'], [1, 3]), general: { gusta: { art: 1.3 } } },
+  NRE: { pega: por(['art'], 1.5), grado: por([...TROPA, 'tes', 'gig'], [1, 3]), general: { gusta: { art: 1.3 } } },
   ZAL: { vida: por(PIE, 1.2), anda: { obr: 1.17 }, general: { gusta: { fus: 1.5, at: 1.3, exp: 0.5, tan: 0.8 } } },
   NAS: { et: { pista: 2, nav: 2 }, precio: { pista: 0.5, nav: 0.7 }, vida: { nav: 1.25 }, general: { gusta: { nav: 1.5 } }, etapas: { 2: { mezcla: { fus: 3, at: 2.2, exp: 1.2, tan: 3, nav: 0.6 } } } },
   SHD: { precio: por([...TROPA, 'jia'], 0.9), anda: por([...TROPA, 'jia'], 1.1) },

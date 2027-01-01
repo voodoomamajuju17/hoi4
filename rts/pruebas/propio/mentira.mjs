@@ -15,9 +15,13 @@ const SEIS = Object.freeze(['fus', 'fus', 'fus', 'fus', 'at', 'at']), NADIE = Ob
 const PAUSA = 1, ZANJA = 3, JURADA = 77, RETENIDA = 78;       // `marca` de una unidad apagada · bit 1 del suelo · las marcas que jugando no se juntan nunca: la de la que jura, que pone `pone`, y la de la que no se va, que pone la prueba de la pantalla
 
 const PRB = {
-  ...COMUN, clave: 'PRB', miedo: { fus: 1, tan: 2, bar: 1 }, viaja: false, caja: { l: ['h', 0.5] }, da: 0.5, seQueda: false, restos: true, motivos: ['noseva', 'lleno', 'fama'],
+  ...COMUN, clave: 'PRB', miedo: { fus: 1, tan: 2, bar: 1 }, viaja: false, da: 0.5, seQueda: false, restos: true, motivos: ['noseva', 'lleno', 'fama'],
   campo: { ...COMUN.campo, monte: { k: 'h', siembra: 150, resiembra: null, lug: 3, rinde: 1.5, clase: 'trigal' } },
-  suyas: { jia: { de: 'cuartel', et: 1, tope: [2, 3, 4, 4] } },              // la única: un renglón, y sale
+  suyas: { jia: { de: 'cuartel', et: 1, tope: [2, 3, 4, 4] },               // la única: un renglón, y sale
+    // el edificio único (unico.js), con un poco de cada cosa: saca solo, clona, da un pelotón, abre los tramos que se arrastran y la torre que va pegada, y una mejora de la Vivienda
+    muralla: { et: 2, tope: 1, saca: { k: 'dro', cada: 45, tope: 3 }, clona: 'cuartel' }, dro: { de: 'muralla', et: 2, con: 'muralla' }, tramo: { et: 2, tope: 8, pide: 'muralla', linea: 1, junta: ['tramo', 'torreon'], sucasa: 110, aguanta: { seg: 20, calma: 60 } }, torreon: { et: 2, tope: 2, pegado: ['tramo'] }, parapeto: { et: 2, sobre: 'vivienda' },
+    maf: { de: 'muralla', et: 2, salen: ['maf', 'maa'], grupo: 1, tope: 2, repone: 0.6 }, maa: { de: 'muralla', et: 2, con: 'maf' } },
+  mejoras: { turno: { en: 'muralla', et: 2, $: { c: 0, h: 60, l: 0 }, t: 10, cada: { dro: 30 }, anda: { fus: 1.1 }, tarda: { fus: 0.8 }, precio: { fus: 0.9 } } },
   /* ---- qué tiene */
   cosa(P, b, k, en) {
     if (NO_TIENE.has(k)) return null;
@@ -118,6 +122,7 @@ const PRB = {
         case 17: if (E.ej.length > 8) P.orden(b, { q: n % 48 < 24 ? 'guardia' : 'dispersar', ids: E.ej.slice(0, 8) }); break; case 18: E.obra(n % 48 < 24 ? 'campamento' : 'colonia', 1); break; case 19: if (al >= 0 && !P.cola[al].length) P.orden(b, { q: 'producir', edif: al, k: 'tan' }); break; default:
       }
     },
+    edificio: [{ k: 'muralla', desde: 200, cuantos: () => { forma('ia.edificio'); return 1; }, parte: 2, mejora: ['turno'], parteMejora: 2, saca: { k: 'maf', cuantas: 1, parte: 1 } }, { k: 'tramo', desde: 200, cuantos: 3, parte: 2, donde: 'frente', largo: 27 }, { k: 'torreon', desde: 200, cuantos: [0, 1, 1, 1], parte: 2, donde: 'casa' }, { k: 'parapeto', desde: 200, parte: 2 }],
     unica: { k: 'jia', cuantas: () => { forma('ia.unica'); return 2; }, desde: 60, parte: 0.4 },
     maneja(E, L) { E.mandale(L, E.detras(12)); },                              // atrás del grueso
     sirve(P, b, p) { return P.bando[p] === 2 || P.cuantas[b] > 20; },

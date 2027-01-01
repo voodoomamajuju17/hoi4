@@ -21,9 +21,24 @@ export const REGLA = {
   // los de una sola facción, que van en su PROPIOS
   templo: { lado: 11.5, alto: [9, 12.5], tris: 3600, partes: { espejo: 2, carga: 1, bandera: 1 }, boca: 0 },
   aldea: { lado: 14.5, alto: [8.5, 11.5], tris: 3600, partes: { anda: 1, bandera: 1, baliza: 1 }, boca: 0 },
+  // los edificios únicos (EDIFICIOS.md, parte 3). El lado, el de los de siempre que ocupan lo mismo (LADO, en nucleo/datos.js); el alto y los triángulos, a ojo, cerca de sus parecidos
+  hangar: { lado: 11.5, alto: [5.5, 9], tris: 2800, partes: { anda: 1, baliza: 2 }, boca: 0 },
+  guarida: { lado: 5.4, alto: [1.6, 4], tris: 2200, partes: { torre: 1, canon: 1 }, boca: 1 },
+  academia: { lado: 11.5, alto: [6, 10], tris: 2800, partes: { bandera: 1 }, boca: 0 },
+  mercado: { lado: 11.5, alto: [4.5, 9], tris: 2800, partes: { anda: 1 }, boca: 0 },
+  muralla: { lado: 11.5, alto: [6, 10.5], tris: 2800, partes: { bandera: 1 }, boca: 0 },
+  tramo: { lado: 9, alto: [3.2, 5.5], tris: 900, partes: {}, boca: 0 },     // puede haber veinte, y va de borde a borde: 3 celdas son 9 m
+  torreon: { lado: 8.5, alto: [6.5, 11], tris: 2400, partes: { torre: 1, canon: 1 }, boca: 1 },
+  parapeto: { lado: 8.5, alto: [5, 8.5], tris: 2200, partes: { torre: 1, canon: 1 }, boca: 1 },
+  escuela: { lado: 11.5, alto: [5.5, 9], tris: 2800, partes: { bandera: 1 }, boca: 0 },
+  horno: { lado: 14.5, alto: [9, 14], tris: 3400, partes: { anda: 1, baliza: 1 }, boca: 0 },
+  foso: { lado: 11.5, alto: [0.6, 2.6], tris: 2000, partes: {}, boca: 0 },
+  casamata: { lado: 8.5, alto: [2, 4.5], tris: 1800, partes: { torre: 1, canon: 1 }, boca: 1 },
+  erizo: { lado: 5.4, alto: [0.8, 2.2], tris: 500, partes: {}, boca: 0 },
+  clonera: { lado: 11.5, alto: [5.5, 9.5], tris: 2800, partes: { anda: 1 }, boca: 0 },
 };
-/** Pinturas por facción, KB de mallas, KB de las que sólo salen con sus reglas y KB de color. */
-export const TOPE = { pinturas: 16, mallas: 380, propios: 110, color: 150 };
+/** Pinturas por facción, KB de mallas, KB de las que sólo salen con sus reglas (eran 110; con el edificio único, 200: NAS ya iba por 103) y KB de color. */
+export const TOPE = { pinturas: 16, mallas: 380, propios: 200, color: 150 };
 
 /** Lo que no es un edificio y va igual en PROPIOS (un farol, una percha): cuántos triángulos, como mucho. */
 export const PIEZA = 900;

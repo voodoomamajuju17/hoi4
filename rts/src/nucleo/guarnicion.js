@@ -10,6 +10,7 @@
 import { F, T, TIPOS, OCUPA } from './datos.js';
 import { adentroDe, asomados, encerrado, enArco, libres, ritmo, servida, zanjaDe } from './ocupa.js';
 import { giraA, QUIETA } from './marcha.js';
+import { sabido } from './propio/cabeza.js';
 import * as Cuentas from './cuentas.js';
 
 /**
@@ -27,15 +28,15 @@ const lejos = (a, b, c, d) => Math.sqrt(Cuentas.cuad(a - c) + Cuentas.cuad(b - d
 export const tira = (P, e) => { const t = P.tipo[e]; return F.arma[t] ? servida(P, e) : F.suyo[t] === 1 && P.suben[e] > 0; };
 /** Hasta dónde llega lo que tira desde ahí. */
 export const llega = (P, e) => (F.arma[P.tipo[e]] ? F.ran[P.tipo[e]] : F.ran[T.fus] + 1.42 * F.radio[P.tipo[e]]);
-/** Los edificios de un bando y los lugares que tiene ocupados y tiran: la misma lista de siempre cuando no hay ninguno. */
-export function conLugares(P, b) { let L = null; for (const e of P.sitios) if (P.bando[e] === b && tira(P, e)) (L ??= P.edis[b].slice()).push(e); return L ?? P.edis[b]; }
+/** Los edificios de un bando y los lugares que tiene ocupados y tiran: la misma lista de siempre cuando no hay ninguno. `E`, quién pregunta: lo escondido que no vio no está. Lo suyo que se ocupa (`huecos`) y está vacío, tampoco: no tira. */
+export function conLugares(P, b, E = null) { let L = P.huecos.length || (E && P.escondidos) ? P.edis[b].filter((e) => !(F.entran[P.tipo[e]] && !tira(P, e)) && (!E || sabido(E, e))) : null; for (const e of P.sitios) if (P.bando[e] === b && tira(P, e)) (L ??= P.edis[b].slice()).push(e); return L ?? P.edis[b]; }
 const pesaUno = (P, e) => { const t = P.tipo[e], v = 0.4 + (0.6 * P.hp[e]) / P.hpMax[e]; let s = 0; if (F.suyo[t]) for (const i of asomados(P, e)) if (F.arma[P.tipo[i]]) s += F.precio[P.tipo[i]]; return ((F.arma[t] && servida(P, e) ? F.peso[t] * ritmo(P, e) : 0) + s * ADENTRO) * v; };
 /** Lo que pesan los lugares ocupados por ese bando a menos de R metros. */
-export function amenaza(P, b, x, z, R) { let v = 0; for (const e of P.sitios) if (P.bando[e] === b && P.suben[e] && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < R * R) v += pesaUno(P, e); return v; }
+export function amenaza(P, b, x, z, R) { let v = 0; for (const S of [P.sitios, P.huecos]) for (const e of S) if (P.bando[e] === b && P.suben[e] && Cuentas.cuad(P.x[e] - x) + Cuentas.cuad(P.z[e] - z) < R * R) v += pesaUno(P, e); return v; }
 /** El lugar ocupado por el otro que tiene más a mano la Artillería que espera en (x, z), o -1. */
-export function paraArtilleria(P, b, x, z) { let m = -1, w = F.ran[T.art] + 20; for (const e of P.sitios) { if (P.bando[e] !== 1 - b || !P.suben[e] || F.zanja[P.tipo[e]] || !(P.visto[e] > 0)) continue; const d = lejos(P.x[e], P.z[e], x, z); if (d < w) { w = d; m = e; } } return m; }
+export function paraArtilleria(P, b, x, z) { let m = -1, w = F.ran[T.art] + 20; for (const e of P.huecos.length ? [...P.sitios, ...P.huecos] : P.sitios) { if (P.bando[e] !== 1 - b || !P.suben[e] || F.zanja[P.tipo[e]] || !(P.visto[e] > 0)) continue; const d = lejos(P.x[e], P.z[e], x, z); if (d < w) { w = d; m = e; } } return m; }
 /** Una trinchera donde se pueda cubrir la gente que espera ahí: no hace falta mandarla a ocupar, con pararse adentro alcanza. */
-export function zanjaCerca(P, b, x, z, r) { let p = null, w = r; for (const e of P.sitios) if (F.zanja[P.tipo[e]] && P.bando[e] !== 1 - b) { const d = lejos(P.x[e], P.z[e], x, z); if (d < w) { w = d; p = { x: P.x[e], z: P.z[e] }; } } return p; }
+export function zanjaCerca(P, b, x, z, r) { let p = null, w = r; for (const e of P.fosos.length ? [...P.sitios, ...P.fosos.filter((e) => P.bando[e] === b && P.obra[e] >= 1)] : P.sitios) if (F.zanja[P.tipo[e]] && P.bando[e] !== 1 - b) { const d = lejos(P.x[e], P.z[e], x, z); if (d < w) { w = d; p = { x: P.x[e], z: P.z[e] }; } } return p; }
 
 /* ------------------------------------------------------------ ocupar */
 /** Los lugares por los que pelea ahora: donde espera el grueso, lo que está por tomar si ya llegó, y los pueblos propios que le quedan de frente o tienen a alguien encima. */
@@ -98,7 +99,7 @@ function gente(P, o, x, z, r, si) { let v = 0, a = 0, c = 0; for (const i of P.c
 export function apunta(E) {
   const P = E.P, b = E.bando, t = P.t, K = G[E.nivel];
   for (const e of P.edis[b]) {
-    const k = P.tipo[e]; if (!F.arco[k] || P.obra[e] < 1 || P.vira[e] > 0) continue; let q = E.giros.get(e); if (!q || q.gen !== P.gen[e]) E.giros.set(e, (q = { gen: P.gen[e], a: P.mira[e], ve: 0, t }));
+    const k = P.tipo[e]; if (!F.arco[k] || F.fijo[k] || P.obra[e] < 1 || P.vira[e] > 0) continue; let q = E.giros.get(e); if (!q || q.gen !== P.gen[e]) E.giros.set(e, (q = { gen: P.gen[e], a: P.mira[e], ve: 0, t }));
     const X = P.x[e], Z = P.z[e], R = F.ran[k] + SOBRA, fuera = gente(P, 1 - b, X, Z, R, (i) => !enArco(P, e, P.x[i] - X, P.z[i] - Z)), al = fuera && gente(P, 1 - b, X, Z, R, (i) => enArco(P, e, P.x[i] - X, P.z[i] - Z));
     if (!fuera) { if (P.blanco[e] >= 0) q.t = t; q.ve = 0; if (t - q.t > VUELVE && Math.abs(giraA(P.mira[e], q.a)) > 0.3) { P.orden(b, { q: 'girar', edif: e, x: X + 40 * Cuentas.sin(q.a), z: Z + 40 * Cuentas.cos(q.a) }); q.t = t; } continue; }
     if ((al?.v ?? 0) * 1.6 > fuera.v) { q.ve = 0; q.t = t; continue; } q.ve ||= t; if (t - q.ve < K.ojo) continue; q.ve = 0; q.t = t; P.orden(b, { q: 'girar', edif: e, x: fuera.x, z: fuera.z });

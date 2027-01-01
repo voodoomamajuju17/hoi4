@@ -94,7 +94,7 @@ export function arrimado(P, i, e, R) {
   return P.abx[i] === P.abx[i];
 }
 /** ¿Un lugar cubre al que se pare ahí? Lo miran el que reparte los puestos y la pantalla. Devuelve con qué, o ''. */
-export function resguarda(P, b, x, z) { for (const v of P.vallas[b] ?? []) if (P.obra[v] >= 1 && atras(P, v, x, z) && (x - P.x[v]) * P.sen[v] + (z - P.z[v]) * P.cos[v] < -0.9) return 'barricada'; if (P.sitios.length) { const m = zanjaEn(P, b, x, z); if (m >= 0 && P.suben[m] < F.entran[P.tipo[m]]) return 'trinchera'; } let que = NATURAL[deQue(P, x, z)]; if (P.pisos.size && b < 2) { let k = que ? COBIJO.natural : 0; tapan(P, b, x, z, (p) => { if (p.tapa.k > k) { k = p.tapa.k; que = p.que; } }); } return que; }
+export function resguarda(P, b, x, z) { for (const v of P.vallas[b] ?? []) if (P.obra[v] >= 1 && atras(P, v, x, z) && (x - P.x[v]) * P.sen[v] + (z - P.z[v]) * P.cos[v] < -0.9) return 'barricada'; if (P.sitios.length || P.fosos.length) { const m = zanjaEn(P, b, x, z); if (m >= 0 && P.suben[m] < F.entran[P.tipo[m]]) return 'trinchera'; } let que = NATURAL[deQue(P, x, z)]; if (P.pisos.size && b < 2) { let k = que ? COBIJO.natural : 0; tapan(P, b, x, z, (p) => { if (p.tapa.k > k) { k = p.tapa.k; que = p.que; } }); } return que; }
 /** El puesto cubierto más a mano de (x, z), a no más de `r` metros, que cumpla `si(x, z)`; o null. Va por celdas, de adentro para afuera. */
 export function puesto(P, x, z, r, si) {
   const N = P.nav, V = P.mapa.cobijo.v, C = N.celda, m = Math.ceil(r / C), k0 = N.celdaDe(x, z), n = N.n, i0 = k0 % n, j0 = (k0 - i0) / n; let q = null, w = r * r;

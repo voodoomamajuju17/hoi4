@@ -28,7 +28,8 @@ export const enArco = (P, e, dx, dz) => { const a = F.arco[P.tipo[e]]; return !a
 /** El rumbo desde un punto hacia otro. Encima de él no hay rumbo: queda el que se le diga. */
 export const rumboA = (x, z, x2, z2, si = 0) => (Cuentas.cuad(x2 - x) + Cuentas.cuad(z2 - z) < 1 ? si : Cuentas.atan2(x2 - x, z2 - z));
 /** Hacia dónde queda mirando el recién puesto: al punto que se eligió o, si no, a la casa del otro. */
-export function encara(P, e, x2, z2) { const o = P.mapa.bases[1 - P.bando[e]] ?? { x: -P.x[e], z: P.z[e] }, a = rumboA(P.x[e], P.z[e], o.x, o.z); P.mira[e] = x2 === undefined ? a : rumboA(P.x[e], P.z[e], x2, z2, a); P.torre[e] = P.ptorre[e] = P.mira[e]; P.vira[e] = 0; }
+export const hacia = (P, b, x, z, x2, z2) => { const o = P.mapa.bases[1 - b] ?? { x: -x, z }, a = rumboA(x, z, o.x, o.z); return Number.isFinite(x2) && Number.isFinite(z2) ? rumboA(x, z, x2, z2, a) : a; };
+export function encara(P, e, x2, z2) { P.mira[e] = hacia(P, P.bando[e], P.x[e], P.z[e], x2, z2); P.torre[e] = P.ptorre[e] = P.mira[e]; P.vira[e] = 0; }
 /** Mientras gira: el cañón acompaña, llega justo a tiempo y no tira. Devuelve si todavía está girando. */
 export function vira(P, e, DT) {
   if (!(P.vira[e] > 0)) return false; const falta = giraA(P.torre[e], P.mira[e]), paso = P.vira[e] > DT ? (falta * DT) / P.vira[e] : falta; P.torre[e] += paso; P.vira[e] = Math.max(0, P.vira[e] - DT); P.blanco[e] = -1; P.estado[e] = 0; return true;
@@ -48,7 +49,7 @@ const enZanja = (P, m, x, z) => Math.abs(x - P.x[m]) < F.radio[P.tipo[m]] && Mat
 /** La zanja que tapa a ése, o -1. */
 export const zanjaDe = (P, i) => P.zanja[i];
 /** La zanja de ahí en la que todavía entra uno de ese bando, o -1. */
-export function zanjaEn(P, b, x, z) { for (const m of P.sitios) if (F.zanja[P.tipo[m]] && P.bando[m] !== 1 - b && enZanja(P, m, x, z)) return m; return -1; }
+export function zanjaEn(P, b, x, z) { for (const m of P.sitios) if (F.zanja[P.tipo[m]] && P.bando[m] !== 1 - b && enZanja(P, m, x, z)) return m; for (const m of P.fosos) if (P.bando[m] === b && P.obra[m] >= 1 && enZanja(P, m, x, z)) return m; return -1; }
 /** Quiénes están adentro (o en la zanja), por número. */
 export const adentroDe = (P, m) => { if (!F.zanja[P.tipo[m]]) return P.abordo(m); const L = []; for (let i = 0; i < P.tope; i++) if (P.vivo[i] && P.zanja[i] === m) L.push(i); return L; };
 /** Cuántos lugares le quedan. */
@@ -90,7 +91,7 @@ function saca(P, i, m) { const c = P.mapa.bases[P.bando[i]], p = afuera(P, m, c.
  */
 export function pasa(P) {
   if (P.grupos.some((o) => o.entra >= 0)) for (let i = 0; i < P.tope; i++) { const o = P.vivo[i] ? P.manda[i] : null; if (o?.entra >= 0 && (!abierta(P, i, o) || alBorde(P, o.entra, P.x[i], P.z[i]) < OCUPA.puerta)) P.termina(i, true); }
-  if (!P.sitios.length) return; let hay = false;
+  if (!P.sitios.length && !P.fosos.length) return; let hay = P.fosos.length > 0;
   for (const m of P.sitios) if (F.zanja[P.tipo[m]]) hay = true; else if (P.bando[m] < 2 && !P.suben[m]) esDe(P, m, NADIE);
   if (!hay) return; P.zanja.fill(-1, 0, P.tope);
   for (const m of P.sitios) {
@@ -98,6 +99,9 @@ export function pasa(P) {
     for (const v of b < 2 ? [b, 1 - b] : [0, 1]) { for (let a = 0; a < P.cuantas[v]; a++) { const i = P.lista[v][a]; if (F.inf[P.tipo[i]] && F.arma[P.tipo[i]] && !P.fuera[i] && P.marcha[i] === QUIETA && enZanja(P, m, P.x[i], P.z[i])) { if (n[v] < F.entran[t]) P.zanja[i] = m; n[v]++; } } }
     const de = b < 2 && n[b] ? b : n[0] === n[1] ? NADIE : n[0] > n[1] ? 0 : 1; if (de !== b) esDe(P, m, (b = de)); P.suben[m] = b < 2 ? Math.min(n[b], F.entran[t]) : 0;
     if (n[0] && n[1]) for (let a = 0; a < P.cuantas[1 - b] && b < 2; a++) { const i = P.lista[1 - b][a]; if (P.zanja[i] === m) P.zanja[i] = -1; }
+  }
+  for (const m of P.fosos) {                                                 // la que levantó una facción: es siempre suya, y al otro no lo tapa
+    const t = P.tipo[m], b = P.bando[m]; let n = 0; if (P.obra[m] >= 1) for (let a = 0; a < P.cuantas[b] && n < F.entran[t]; a++) { const i = P.lista[b][a]; if (F.inf[P.tipo[i]] && F.arma[P.tipo[i]] && !P.fuera[i] && P.marcha[i] === QUIETA && enZanja(P, m, P.x[i], P.z[i])) { P.zanja[i] = m; n++; } } P.suben[m] = n;
   }
 }
 
@@ -127,7 +131,7 @@ export function puedeOcupa(P, b, o) {
   if (o.q === 'ocupar') { const no = ocupable(P, b, o.blanco); return no || (o.ids === undefined || pueden(P, b, o.ids).some((i) => !F.zanja[P.tipo[o.blanco]] || F.arma[P.tipo[i]]) ? '' : 'apie'); }
   if (!entero(P, e) || P.bando[e] !== b || !F.edif[P.tipo[e]]) return 'nada';
   if (o.q === 'salir') return !F.entran[P.tipo[e]] || !P.suben[e] ? 'vacio' : o.blanco >= 0 && !adentroDe(P, e).includes(o.blanco) ? 'nada' : '';
-  return !F.arco[P.tipo[e]] || F.lugar[P.tipo[e]] ? 'nada' : o.x === undefined ? '' : !Number.isFinite(o.x) || !Number.isFinite(o.z) || Cuentas.cuad(o.x - P.x[e]) + Cuentas.cuad(o.z - P.z[e]) < 1 ? 'nada' : '';
+  return !F.arco[P.tipo[e]] || F.lugar[P.tipo[e]] || F.fijo[P.tipo[e]] ? 'nada' : o.x === undefined ? '' : !Number.isFinite(o.x) || !Number.isFinite(o.z) || Cuentas.cuad(o.x - P.x[e]) + Cuentas.cuad(o.z - P.z[e]) < 1 ? 'nada' : '';
 }
 /** Los puestos de una zanja: dos filas en zigzag, a lo largo de z. */
 export const puestos = (P, m) => Array.from({ length: F.entran[P.tipo[m]] }, (_, k) => ({ x: P.x[m] + (k & 1 ? 1.7 : -1.7), z: P.z[m] + (k - 3.5) * 1.35 }));

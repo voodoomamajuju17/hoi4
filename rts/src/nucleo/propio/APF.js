@@ -123,7 +123,7 @@ function topan(E) {
 function sitio(E) {
   const P = E.P, b = E.bando, o = 1 - b, S = P.eco[b]; let m = null, w = 0;
   for (const s of E.sitios) {
-    if (s.casa || s.ajena || (s.pt >= 0 && !E.tomado(s.pt)) || P.pesa(o, s.x, s.z, 100) > 0.8 * P.pesa(b, s.x, s.z, 110)) continue; let v = 0; const C = s.campos.map((j) => P.campos[j]).filter((c) => c.q > IA.usa && E.usa(c.k)); for (const c of C) v += (c.baja[b] < 0 ? 1 : 0.35) * (c.k === 'l' ? 2.5 : c.k === E.falta ? 1.4 : 1); if (!v) continue; v /= 1 + Math.abs(E.adel(s.x, s.z)) / 250; if (v <= w) continue;
+    if (s.casa || s.ajena || (s.pt >= 0 && !E.tomado(s.pt)) || P.pesa(o, s.x, s.z, 100) > 0.8 * P.pesa(b, s.x, s.z, 110)) continue; let v = 0; const C = s.campos.map((j) => P.campos[j]).filter((c) => c.q > IA.usa); for (const c of C) v += (c.baja[b] < 0 ? 1 : 0.35) * (c.k === 'l' ? 2.5 : c.k === E.falta ? 1.4 : 1); if (!v) continue; v /= 1 + Math.abs(E.adel(s.x, s.z)) / 250; if (v <= w) continue;
     const L = [], c0 = P.ajusta('aldea', s.x, s.z); for (let j = -10; j <= 10; j++) for (let i = -10; i <= 10; i++) { const x = c0.x + i * CELDA, z = c0.z + j * CELDA; if (i * i + j * j > 100 || !E.entra('aldea', x, z, 1) || C.some((c) => lejos(x, z, c.x, c.z) < c.r + 6)) continue; let n = 0; for (const c of C) n += lejos(x, z, c.x, c.z); L.push({ x, z, n }); }
     L.sort((p, q) => p.n - q.n || p.x - q.x || p.z - q.z); const p = L.slice(0, 8).find((q) => !P.cabe(b, 'aldea', q.x, q.z)); if (p) { m = p; w = v; }
   } return m;

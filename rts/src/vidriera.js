@@ -28,12 +28,10 @@ export function vidriera(mapa, fac, propias = false) {
   const pone = (k, x, z) => (P.cabe(0, k, c.x + x, c.z + z) ? -1 : P.crea(0, k, c.x + x, c.z + z)), edif = Object.fromEntries(BASE.filter(tiene).map(([k, x, z]) => [k, pone(k, x, z)])), van = [];
   for (const [k, x, z, n, sep] of TROPA.filter(tiene)) for (let i = 0; i < n; i++) { const id = P.crea(0, k, c.x + x, c.z + z + i * sep, Math.PI / 2); if (k === 'exp') van.push(id); }
   const mas = []; for (let i = 0; i < 9; i++) mas.push(P.crea(0, 'obr', c.x + 8 + (i % 3) * 3, c.z - 14 + i * 3)); const cerca = (k) => P.mejorCampo(0, c.x, c.z, k); for (const [k, n] of [['h', 4], ['l', 2]]) P.orden(0, { q: 'juntar', ids: mas.splice(0, n), campo: cerca(k) });
-  if (ley?.caja?.c?.[1] < 1) for (const i of Array.from(P.lista[0].subarray(0, P.cuantas[0]))) if (P.campos[P.campoDe_[i]]?.k === 'c') P.orden(0, { q: 'juntar', ids: [i], campo: cerca('h') });   // la que no come no va al trigal. La que junta todo en una sola caja, sí
-  const levantan = !(propias && FACCIONES[fac].propio?.obra); let obra = -1;   // con las suyas, puede que no los levanten ellos: entonces no hay obra, y van a juntar todos
-  if (levantan) { P.orden(0, { q: 'construir', ids: mas, tipo: OBRA[0], x: c.x + OBRA[1], z: c.z + OBRA[2] }); obra = P.edis[0].at(-1); if (P.obra[obra] < 1) P.obra[obra] = 0.3; } else { pone(...OBRA); P.orden(0, { q: 'juntar', ids: mas, campo: cerca('c') }); }
+  P.orden(0, { q: 'construir', ids: mas, tipo: OBRA[0], x: c.x + OBRA[1], z: c.z + OBRA[2] }); const obra = P.edis[0].at(-1); if (P.obra[obra] < 1) P.obra[obra] = 0.3;
   for (const [e, k] of [[edif.fabrica, 'tan'], [edif.cuartel, 'fus']]) if (e >= 0) { P.orden(0, { q: 'producir', edif: e, k }); const q = P.cola[e][0]; if (q) q.T = 1e9; }
   let turno = 0; const paso = P.paso.bind(P); P.paso = () => {
-    const antes = P.obra[obra]; paso(); if (levantan && P.vivo[obra] && antes < 1) P.obra[obra] = Math.min(0.97, antes + (P.obra[obra] - antes) * 0.06);   // en cámara lenta: nadie espera a que termine
+    const antes = P.obra[obra]; paso(); if (P.vivo[obra] && antes < 1) P.obra[obra] = Math.min(0.97, antes + (P.obra[obra] - antes) * 0.06);   // en cámara lenta: nadie espera a que termine
     if (P.n % 280 === 1) { const [x, z] = RONDA[turno++ % RONDA.length]; P.orden(0, { q: 'mover', ids: van, x: c.x + x, z: c.z + z }); }
   };
   for (let i = 0; i < 240; i++) P.paso(); P.eventos.length = 0;                // que ya haya gente en camino

@@ -4,17 +4,18 @@
  *   La excepción son los que tienen `vuelve`: lo que hay que hacer una y otra vez (lugar para la gente, en qué está cada obrero, en qué gastar). Con la economía lenta, olvidarse un rato de la Vivienda es perder la partida sin saber por qué. Vuelven si lo mismo sigue pasando, cada vez más espaciados.
  * - Nunca en plena pelea (que le tiren a un pueblo, o a uno que quedó cuidándolo, no lo es: eso dura toda la partida): si empieza una, el que estaba se retira y, si casi no se llegó a leer, vuelve después. La excepción es `ya`: lo que hace falta saber para esa pelea, como con qué se baja una Nave.
  * - Nunca se contradicen, ni con la guía: lo que uno pide y lo que otro da por bueno sale de la misma cuenta (`parado`, `tocaCentro`, `tocaHerr`, `faltaLugar`), y `enQue` pregunta por ellas en ese orden.
- * - Con las reglas de cada facción (`P.conLey`) los números y los nombres salen de su ley, y de lo que esa facción no tiene no se habla: antes de pedir algo se le pregunta (`tiene`, `dondeSale`, `dosCajas`, en ley.js).
+ * - Con las reglas de cada facción (`P.conLey`) los números y los nombres salen de su ley, y de lo que esa facción no tiene no se habla: antes de pedir algo se le pregunta (`tiene`, `dondeSale`, en ley.js).
  * - No repiten lo que la guía está diciendo, ni le hablan al que ya sabe (el que ya tiene dos pueblos sabe cómo se toman).
  * Lo de arriba (`CONSEJOS`, `solas`, `enPelea`) no toca el DOM: se prueba en node. `mira` contesta null, o { t: el texto, x, z: dónde, va: [lo que dice el botón, lo que hace] }.
  */
 import { icono } from './iconos.js';
-import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, nombre, propio, deQue, lista, letras, pc, pega, FLOJO, COLA, conHerr, esSuya, teclaDe } from './fichas.js';
+import { TIPOS, UNI, EDI, ETAPAS, MEJORAS, TRUEQUE, TECHO, CENTROS, POR, PUEBLO, RECURSO, num, plu, nombre, propio, lista, letras, pc, pega, FLOJO, COLA, conHerr, esSuya, teclaDe } from './fichas.js';
 import { META, HASTA, ARRIMA, FIERROS, MAR0 } from './guia.js';
-import { tiene, dondeSale, haceObreros, dosCajas, tomaIgual, daPueblo, abreEn, teclaEn, noUsa, suyo, lo, una, otra, la, alOtroLado, dondeTapa, cuantoTapa } from './ley.js';
+import { tiene, dondeSale, haceObreros, tomaIgual, daPueblo, abreEn, teclaEn, suyo, lo, una, otra, la, alOtroLado, dondeTapa, cuantoTapa } from './ley.js';
 import { recibe, suVentaja, veces, PUESTO } from './ventaja.js';
 import { traba, cuantosObreros, faltaLugar, deADos, hayCampo, conviene, puebloDe, paraDeposito, abreCampo, acorta, dura, minutos, dominio, muro, cambian, suHuerta, suNo, CAMPO, pesca } from './razones.js';
-import { F, JUNTA, HERR, COBIJO, OCUPA, ESCONDE, BARCO } from '../nucleo/datos.js';
+import { esSobre } from './unico.js';
+import { F, JUNTA, HERR, COBIJO, OCUPA, ESCONDE, BARCO, EDIFICIOS_UNICOS, SACADAS } from '../nucleo/datos.js';
 import { cubre, puesto, resguarda } from '../nucleo/cobijo.js';
 import { TREGUA } from '../nucleo/propio/reglas.js';
 import { muelle, atraque } from '../nucleo/agua/pesca.js';
@@ -35,7 +36,6 @@ export function enPelea(P, b, hace = 8) {
 }
 /** Las obras propias que nadie levanta ni tiene en su lista. */
 export function solas(P, b) {
-  if (suyo(P, b).obra) return [];   // a ésa le caen hechas: no las levanta nadie
   const con = new Set(); for (const i of gente(P, b, (i) => obrera(P, i))) { if (P.oficio[i] === 2) con.add(P.tarea[i]); for (const p of P.pendientes[i]) if (p.obra !== undefined) con.add(p.obra); if (P.oficio[i] === 3 && P.ofi0[i] === 2) con.add(P.tarea0[i]); }   // el que se escondió vuelve solo a su obra
   return P.edis[b].filter((i) => P.obra[i] < 1 && !con.has(i));
 }
@@ -69,7 +69,7 @@ function parado(P, b) {
 }
 
 /** Hay comida de más y chatarra de menos: ahí no se habla de Huertas. */
-const sobraComida = (P, b) => dosCajas(P, b) && P.eco[b].r.c > 800 && P.eco[b].r.c > 2.2 * P.eco[b].r.h;
+const sobraComida = (P, b) => P.eco[b].r.c > 800 && P.eco[b].r.c > 2.2 * P.eco[b].r.h;
 /** Los que juntan un recurso, y el campo con lugar más cercano a la base para mandar más. */
 const juntando = (P, b, k) => gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === k), conLugar = (P, b, k, n) => cercaDe(P.campos.filter((c) => c.k === k && c.q > 0 && c.baja[b] >= 0 && !c.seca && !(c.huerta >= 0) && c.lug - c.g >= n), base(P, b));
 /** Los pesqueros de un bando, y los pueblos que le quedan del otro lado del agua. */
@@ -94,8 +94,19 @@ export const CONSEJOS = [
   { k: 'poder', ya: true, tras: 1, mira(P, b) { const t = P.conLey && suyo(P, b).verbo?.consejo?.(P, b); return t ? { cual: P.bandos[b].fac, t } : null; } },
   /* la unidad que no tiene nadie más: que se puede sacar, apenas se puede; y del otro lado, qué hacer con ella la primera vez que se la ve. Los textos son de cada una (`consejo` y `contra`, en `propio.cosas`) */
   { k: 'unica', tras: 4, mira(P, b) {
-    if (!P.conLey || P.t < TREGUA) return null; const C = suyo(P, b).cosas ?? {}, k = Object.keys(P.ley[b].suyas).find((k) => UNI[k] && C[k] && !gente(P, b, (i) => TIPOS[P.tipo[i]] === k).length && (C[k].consejo || (tiene(P, b, k) && dondeSale(P, b, k) !== undefined && !traba(P, b, { q: 'producir', k, edif: dondeSale(P, b, k) })))); if (!k) return null;
+    if (!P.conLey || P.t < TREGUA) return null; const C = suyo(P, b).cosas ?? {}, k = Object.keys(P.ley[b].suyas).find((k) => UNI[k] && C[k] && !SACADAS.includes(k) && !gente(P, b, (i) => TIPOS[P.tipo[i]] === k).length && (C[k].consejo || (tiene(P, b, k) && dondeSale(P, b, k) !== undefined && !traba(P, b, { q: 'producir', k, edif: dondeSale(P, b, k) })))); if (!k) return null;
     const suya = C[k].consejo?.(P, b); if (C[k].consejo) return suya ? { cual: k, t: suya } : null; const e = dondeSale(P, b, k), n = lo(P, b, k); return { cual: k, t: `Ya podés sacar ${una(P, b, k)}, que no ${n.f ? 'la' : 'lo'} tiene nadie más. ${n.mas}`, va: [`Elegir ${la(P, b, TIPOS[P.tipo[e]])}`, elige(e)], pista: `Después, ${di(`<kbd>${teclaEn(P, b, k)}</kbd> encarga ${n.f ? 'una' : 'uno'}`, `tocá «${n.n}»`)}` };
+  } },
+  /* el edificio que no tiene nadie más, apenas se puede levantar; y del otro lado, qué hacer con él la primera vez que se lo ve */
+  { k: 'edificio', tras: 6, mira(P, b) {
+    if (!P.conLey || apurado(P, b)) return null; const C = suyo(P, b).cosas ?? {}, k = EDIFICIOS_UNICOS.find((k) => C[k] && P.ley[b].suyas[k] && !P.edis[b].some((e) => TIPOS[P.tipo[e]] === k) && (C[k].consejo || !traba(P, b, esSobre(P, b, k) ? { q: 'producir', k, edif: dondeSale(P, b, k) } : { q: 'construir', tipo: k }))); if (!k) return null;
+    const t = C[k].consejo ? C[k].consejo(P, b) : C[k].mas; if (!t) return null; const f = lo(P, b, k); return { cual: k, t: `Ya podés ${esSobre(P, b, k) ? 'hacer' : 'levantar'} ${f.f ? 'la' : 'el'} ${f.n}. ${t}`, va: esSobre(P, b, k) ? [`Elegir ${la(P, b, P.ley[b].suyas[k].sobre)}`, elige(dondeSale(P, b, k))] : construir, pista: esSobre(P, b, k) ? '' : di(`Con obreros elegidos, <kbd>${teclaEn(P, b, k)}</kbd>`, '') };
+  } },
+  { k: 'contraedificio', ya: true, tras: 2, mira(P, b) { if (!P.conLey) return null; const C = suyo(P, 1 - b).cosas ?? {}, e = P.edis[1 - b].find((e) => C[TIPOS[P.tipo[e]]]?.contra && P.obra[e] >= 1 && seLoVe(P, b, e)); return e === undefined ? null : { cual: TIPOS[P.tipo[e]], t: C[TIPOS[P.tipo[e]]].contra, x: P.x[e], z: P.z[e] }; } },
+  /* lo que tira escondido en tierra: no se le puede tirar hasta que alguien de los que ven se acerque */
+  { k: 'escondidos', ya: true, tras: 1, mira(P, b) {
+    if (!P.conLey || !P.escondidos) return null; const no = (i) => !seLoVe(P, b, i) && F.red[P.tipo[i]] !== BARCO && P.t - P.tiroT[i] < 6, i = gente(P, 1 - b, no)[0] ?? P.edis[1 - b].find(no); if (i === undefined) return null; const f = lo(P, 1 - b, TIPOS[P.tipo[i]]), R = ESCONDE[TIPOS[P.tipo[i]]].ven, x = gente(P, b, (i) => R[TIPOS[P.tipo[i]]] > 0 && !obrera(P, i));
+    return { cual: TIPOS[P.tipo[i]], t: `Te tira ${f.f ? 'una' : 'un'} ${f.n} y no ${f.f ? 'la' : 'lo'} ves. A ${R.exp} m ${f.f ? 'la' : 'lo'} descubre un ${POR.exp.n}, una ${POR.nav.n} o un obrero, y recién ahí se le puede tirar.`, va: x.length ? [`Elegir ${la(P, b, TIPOS[P.tipo[x[0]]])}`, elige(x[0])] : undefined };
   } },
   { k: 'contraunica', ya: true, tras: 2, mira(P, b) {
     if (!P.conLey) return null; const C = suyo(P, 1 - b).cosas ?? {}, k = Object.keys(P.ley[1 - b].suyas).find((k) => UNI[k] && C[k]?.contra && gente(P, 1 - b, (i) => TIPOS[P.tipo[i]] === k && !P.fuera[i]).length); return k ? { cual: k, t: C[k].contra } : null;
@@ -146,7 +157,7 @@ export const CONSEJOS = [
   } },
   /* juntar es lento: lo que decide es en qué está cada obrero, y todo lo que sale del Centro va solo al trigal */
   { k: 'reparto', tras: 15, vuelve: 120, mira(P, b) {
-    if (!dosCajas(P, b)) return null; const r = P.eco[b].r, [k, no] = r.c > r.h ? ['h', 'c'] : ['c', 'h'], van = juntando(P, b, no), hay = juntando(P, b, k).length;
+    const r = P.eco[b].r, [k, no] = r.c > r.h ? ['h', 'c'] : ['c', 'h'], van = juntando(P, b, no), hay = juntando(P, b, k).length;
     const cambia = (no, k) => {
       const C = de(P, b, 'centro')[0]; if (r[no] < 9 * TRUEQUE.da || r[k] * 3 > r[no] || C === undefined || traba(P, b, { q: 'trueque', de: no, a: k })) return null;
       return { cual: k === 'l' ? 'truequelitio' : 'trueque', t: `Sobra ${RECURSO[no]} (${num(r[no])}) y falta ${RECURSO[k]}. En el ${EDI.centro.n}, por cada ${TRUEQUE.da} de ${RECURSO[no]} te dan ${recibe(P, b)} de ${RECURSO[k]}.`, va: [`Elegir el ${EDI.centro.n}`, elige(C)], pista: 'Está en su panel, en «Trueque»' };
@@ -158,7 +169,7 @@ export const CONSEJOS = [
     return { t: `Sobra ${RECURSO[no]} y falta ${RECURSO[k]}: juntan ${van.length} de un lado y ${hay || 'ninguno'} del otro. Pasá ${n} obreros a ${en}.`.replace(' a el ', ' al '), x: c.x, z: c.z, va: pasa(van.slice(0, n), c, en), pista: `Después, ${di('clic derecho en', 'tocá')} ${en}` };
   } },
   { k: 'litio', tras: 15, vuelve: 180, mira(P, b) {
-    const E = P.eco[b]; if (E.et < 2 || E.r.l >= 100 || noUsa(P, b, 'l') || !de(P, b, 'fabrica', false).length || juntando(P, b, 'l').length || P.pueblos.some((i, n) => P.bando[i] === b && P.mapa.pueblos[n].da === 'l')) return null; const c = conLugar(P, b, 'l', 2), van = ['c', 'h'].map((k) => juntando(P, b, k)).sort((p, q) => q.length - p.length)[0]; if (!c || van.length < 4) return null;
+    const E = P.eco[b]; if (E.et < 2 || E.r.l >= 100 || !de(P, b, 'fabrica', false).length || juntando(P, b, 'l').length || P.pueblos.some((i, n) => P.bando[i] === b && P.mapa.pueblos[n].da === 'l')) return null; const c = conLugar(P, b, 'l', 2), van = ['c', 'h'].map((k) => juntando(P, b, k)).sort((p, q) => q.length - p.length)[0]; if (!c || van.length < 4) return null;
     return { t: `Nadie junta litio, y lo piden ${tiene(P, b, 'tan') ? `los ${POR.tan.pl.toLowerCase()} y ` : ''}las mejoras. Para empezar, con dos obreros en la veta alcanza.`, x: c.x, z: c.z, va: pasa(van.slice(0, 2), c, 'la veta'), pista: `Después, ${di('clic derecho en', 'tocá')} la veta` };
   } },
   /* cuando se acaba un campo, los que no entran en otro del mismo recurso quedan parados, aunque haya lugar en lo demás */
@@ -182,11 +193,11 @@ export const CONSEJOS = [
   } },
   { k: 'parado', tras: 12, vuelve: 150, paso: 'obreros', mira(P, b) {
     const c = parado(P, b); if (c == null || !hayCampo(P, b)) return null; const $ = P.cuesta(b, 'obr'), q = RES.find((k) => $[k] > 0) ?? 'c';
-    return { t: `El ${EDI.centro.n} está parado y hay ${num(P.eco[b].r[q])} de ${deQue(P.conLey ? P.bandos[b].fac : undefined, q)}. Cada obrero junta el resto de la partida: que no pare nunca.`, va: [`Elegir el ${EDI.centro.n}`, elige(c)], pista: `Después, ${di(`<kbd>${teclaEn(P, b, 'obr')}</kbd> encarga uno`, `tocá «${POR.obr.n}»`)}` };
+    return { t: `El ${EDI.centro.n} está parado y hay ${num(P.eco[b].r[q])} de ${RECURSO[q]}. Cada obrero junta el resto de la partida: que no pare nunca.`, va: [`Elegir el ${EDI.centro.n}`, elige(c)], pista: `Después, ${di(`<kbd>${teclaEn(P, b, 'obr')}</kbd> encarga uno`, `tocá «${POR.obr.n}»`)}` };
   } },
   /* el trigal de la base se acaba, y lo que sigue son las Huertas: cada una es una obra y lleva a tres. Hay que empezar antes */
   { k: 'huertas', tras: 3, vuelve: 60, mira(P, b) {
-    if (sobraComida(P, b) || !dosCajas(P, b)) return null;   // antes que más Huertas, esos obreros van a otra cosa («reparto»)
+    if (sobraComida(P, b)) return null;   // antes que más Huertas, esos obreros van a otra cosa («reparto»)
     for (const [j, c] of P.campos.entries()) {
       if (c.k !== 'c' || c.huerta >= 0 || c.baja[b] < 0 || !(c.q > 0)) continue; const n = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campoDe_[i] === j).length, s = dura(P, b, c); if (!n || s > 210 || s < 10) continue;
       const lugar = P.campos.filter((o) => o !== c && o.k === 'c' && o.q > 0 && o.baja[b] >= 0 && !(o.huerta >= 0 && P.bando[o.huerta] !== b)).reduce((m, o) => m + o.lug - o.g, 0) + de(P, b, 'huerta', false).filter((i) => P.obra[i] < 1).length * JUNTA.huerta, faltan = Math.ceil((n - lugar) / JUNTA.huerta); if (faltan < 1 || traba(P, b, { q: 'construir', tipo: 'huerta' })) return null;
@@ -195,7 +206,7 @@ export const CONSEJOS = [
   } },
   /* la Huerta que se quedó sin chatarra */
   { k: 'seca', tras: 4, vuelve: 120, mira(P, b) {
-    const c = P.campos.find((c) => c.seca && c.huerta >= 0 && P.bando[c.huerta] === b), r = P.eco[b].r, H = suHuerta(P, b); if (!c || r.h >= H.vale || H.pl !== POR.huerta.pl || !dosCajas(P, b)) return null; const C = de(P, b, 'centro')[0], cambia = r.c >= TRUEQUE.da && C !== undefined && cambian(P, b), no = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === 'h').length;
+    const c = P.campos.find((c) => c.seca && c.huerta >= 0 && P.bando[c.huerta] === b), r = P.eco[b].r, H = suHuerta(P, b); if (!c || r.h >= H.vale || H.pl !== POR.huerta.pl) return null; const C = de(P, b, 'centro')[0], cambia = r.c >= TRUEQUE.da && C !== undefined && cambian(P, b), no = gente(P, b, (i) => obrera(P, i) && P.oficio[i] === 1 && P.campos[P.campoDe_[i]]?.k === 'h').length;
     return { t: `Una ${EDI.huerta.n} se vuelve a sembrar sola por ${H.vale} de chatarra, y no tenés. Mientras tanto rinde el ${pc(JUNTA.rastrojo)}. ${cambia ? `En el ${EDI.centro.n}, ${TRUEQUE.da} de comida son ${recibe(P, b)} de chatarra.` : no ? 'Poné más obreros en los fierros.' : 'Mandá obreros a los fierros.'}`, x: c.x, z: c.z, va: cambia ? [`Elegir el ${EDI.centro.n}`, elige(C)] : ['Ver la Huerta', (h) => h.camara.va(c.x, c.z)] };
   } },
   /* el que creció hasta acá ya tiene con qué: otra fila de obreros, más lugar y otra vida */
@@ -270,8 +281,8 @@ export const CONSEJOS = [
   /* uno por etapa, porque en cada una se abre otra cosa en qué gastar */
   ...[1, 2, 3, 4].map((et) => ({ k: 'plata' + et, tras: 20, vuelve: 75, paso: 'etapa', mira(P, b) {
     const E = P.eco[b]; if (E.et !== et) return null; const S = ETAPAS[Math.min(ETAPAS.length - 1, E.et + 1)].$; const taller = et >= 2 && tiene(P, b, 'fabrica') && !de(P, b, 'fabrica', false).length && !traba(P, b, { q: 'construir', tipo: 'fabrica' }); const mal = apurado(P, b); if (P.t < 120 || (!taller && suma(E.r) < (mal ? 250 : Math.min((et > 1 ? 1 : 1.6) * suma(S), 900)))) return null;   // después de la Villa lo que sigue es la Fábrica: apenas alcanza, se dice
-    const q = taller && !mal && suma(E.r) < 900 ? { k: 'fabrica' } : enQue(P, b), fac = P.conLey ? P.bandos[b].fac : undefined, tengo = RES.filter((k) => E.r[k] >= 100).map((k) => `${num(E.r[k])} de ${deQue(fac, k)}`); if (!tengo.length) return null;
-    if (!q) { const [mas, , menos] = [...RES].sort((x, y) => E.r[y] - E.r[x]); if (E.r[mas] < 6 * TRUEQUE.da || !de(P, b, 'centro').length || !dosCajas(P, b) || !cambian(P, b)) return null; return { t: `Te sobra ${RECURSO[mas]} (${num(E.r[mas])}) y te falta ${RECURSO[menos]}. En el ${EDI.centro.n} se cambian ${TRUEQUE.da} de una cosa por ${recibe(P, b)} de otra.`, va: [`Elegir el ${EDI.centro.n}`, elige(de(P, b, 'centro')[0])] }; }
+    const q = taller && !mal && suma(E.r) < 900 ? { k: 'fabrica' } : enQue(P, b), fac = P.conLey ? P.bandos[b].fac : undefined, tengo = RES.filter((k) => E.r[k] >= 100).map((k) => `${num(E.r[k])} de ${RECURSO[k]}`); if (!tengo.length) return null;
+    if (!q) { const [mas, , menos] = [...RES].sort((x, y) => E.r[y] - E.r[x]); if (E.r[mas] < 6 * TRUEQUE.da || !de(P, b, 'centro').length || !cambian(P, b)) return null; return { t: `Te sobra ${RECURSO[mas]} (${num(E.r[mas])}) y te falta ${RECURSO[menos]}. En el ${EDI.centro.n} se cambian ${TRUEQUE.da} de una cosa por ${recibe(P, b)} de otra.`, va: [`Elegir el ${EDI.centro.n}`, elige(de(P, b, 'centro')[0])] }; }
     const e = q.de && de(P, b, q.de)[0], f = POR[q.k] && lo(P, b, q.k), D = q.de && lo(P, b, q.de), que = q.k === 'etapa' ? `pasar a ${nombre('etapa', E)}, que abre ${lista(abreEn(P, b, E.et + 1).slice(0, 3))}` : MEJORAS[q.k] ? `${nombre(q.k, E)}, en ${la(P, b, q.de)}` : q.de ? `más tropa: ${una(P, b, q.k)}` : q.otro ? `${otra(P, b, q.k)}: lo que hay no da abasto, tiene la cola llena` : q.k === 'deposito' ? `un ${EDI.deposito.n}: pegado a otro campo, da lugar a más obreros` : `${una(P, b, q.k)}: ${f.hace[0].toLowerCase()}${f.hace.slice(1)}`;
     return { cual: UNI[q.k] ? 'tropa' : q.k, t: `${contra(P, b) ? `Tienen los ${letras(P.pueblos.length)} pueblos, y vos tenés` : 'Tenés'} ${lista(tengo)} sin usar. Alcanza para ${que}.`, va: e >= 0 ? [`Elegir ${D.f ? 'la' : 'el'} ${D.n}`, elige(e)] : construir };
   } })),

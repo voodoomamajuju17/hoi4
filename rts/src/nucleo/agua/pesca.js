@@ -82,7 +82,7 @@ function navega(P, i, x, z, meta = P.mar.celdaDe(x, z)) {
   P.marcha[i] = FAENA; P.gx[i] = x; P.gz[i] = z; P.ga[i] = 0; P.gv[i] = F.v[P.tipo[i]] * P.freno[i]; P.metaF[i] = meta;
 }
 /** Entra a la caja lo que trae: el mismo evento que el obrero (`descarga`). Lo pescado se lleva aparte por recurso (`eco.pescado`, que nace con la primera descarga: en un mapa seco no existe), para decirlo en el final. */
-function deja(P, i, b) { const k = REC[P.cargaDe[i]], n = P.carga[i], m = P.entra(b, k, n); P.carga[i] = 0; (P.eco[b].pescado ??= { c: 0, h: 0, l: 0 })[k] += n; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k: P.ley[b].caja?.[k]?.[0] ?? k, n: m, x: P.x[i], z: P.z[i], bando: b }); }
+function deja(P, i, b) { const k = REC[P.cargaDe[i]], n = P.carga[i], m = P.entra(b, k, n); P.carga[i] = 0; (P.eco[b].pescado ??= { c: 0, h: 0, l: 0 })[k] += n; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k, n: m, x: P.x[i], z: P.z[i], bando: b }); }
 const lejos2 = (P, i, x, z) => Cuentas.cuad(P.x[i] - x) + Cuentas.cuad(P.z[i] - z);
 
 /** Lo que hace en este paso el Pesquero que tiene oficio, o el que está huyendo. `false`: no tiene nada de esto que hacer (asustado, sin dónde guardarse y sin pesca), y sigue con la orden que tenga. */

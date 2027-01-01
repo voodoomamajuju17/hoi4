@@ -11,6 +11,7 @@ import { aLaValla, quita, despeja } from './cobijo.js';
 import { aprende } from './agua/cruce.js';
 import { alCaerMuelle } from './agua/pesca.js';
 import { encara } from './ocupa.js';
+import { seJuntan, alTerminar as terminaLoSuyo, alCaer as caeLoSuyo } from './propio/unico.js';
 import * as Cuentas from './cuentas.js';
 
 const DESNIVEL = 3.6;                        // metros entre la punta más alta y la más baja de lo que ocupa: con más, queda colgado
@@ -65,22 +66,28 @@ export const seDescarga = (P, b, x, z) => P.edis[b].some((e) => F.baja[P.tipo[e]
 export function cabe(P, b, tipo, x, z, salvo = -1) {
   if (!Object.hasOwn(EDI, tipo) || !Number.isFinite(x) || !Number.isFinite(z)) return 'nada'; ({ x, z } = ajusta(P, tipo, x, z)); const L = P.ley[b]; if (P.conLey ? !L.cosa(P, b, tipo, { x, z }) : !seConstruye(tipo, P)) return 'nada';
   if (P.conLey && enCirculo(P, b, x, z, tipo)) return 'circulo'; const va = L.donde(P, b, tipo, x, z, 0); if (va) return va;
-  const C = celdas(P, tipo, x, z), A = C && celdas(P, tipo, x, z, 1), M = P.mapa; if (!A) return 'terreno';
+  const C = celdas(P, tipo, x, z), f = forma(P, b, tipo, x, z, salvo, C); if (f) return f; const no = L.donde(P, b, tipo, x, z, 1); if (no) return no; return !F.pisa[T[tipo]] && P.nav.tapa(C) ? 'tapa' : '';
+}
+/** Lo de una pieza que viene con otro edificio: que entre, y nada más. */
+export const entraAhi = (P, b, tipo, x, z) => { const C = celdas(P, tipo, x, z); return forma(P, b, tipo, x, z, -1, C) || (!F.pisa[T[tipo]] && P.nav.tapa(C) ? 'tapa' : ''); };
+/** El terreno y lo que ya hay. `C`: las celdas que ocuparía. */
+function forma(P, b, tipo, x, z, salvo, C) {
+  const A = C && celdas(P, tipo, x, z, 1), M = P.mapa; if (!A) return 'terreno';
   const h = (LADO[tipo] * CELDA) / 2;                                      // los campos antes que el suelo: los fierros cierran el paso, y al que construía encima le decía que buscara una parte más pareja
   for (const c of P.campos) if (c.q > 0 && c.huerta < 0) { const p = Math.max(0, Math.abs(c.x - x) - h), q = Math.max(0, Math.abs(c.z - z) - h); if (p * p + q * q < c.r * c.r) return 'campo'; }   // la Huerta es un edificio: ésa contesta «ocupado»
   let y0 = Infinity, y1 = -Infinity; for (const k of C) { if (M.paso[k] !== 0) return M.agua?.hondo[k] ? 'agua' : 'terreno'; const y = M.alto(P.nav.cx(k), P.nav.cz(k)); if (y < y0) y0 = y; if (y > y1) y1 = y; } if (y1 - y0 > DESNIVEL) return 'terreno'; if (M.agua && esIsla(P, C, b)) return 'isla';   // del otro lado del agua: ver agua/orilla.js
-  for (const k of A) if (P.ocupa[k] >= 0 && P.ocupa[k] !== salvo) return 'ocupado';              // siempre queda una celda libre entre uno y otro
+  for (const k of A) if (P.ocupa[k] >= 0 && P.ocupa[k] !== salvo && !(P.conLey && !C.includes(k) && seJuntan(P, b, tipo, P.ocupa[k]))) return 'ocupado';              // siempre queda una celda libre entre uno y otro
   for (let i = 0, o = 1 - b; i < P.cuantas[o]; i++) { const e = P.lista[o][i], r = F.radio[P.tipo[e]]; if (!P.fuera[e] && F.clase[P.tipo[e]] !== 2 && Math.abs(P.x[e] - x) < h + r && Math.abs(P.z[e] - z) < h + r) return 'ocupado'; }   // a la tropa propia se le pide que se corra; a la enemiga, no
-  if (P.suelo) for (const k of C) if (P.suelo[k] & 1) return 'ocupado'; const no = L.donde(P, b, tipo, x, z, 1); if (no) return no; return !F.pisa[T[tipo]] && P.nav.tapa(C) ? 'tapa' : '';
+  if (P.suelo) for (const k of C) if (P.suelo[k] & 1) return 'ocupado'; return '';
 }
 
 /** Pone un edificio, terminado o en cimientos. Devuelve el id, o -1 si no hay más lugar en los arreglos. Las reglas las mira `cabe`; acá no. */
 export function funda(P, b, tipo, x, z, listo = true) {
   const t = T[tipo]; ({ x, z } = ajusta(P, tipo, x, z)); const C = celdas(P, tipo, x, z); if (!C) return -1; const i = P._nueva(b, t, x, z, 0); if (i < 0) return -1;
   P.fuera[i] = 1; P.celdas[i] = C; P.cola[i] = []; P.obra[i] = listo ? 1 : 0; P.hp[i] = P.hpMax[i] * (listo ? 1 : 0.1); P.alLado[i] = -1; P.toma[i] = 0; P.tomaDe[i] = 2; P.gente[i] = 0; P.golpeT[i] = -99; P.reune[i] = null; P.edis[b].push(i); P.torre[i] = P.ptorre[i] = P.x[i] < 0 ? Math.PI / 2 : -Math.PI / 2;
-  if (F.arco[t] && b < 2) encara(P, i);
+  if (F.arco[t] && b < 2) encara(P, i); if (F.zanja[t]) P.fosos.push(i); if (F.entran[t]) P.huecos.push(i);
   if (EDI[tipo].def && t !== PUEBLO && b < 2) P.alLado[i] = cuentaDe(P, b, x, z) ?? -1;
-  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.cierra(C, true); corre(P, i); } rehaceCampos(P);
+  if (P.vallas[0].length || P.vallas[1].length) despeja(P, x, z, F.radio[t]); for (const k of C) P.ocupa[k] = i; if (!F.pisa[t]) { P.cierra(C, true, F.porton[t] ? b : -1); corre(P, i); } rehaceCampos(P);
   if (!listo) P.avisa({ q: 'cimientos', id: i, tipo, bando: b, x, z }); else termina(P, i, true); return i;
 }
 /** La gente propia que quedó adentro de los cimientos sale caminando, y a la que iba para ahí se le corre el lugar. */
@@ -104,7 +111,7 @@ export function afuera(P, e, x, z, c, r) {
 export function termina(P, e, callado = false) {
   const t = P.tipo[e], b = P.bando[e], tipo = TIPOS[t]; P.obra[e] = 1; if (t === PUEBLO) return; if (F.linea[t]) { P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); alTerminar(P, e); return; } if (!callado) { P.hechasEdi(b, tipo); P.avisa({ q: 'levantado', id: e, tipo, bando: b, x: P.x[e], z: P.z[e] }); }
   const D = F.campo[t] ? P.ley[b].campo[tipo] : null; if (D) ponCampo(P, { x: P.x[e], z: P.z[e], k: D.k, q: D.siembra, max: D.siembra, seca: 0, gasta: [1, 1], lug: D.lug, r: F.radio[t], clase: D.clase ?? 'trigal', sitio: tipo, rinde: D.rinde, g: 0, de: b, baja: [-1, -1], huerta: e, mal: [0, 0], quien: [], lugar: [null, null], dicho: 0 });
-  if (F.campo[t] || F.baja[t]) rehaceCampos(P); if (F.casa[t] && !P.reune[e]) P.reune[e] = trigalDe(P, e); if (F.muelle[t]) aprende(P, b); alTerminar(P, e); poblacion(P);   // el primer Astillero enseña a cruzar
+  if (F.campo[t] || F.baja[t]) rehaceCampos(P); if (F.casa[t] && !P.reune[e]) P.reune[e] = trigalDe(P, e); if (F.muelle[t]) aprende(P, b); alTerminar(P, e); if (P.conLey && b < 2) terminaLoSuyo(P, e); poblacion(P);   // el primer Astillero enseña a cruzar
 }
 /** El campo que deja un edificio. Con leyes se vuelve a usar el lugar de uno que ya se fue: con el monte la lista crecería sin parar. Nadie puede quedar apuntando a ese número. */
 function ponCampo(P, c) {
@@ -119,6 +126,6 @@ function trigalDe(P, e) {
 /** Se vino abajo (o lo desarmaron). Devuelve las celdas, larga a la gente y se lleva lo que tenía en la cola. */
 export function cae(P, e) {
   if (F.linea[P.tipo[e]]) { quita(P, e); alCaer(P, e); return; }
-  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) P.cierra(P.celdas[e], false); P.celdas[e] = null;
-  alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } if (F.muelle[t]) alCaerMuelle(P, e); alCaer(P, e); rehaceCampos(P); poblacion(P);
+  const t = P.tipo[e], b = P.bando[e], L = P.edis[b]; L.splice(L.indexOf(e), 1); for (const k of P.celdas[e]) if (P.ocupa[k] === e) P.ocupa[k] = -1; if (!F.pisa[t]) P.cierra(P.celdas[e], false); P.celdas[e] = null; if (F.entran[t]) P.huecos.splice(P.huecos.indexOf(e), 1); if (F.zanja[t]) { P.fosos.splice(P.fosos.indexOf(e), 1); for (let i = 0; i < P.tope; i++) if (P.zanja[i] === e) P.zanja[i] = -1; }
+  alQuedarSin(P, e); for (const c of P.campos) if (c.huerta === e) { c.q = 0; c.huerta = -1; } if (F.muelle[t]) alCaerMuelle(P, e); alCaer(P, e); if (P.conLey && b < 2) caeLoSuyo(P, e); rehaceCampos(P); poblacion(P);
 }

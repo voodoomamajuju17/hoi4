@@ -981,3 +981,22 @@ Cuatro partidas por cruce, 180, semillas 50001 a 50090, con los números que que
 | 50 | 36 | 44 | 40 | 47 | 60 | 43 | 60 | 61 | 58 |
 
 La del medio dura 34:55, y 62 de cada 100 entre 25:00 y 38:00. Seis llegan a los 60:00 sin ganador. Todas usan su poder y sacan su única; el Directorio cava la mitad que en la Estepa (6,6 canales y no 11,7) y empieza a los 10:03, no a las 4:00. La Comuna (36), el Shogunato (40), la Federación (61), Albión y el Directorio (60) quedan afuera de 42 a 58, adentro del error: acá no se movió nada.
+
+## Pasada 15 · el edificio único, antes de que cada una lo haga
+
+Punto de partida, no equilibrio: la facción con los renglones de `pruebas/propio/filas.mjs` contra ella misma sin ellos, en la Estepa, computadora contra computadora, 10 partidas cada una (5 semillas, de los dos lados: la 11 y de la 21 a la 24), con el núcleo de la rama `base`. Juntas, la que lo tiene gana 48 de 100, y 4 llegaron sin ganador al tope de 60 minutos. Otras 20 con la semilla 1, antes, habían dado 6.
+
+| Quién | Gana | Lo levantó | Lo que salió de ahí, en las 10 |
+|---|---|---|---|
+| ASC | 6 | 10 | 110 drones |
+| APF | 6 | 10 | 29 nidos |
+| EFE | 4 | 10 | 47 fusileros, 15 antitanques y 21 mechas de la Guardia, contando lo repuesto |
+| FCU | 5 | 10 | 70 sicarios |
+| SHD | 4 | 10 | 52 tramos, 13 torres |
+| NAS | 5 | 10 | 30 parapetos |
+| HSN | 4 | 9 | 112 fusiles y 56 antitanque |
+| NRE | 5 | 7 | 2 artillerías gigantes, en 2 partidas |
+| ZAL | 4 | 10 | 18 fosos, 16 artilleros |
+| ZJP | 5 | 7 | los clones no se contaron aparte |
+
+Con 10 partidas el error es de unos 30 puntos para cada lado: esto dice que se usa y que no rompe nada, y nada más. Lo que salta a la vista: el Gigante casi no sale, y las cuatro del tope son una de FCU, dos de HSN y una de ZJP.

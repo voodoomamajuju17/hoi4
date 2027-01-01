@@ -67,6 +67,14 @@ const D = {
   con: { pl: 'Hijos del Cóndor', foto: 0, hace: '', mas: '' }, jia: { pl: 'Jiaolong', foto: 3, hace: '', mas: '' }, kib: { pl: 'Kibokos', foto: 3, hace: '', mas: '' }, ctn: { pl: 'Contenedores', foto: 3, hace: '', mas: '' },
   bar: { pl: 'Barcazas', f: 1, hace: '', mas: '' }, arp: { pl: 'Arponeras', f: 1, hace: '', mas: '' }, monte: { pl: 'Montes', hace: '', mas: '' }, cuba: { pl: 'Cubas', f: 1, hace: '', mas: '' },
   campamento: { pl: 'Campamentos', hace: '', mas: '' }, colonia: { pl: 'Colonias', f: 1, hace: '', mas: '' }, templo: { pl: 'Templos', hace: '', mas: '' }, andamio: { pl: 'Andamios', hace: '', mas: '' }, aldea: { pl: 'Aldeas', f: 1, hace: '', mas: '' },
+  // los edificios únicos y lo que sacan (CONTRATO.md, parte 22). Acá, lo justo para que la pantalla ande: cómo lo dice cada facción va en su `propio.cosas`. Los diez van con la misma letra, que nunca hay dos juntos
+  // `boton`: cómo lo dice el botón, que con «Mayús+E» arriba entra un renglón solo
+  hangar: { pl: 'Hangares', boton: { n: 'Hangar' }, t: 'Mayús+E', hace: 'Saca drones, gratis', mas: '' }, guarida: { pl: 'Nidos escondidos', boton: { n: 'Escondido' }, t: 'Mayús+E', hace: 'No se ve hasta que tira', mas: '' }, academia: { pl: 'Academias', f: 1, boton: { n: 'Academia' }, t: 'Mayús+E', hace: 'Un pelotón que no tiene nadie', mas: '' }, mercado: { pl: 'Mercados', boton: { n: 'Mercado' }, t: 'Mayús+E', hace: 'Mejoras únicas, caras', mas: '' },
+  muralla: { pl: 'Murallas', f: 1, boton: { n: 'Muralla' }, t: 'Mayús+E', hace: 'Abre los tramos y las torres', mas: '' }, tramo: { pl: 'Tramos', boton: { n: 'Tramo' }, t: 'Mayús+R', hace: 'Cierra el paso', mas: '' }, torreon: { pl: 'Torres de la muralla', f: 1, boton: { n: 'Torre' }, t: 'Mayús+T', hace: 'Va pegada a un tramo', mas: '' }, parapeto: { pl: 'Viviendas parapetadas', f: 1, boton: { n: 'Parapetar' }, t: 'E', hace: 'Entra uno y tira', mas: '' },
+  escuela: { pl: 'Escuelas', f: 1, boton: { n: 'Escuela' }, t: 'Mayús+E', hace: 'Tres que van por agua y tierra', mas: '' }, horno: { pl: 'Hornos', t: 'Mayús+E', hace: 'Una pieza gigante', mas: '' }, foso: { pl: 'Trincheras', boton: { n: 'Trinchera' }, t: 'Mayús+E', hace: 'Cubre a los que están en ella', mas: '' }, casamata: { pl: 'Búnkeres', hace: 'Entra uno y tira', mas: '' }, erizo: { pl: 'Obstáculos', hace: 'Frena a las máquinas', mas: '' },
+  clonera: { pl: 'Cubas de clones', f: 1, boton: { n: 'Clones' }, t: 'Mayús+E', hace: 'Cada soldado sale con otro, gratis', mas: '' },
+  dro: { pl: 'Drones', foto: 4, hace: '', mas: '', gana: 'tropa a pie suelta y obreros', pierde: 'antiaéreo, fusilero y nave' }, gvf: { pl: 'Fusileros de la Guardia', boton: { n: 'Guardia Verde' }, foto: 0, hace: 'Cinco que van juntos', mas: '' }, gva: { pl: 'Antitanques de la Guardia', foto: 1, hace: '', mas: '' }, gvm: { pl: 'Mechas', foto: 3, hace: '', mas: '' }, maf: { pl: 'Marines', boton: { n: 'Pelotón' }, foto: 0, hace: 'Dos fusiles y un antitanque', mas: '' }, maa: { pl: 'Marines antitanque', foto: 1, hace: '', mas: '' },
+  gig: { pl: 'Piezas gigantes', f: 1, foto: 6, t: 'E', hace: 'Un tiro que borra todo', mas: '', gana: 'edificios y tropa quieta', pierde: 'nave, tanque y todo lo que llegue cerca' }, atl: { pl: 'Artilleros', foto: 3, t: 'F', hace: 'Mecha con un cañón', mas: '', gana: 'infantería y edificios', pierde: 'antitanque y nave' }, sic: { pl: 'Sicarios', foto: 0, t: 'F', hace: 'No se lo ve, y mata de un tiro', mas: '', gana: 'tropa a pie, de a uno', pierde: 'explorador y nave, que lo ven' },
   // los del mar (plan/AGUA.md): sólo se ven en un mapa con agua. Sin foto: van con el dibujo de iconos.js. Las letras solas ya están todas repartidas: el Astillero va con Mayús+F, que tampoco usa ningún verbo de facción
   pesq: { pl: 'Pesqueros', t: 'R', hace: 'Junta en el mar', mas: `Va y viene solo entre un campo de mar y tu ${EDI.astillero.n} o tu faro, el que le quede más cerca. Trae ${MAR.carga} por viaje. No ocupa lugar, pero son ${letras(UNI.pesq.tope)} como mucho. No pelea: si le tiran se guarda en el ${EDI.astillero.n}, que además lo arregla.` },
   astillero: { pl: 'Astilleros', t: 'Mayús+F', gana: 'tropa a flote y barcos', pierde: 'lo que le tire desde tierra', hace: 'Para pescar y cruzar', mas: `Va en la orilla, pegado al agua. Con el primero, toda tu tropa cruza el agua sola: a flote va despacio, no tira y recibe ${MAR.mitad === .5 ? 'la mitad' : `el ${pc(MAR.mitad)}`} del daño. Saca pesqueros, recibe lo que pescan y arregla al barco que se queda quieto a menos de ${MAR.cerca} m. Al submarino lo ve a ${ESCONDE.sub.ven.astillero} m.` },
@@ -91,7 +99,7 @@ export const SACA = Object.fromEntries(Object.keys(EDI).map((k) => [k, [...Objec
 export const OBRAS = ['vivienda', 'huerta', 'deposito', 'cuartel', 'nido', 'barricada', 'fabrica', 'arsenal', 'canon', 'anti', 'centro', 'pista'];
 /** Con qué se cubre, dicho: «entre los árboles». */
 /** «60 de chatarra» · «20 de comida y 30 de chatarra» */
-export const recursos = ($, fac) => lista(['c', 'h', 'l'].filter((k) => $[k] > 0).map((k) => `${num($[k])} de ${deQue(fac || undefined, k)}`));
+export const recursos = ($, fac) => lista(['c', 'h', 'l'].filter((k) => $[k] > 0).map((k) => `${num($[k])} de ${RECURSO[k]}`));
 export const TAPA = { monte: 'entre los árboles', piedras: 'entre las piedras', casas: 'contra las casas', muro: 'atrás del muro', barricada: 'atrás de la barricada', trinchera: 'en la trinchera' };
 /** Lo mismo donde hay agua (`mapa.agua`): se suma lo del mar. En un mapa seco no se nombra. Los barcos son los `UNI` con `mar`. */
 export const OBRAS_MAR = [...OBRAS, ...Object.keys(EDI).filter((k) => EDI[k].mar)];
@@ -118,18 +126,16 @@ const TRAE = (60 * JUNTA.carga) / (JUNTA.carga / JUNTA.ritmo + 1 + 4 / UNI.obr.v
 export const conHerr = (n) => { const $ = MEJORAS.herr.$[Math.min(n, MEJORAS.herr.$.length - 1)]; return Math.round((($.c ?? 0) + ($.h ?? 0) + ($.l ?? 0)) / (TRAE * HERR * (3 + 1.2 * n)) / 5) * 5; };
 /** Lo que esa facción encarga y no es de todas, o lo que le cambia de nombre: sale de su `propio.cosas`. `fac` se pasa sólo si se juega con las reglas de cada una. */
 export const cosaDe = (fac, k) => FACCIONES[fac]?.propio?.cosas?.[k];
-/** Cómo le dice esa facción a lo que se gasta: si junta todo en una sola caja (`propio.caja`), el nombre de la caja; si no, el recurso. `fac`, sólo con las reglas de cada una. */
-export const deQue = (fac, k) => FACCIONES[fac]?.propio?.caja?.n ?? RECURSO[k];
 /** La ficha de un tipo como la dice esa facción: nombre, plural, para qué es, a quién le gana y a qué le teme, si los cambia ahí. Sin `fac`, la de siempre. */
-export function fichaDe(fac, t) { const f = FICHA[t], c = cosaDe(fac, f?.clave); return c ? { ...f, n: c.n ?? f.n, pl: c.pl ?? f.pl, varias: c.pl ? undefined : f.varias, f: c.f ?? f.f, hace: c.dice ?? f.hace, mas: c.mas ?? f.mas, gana: c.gana ?? f.gana, pierde: c.pierde ?? f.pierde } : f; }
+export function fichaDe(fac, t) { const f = FICHA[t], c = cosaDe(fac, f?.clave); return c ? { ...f, n: c.n ?? f.n, pl: c.pl ?? f.pl, varias: c.pl ? undefined : f.varias, f: c.f ?? f.f, boton: c.boton ?? f.boton, hace: c.dice ?? f.hace, mas: c.mas ?? f.mas, gana: c.gana ?? f.gana, pierde: c.pierde ?? f.pierde } : f; }
 /** Cómo se llama un botón para este bando ahora: las mejoras y las etapas, por el nivel que sigue. */
 export function nombre(k, eco, fac) {
-  const c = cosaDe(fac, k); if (c?.n) return c.n; if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k]?.n ?? k;
+  const c = cosaDe(fac, k); if (c?.boton?.n ?? c?.n) return c.boton?.n ?? (c.n.length > 14 && POR[k]?.boton?.n ? POR[k].boton.n : c.n); if (k === 'etapa') return ETAPAS[Math.min(ETAPAS.length - 1, eco.et + 1)].n; const m = MEJORAS[k]; if (!m) return POR[k]?.boton?.n ?? POR[k]?.n ?? k;
   return m.et.length > 1 ? `${m.n} ${Math.min(m.et.length, eco.mej[k] + 1)}` : m.n;
 }
 /** Lo que da, en una línea que entra en el botón, y lo que lo explica en el cartel. `abren`: lo que se abre con la etapa que sigue, si no es lo de todas (`abreEn`, en ley.js). */
 export function da(k, eco, fac, abren = abre(eco.et + 1)) {
-  const c = cosaDe(fac, k); if (c?.dice) return { hace: c.dice, mas: c.mas ?? '' };
+  const c = cosaDe(fac, k); if (c?.boton?.dice ?? c?.dice) return { hace: c.boton?.dice ?? c.dice, mas: c.boton?.mas ?? c.mas ?? '' };
   if (k === 'etapa') { const v = abren; return { hace: abreCorto(eco.et + 1, v), mas: v.length ? `${fuerzaDe(eco.et + 1) ? `Toda tu tropa pasa a pegar y aguantar ${pc(fuerzaDe(eco.et + 1))} más que al principio. ` : ''}Abre ${lista(v)}. El ${EDI.centro.n} pega más fuerte.${c?.mas ?? ` Mientras tanto, ese ${EDI.centro.n} no saca obreros.`}` : '' }; }
   if (k === 'herr') return { hace: `Todos juntan ${pc(HERR)} más`, mas: `Cada obrero junta más rápido y carga más por viaje, también los que salgan después. Conviene desde unos ${conHerr(eco.mej?.herr ?? 0)} obreros: con menos, esa plata rinde más en gente.` };
   if (k === 'armas') return { hace: `Pega y aguanta ${pc(SUBE.armas)} más`, mas: 'Para toda la tropa, también la que ya está en el campo.' };

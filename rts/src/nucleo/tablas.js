@@ -32,6 +32,8 @@ export const CONTRA = {
   cubierta:   { inf: 40, lig: 30, pes: 10, aire: 100, edif: 5, def: 5, casco: 8 },         // la de la Escolta: antiaérea que también barre la playa. Es la fila con la que se midió el plan del agua; la de arriba bajó después, para la torre y el Antiaéreo
   naval:      { inf: 80, lig: 60, pes: 60, aire: 0, edif: 110, def: 110, casco: 130 },     // la del Crucero: la de la Artillería, desde el agua
   torpedo:    { inf: 55, lig: 55, pes: 100, aire: 0, edif: 40, def: 0, casco: 140 },       // sólo a lo que está en el agua y al Astillero (`alMar`, en datos.js): lo de `inf` y `pes` es para el que va a flote
+  autocanon:  { inf: 100, lig: 60, pes: 30, aire: 90, edif: 25, def: 20, casco: 15 },      // la del Mecha de la Guardia Verde: buena contra gente y naves, algo contra tanques (a ojo)
+  certero:    { inf: 100, lig: 6, pes: 2, aire: 0, edif: 2, def: 2, casco: 2 },            // la del sicario: uno de a pie por tiro; a las máquinas, casi nada (a ojo)
   embiste:    { inf: 25, lig: 100, pes: 100, aire: 0, edif: 100, def: 100, casco: 0 },     // la del Ashigaru: el cuerpo. Pega según la velocidad con que choca (EMBISTE), y sólo al que toca. A un barco no llega (datos.js)
 };
 /* de: edificio del que sale · t: segundos · pob: lugar que ocupa · et: etapa desde la que se puede */
@@ -69,6 +71,19 @@ Object.assign(UNI, {
   jia: { n: 'Jiaolong', de: null, $: { c: 60, h: 120 }, t: 38, pob: 2, et: 9, hp: 420, bl: 'lig', arma: 'bala', dmg: 2, cd: .5, ran: 30, v: 7 },   // un chorro de agua: cuenta como bala
   kib: { n: 'Kiboko', de: null, $: { c: 60, h: 180 }, t: 38, pob: 2, et: 9, hp: 460, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 9 },
   ctn: { n: 'Contenedor', de: null, $: { c: 80, h: 200 }, t: 45, pob: 3, et: 9, hp: 540, bl: 'lig', arma: 'bala', dmg: 7, cd: .5, ran: 22, v: 6 },
+});
+/* Lo que saca el edificio único de cada facción (plan/facciones/EDIFICIOS.md, parte 3). `de: null` y `et: 9`: de dónde y desde cuándo lo dice la ley, en `suyas`. El precio de cada uno suma, entre todos los del pelotón, el de esa parte; la vida, el daño y el paso son a ojo.
+   `aviso`: segundos antes de caer en que el tiro se ve en el suelo, para los dos · `anfibio`: va por agua y por tierra aunque su bando no tenga Astillero */
+Object.assign(UNI, {
+  dro: { n: 'Dron asesino', de: null, $: {}, val: 90, t: 120, pob: 0, et: 9, hp: 70, bl: 'aire', arma: 'bala', dmg: 8, cd: .5, ran: 22, v: 13 },   // gratis: lo que vale (90) es de EDIFICIOS.md, 4. Con 70 de vida, seis Fusileros lo bajan en unos 7 s
+  gvf: { n: 'Fusilero de la Guardia', de: null, $: { c: 60, h: 30 }, t: 15, pob: 1, et: 9, hp: 260, bl: 'inf', arma: 'bala', dmg: 15, cd: 1, ran: 29, v: 4.8, aire: 1 },
+  gva: { n: 'Antitanque de la Guardia', de: null, $: { c: 70, h: 60 }, t: 15, pob: 1, et: 9, hp: 235, bl: 'inf', arma: 'cohete', dmg: 62, cd: 3, ran: 40, v: 4.8, aire: 0 },
+  gvm: { n: 'Mecha de la Guardia', de: null, $: { c: 50, h: 150, l: 120 }, t: 15, pob: 2, et: 9, hp: 620, bl: 'lig', arma: 'autocanon', dmg: 16, cd: .4, ran: 34, v: 4.8, aire: 1 },   // los cinco: 300 c 300 h 120 l
+  maf: { n: 'Marine', de: null, $: { c: 55, h: 45, l: 15 }, t: 12, pob: 1, et: 9, hp: 240, bl: 'inf', arma: 'bala', dmg: 14, cd: 1, ran: 28, v: 5.6, aire: 1, anfibio: 1 },
+  maa: { n: 'Marine antitanque', de: null, $: { c: 70, h: 70, l: 20 }, t: 12, pob: 1, et: 9, hp: 225, bl: 'inf', arma: 'cohete', dmg: 58, cd: 3, ran: 38, v: 5.6, aire: 0, anfibio: 1 },   // dos y uno: 180 c 160 h 50 l
+  gig: { n: 'Pieza gigante', de: null, $: { c: 200, h: 700, l: 450 }, t: 90, pob: 6, et: 9, hp: 900, bl: 'lig', arma: 'explosivo', dmg: 420, cd: 12, ran: 90, min: 35, area: 10, v: 2, aviso: 3 },
+  atl: { n: 'Artillero', de: null, $: { c: 80, h: 220, l: 40 }, t: 45, pob: 3, et: 9, hp: 760, bl: 'lig', arma: 'explosivo', dmg: 62, cd: 3, ran: 42, min: 10, area: 4, v: 4 },
+  sic: { n: 'Sicario', de: null, $: { c: 120, h: 100, l: 80 }, t: 35, pob: 2, et: 9, hp: 140, bl: 'inf', arma: 'certero', dmg: 280, cd: 5, ran: 60, v: 4.6 },   // 280: voltea a un Fusilero entero con todo el armamento encima (181,5 × 1,43)
 });
 /**
  * El que embiste (`F.pasa`). desde: m/s con los que un choque ya hace algo · por: lo que pega por cada m/s arriba de eso: a 8,5, 270, lo que aguanta un Explorador (los tres, de la hoja del Shogunato) · toca: metros entre los dos cuerpos con los que ya chocó · queda: con qué parte de la velocidad sigue
@@ -109,6 +124,22 @@ export const EDI = {
   templo:  { n: 'Templo', $: { h: 90 }, t: 20, et: 9, hp: 700, r: 6 },
   andamio: { n: 'Andamio', $: {}, val: 100, t: 150, et: 9, hp: 400, r: 5 },
   aldea:   { n: 'Aldea', $: { c: 40, h: 100 }, t: 35, et: 9, pob: 6, hp: 2000, r: 7, arma: 'bala', dmg: 10, cd: .5, ran: 45, peso: 90 },
+  /* el edificio único de cada facción y sus piezas (plan/facciones/EDIFICIOS.md, parte 3): el precio, de ahí; la vida, el tiempo y las armas, a ojo. `et: 9`: desde cuándo, cuántos y qué más hace lo dice cada ley, en `suyas` (propio/unico.js)
+     `otra`: una segunda arma; a cada uno le tira con la que más le hace · `fijo`: mira para donde se lo puso y no se gira · `porton`: cierra el paso a todos menos a los suyos */
+  hangar:  { n: 'Hangar de drones', $: { h: 300, l: 150 }, t: 45, et: 9, hp: 2000, r: 6 },
+  guarida: { n: 'Nido escondido', $: { h: 220, l: 40 }, t: 30, et: 9, def: 1, hp: 1400, r: 3, arma: 'bala', dmg: 20, cd: .4, ran: 38, aire: 1, arco: 120, otra: { arma: 'perforante', dmg: 150, cd: 2.6 }, peso: 420 },
+  academia: { n: 'Academia Espartana', $: { h: 350, l: 100 }, t: 45, et: 9, hp: 2200, r: 6 },
+  mercado: { n: 'Mercado Negro', $: { h: 300, l: 150 }, t: 45, et: 9, hp: 1800, r: 6 },
+  muralla: { n: 'Gran Muralla', $: { h: 300 }, t: 40, et: 9, hp: 2400, r: 6 },
+  tramo:   { n: 'Tramo de muralla', $: { h: 60 }, t: 10, et: 9, bl: 'def', hp: 1500, r: 5, porton: 1 },
+  torreon: { n: 'Torre de la muralla', $: { h: 180, l: 20 }, t: 24, et: 9, bl: 'def', hp: 1700, r: 5, entran: 2, desde: 1, suyo: 1, arma: 'bala', dmg: 26, cd: .4, ran: 42, aire: 1, peso: 280 },
+  parapeto: { n: 'Vivienda parapetada', $: { h: 60 }, t: 12, et: 9, pob: 8, hp: 1280, r: 4, entran: 1, desde: 1, arma: 'bala', dmg: 14, cd: .4, ran: 32, aire: 1, peso: 130 },   // 1280: la Vivienda y 60 % más
+  escuela: { n: 'Escuela de Marines', $: { h: 300, l: 100 }, t: 45, et: 9, hp: 2000, r: 6 },
+  horno:   { n: 'Gran Horno', $: { h: 450, l: 200 }, t: 60, et: 9, hp: 2600, r: 8 },
+  foso:    { n: 'Sistema de trincheras', $: { h: 250, l: 40 }, t: 40, et: 9, bl: 'def', hp: 1600, r: 6, entran: 8, zanja: 1, arco: 90, fijo: 1 },
+  casamata: { n: 'Búnker de las trincheras', $: {}, val: 150, t: 1, et: 9, bl: 'def', hp: 1500, r: 5, entran: 1, desde: 1, arco: 90, fijo: 1, arma: 'bala', dmg: 26, cd: .4, ran: 40, aire: 1, peso: 260 },
+  erizo:   { n: 'Obstáculo', $: {}, val: 30, t: 1, et: 9, bl: 'def', hp: 600, r: 3 },
+  clonera: { n: 'Cuba de clones', $: { h: 400, l: 200 }, t: 50, et: 9, hp: 2000, r: 6 },
   /* el del mar (plan/AGUA.md, parte 3): sólo donde hay agua (`mar`, la etapa), y le tira nada más que a lo que está en el agua. Sin `peso`: a la tropa de tierra no le hace nada */
   astillero: { n: 'Astillero', $: { h: 150 }, t: 30, et: 9, mar: 1, hp: 2400, r: 6, arma: 'perforante', dmg: 70, cd: 2, ran: 40 },
 };
@@ -147,6 +178,8 @@ export const MAR = { lento: 4, sube: 2, mitad: .5, cruce: 4, carga: 20, ritmo: .
  * El que se agregue acá queda escondido en todo el juego: no se dibuja, no sale en el radar y no se elige ni se apunta mientras el otro no lo vea. Vale para unidades y para edificios.
  */
 export const ESCONDE = { sub: { ven: { esc: 38, nav: 38, astillero: 38 }, todos: 12, tira: .3, queda: 6 } };
+/* El nido de la Federación y el sicario (EDIFICIOS.md, parte 1): los ve el que tiene buen ojo a menos de 20 m, y nadie más */
+for (const k of ['guarida', 'sic']) ESCONDE[k] = { ven: { exp: 20, obr: 20, nav: 20 }, todos: 0, tira: .3, queda: 6 };
 export const SUPER = { carga: 330, dmg: 2500, area: 28 };
 export const RELOJ_CAPITAL = 840;               // en una capital la superarma ya está puesta: tira a los 14:00
 /** Batallón: lo que aparece por cada unidad del mapa. */

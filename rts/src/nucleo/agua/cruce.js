@@ -12,6 +12,7 @@ import { F, MAR, BARCO } from '../datos.js';
 import { Nav } from '../nav.js';
 import * as Cuentas from '../cuentas.js';
 
+const NADAN = .8;                            // el que cruza solo, sin gomón ni Astillero (`F.anfibio`): a qué parte de su paso va por el agua, sin el rato quieto de la orilla (a ojo)
 const LEJOS = 24, PASOS = Math.round(MAR.sube * 20);
 
 export function anfibia(mapa) {
@@ -42,9 +43,9 @@ export function flotan(P) {
   for (let i = 0; i < n; i++) {
     if (!P.vivo[i]) continue; const t = P.tipo[i]; if (F.red[t] === BARCO) { if (ley) { P.freno[i] = 1; P.mudo[i] = 0; } continue; }   // lo de tierra no sube al barco: la ley no lo frena ni lo calla (plan/AGUA.md, parte 9)
     if (F.red[t] > BARCO || F.edif[t]) continue;                              // ni lo que vuela, ni edificios
-    const w = P.fuera[i] || P.encima[i] ? 0 : W[N.celdaDe(P.x[i], P.z[i])]; if (w !== FL[i]) { FL[i] = w; if (!P.fuera[i]) { B[i] = PASOS; P.avisa({ q: 'flota', id: i, si: w === 1 }); } }
+    const w = P.fuera[i] || P.encima[i] ? 0 : W[N.celdaDe(P.x[i], P.z[i])]; if (w !== FL[i]) { FL[i] = w; if (!P.fuera[i]) { B[i] = F.anfibio[t] ? 0 : PASOS; P.avisa({ q: 'flota', id: i, si: w === 1 }); } }
     if (B[i]) { B[i]--; P.freno[i] = 0; P.mudo[i] = 1; }                      // infla el gomón, o lo deja en la playa
-    else if (w) { P.freno[i] = ley && P.freno[i] <= 0 ? 0 : MAR.lento / F.v[t]; P.mudo[i] = 1; }   // todos al mismo paso, tengan la ley que tengan; al que su ley frenó del todo, no lo suelta
+    else if (w) { P.freno[i] = ley && P.freno[i] <= 0 ? 0 : F.anfibio[t] ? NADAN : MAR.lento / F.v[t]; P.mudo[i] = 1; }   // todos al mismo paso, tengan la ley que tengan; al que su ley frenó del todo, no lo suelta
     else if (!ley) { P.freno[i] = 1; P.mudo[i] = 0; }                         // sin leyes nadie más toca esto: vuelve a su neutro
   }
 }

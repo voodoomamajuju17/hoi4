@@ -11,7 +11,7 @@ import { nace, Cinta, Repite, lee, escribe, acomoda } from '../../src/nucleo/rep
 
 const mapa = estepa(1), con = { mapa }, lista = (P, b) => Array.from(P.lista[b].subarray(0, P.cuantas[b])), lejos = (a, b, c, d) => Math.sqrt((a - c) ** 2 + (b - d) ** 2);
 const cab = (a, b, semilla, nivel = 2) => ({ semilla, bandos: [{ fac: a }, { fac: b }], nivel, modo: 'base', propio: 1, mapa: mapa.semilla, marca: 'ley', cuando: 0 });
-const HOY = ['nada', 'c', 'h', 'l', 'etapa', 'maximo', 'unico', 'ya', 'cola', 'cupo', 'lejos', 'terreno', 'campo', 'ocupado', 'tope', 'sincampo', 'aparte', 'sindescarga', 'tapa', 'notantos'];
+const HOY = ['nada', 'c', 'h', 'l', 'etapa', 'maximo', 'unico', 'ya', 'cola', 'cupo', 'lejos', 'terreno', 'campo', 'ocupado', 'tope', 'sincampo', 'aparte', 'sindescarga', 'tapa', 'notantos', 'pide', 'pegado', 'sincasa', 'sucasa'];
 
 /* ---------------------------------------------------------------- lo que tiene que cerrar siempre */
 function cierra(P) {

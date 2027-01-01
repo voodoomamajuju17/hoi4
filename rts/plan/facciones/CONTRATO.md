@@ -143,7 +143,7 @@ De adentro, para no pisarlos: `perdio seVan bajan _vuela`.
 
 | Firma | Qué hace |
 |---|---|
-| `P.entra(b, k, n)` → número | Todo lo que entra a una caja: cosecha, socorro, pueblos, fletes, válvulas. Pasa por el dato `ley.caja` y suma en `r` y en `juntado`. Devuelve lo que sumó. Lo que se **devuelve** (cancelar) no pasa por acá |
+| `P.entra(b, k, n)` → número | Todo lo que entra a una caja: cosecha, socorro, pueblos, fletes, válvulas. Suma en `r` y en `juntado`. Devuelve lo que sumó. Lo que se **devuelve** (cancelar) no pasa por acá |
 | `P.cobra(de, a, n)` → número | Le saca hasta `n` al bando `de`, del recurso que más tenga (a igual cantidad, en el orden c, h, l), sin dejarlo bajo cero. Se lo da a `a` con `P.entra`. `a = -1`: a nadie. Devuelve lo que sacó |
 | `P.paga(b, $)` → `''` o `'c' 'h' 'l'` | Cobra **justo ese precio**, o dice qué falta primero y no toca nada. Es lo que usa un verbo que cuesta |
 | `P.saca(i)` → sí o no | Una unidad se va: no cuenta como baja, ni pérdida, ni mérito, y **no llama a `cayo`** (tampoco a la del dueño: el que la saca, que anote). Los que llevaba bajan ahí. Evento `{ q: 'muere', …, por: -1, propio: true }`. Un edificio se saca con `P.desarma(e, seVa = false)`, que sí llama a `cayo`, con `bd = -1`. `seVa: true`: no lo tiraron, se levantó solo (un campamento). El evento va con `seVa`, y la pantalla lo baja sin humo, ruido, escombros ni aviso |
@@ -237,7 +237,7 @@ FACCIONES.md nombra unas 35 funciones. Quedan **17 que llama el núcleo**, la ta
 | `sale` | `sale` |
 | `sirve`, `elige`, `baja` | `baja` (−1: ese campo no se trabaja) y `rinde` (ordena) |
 | `gasta` | `campo.gasta[b]`, un efecto que escribe `paso` |
-| `entra`, `da`, `rendido`, `miedo` | datos: `caja`, `da`, `seQueda`, `miedo` |
+| `entra`, `da`, `rendido`, `miedo` | datos: `da`, `seQueda`, `miedo` |
 | `pueblos` | no hace falta: el desalojado es del Imperio (6.3) y Alta Mar no toma ninguno |
 | `socorro` | adentro de `segundo` |
 | `pisa` | adentro de `paso` |
@@ -268,7 +268,6 @@ Nunca, ninguna: `P.orden` (salvo `ia.gesto`), llamar a la ley del otro (salvo `P
 | `ventaja` | `null` | los números en los que ésta es mejor, ya armados: `ventaja: VENTAJA.XXX`, de `propio/ventajas.js`. Los leen el nacer (`vida`), el tiro (`pega`), el paso (`anda`), el grado (`grado`), el trueque, y la ley común: `COMUN.cosa` (`precio tarda et`) y `COMUN.segundo` (`entra regala`). **La que escribe su `cosa` o su `segundo` tiene que llamar a los de `COMUN`**, o pierde esa parte. Lo que da un pueblo va aparte, en `da: SOLAS.XXX.da` |
 | `miedo` | `null` | `null`: la cuenta de siempre · `0`: no se asustan, no se esconden y la campana contesta `'nada'` · `{ fus: 1, at: 1 }`: cuánto cuenta cada tipo ajeno, también los edificios que tiran; el que no está, 0 |
 | `viaja` | `true` | `false`: la carga llena entra sin caminar (6.2) |
-| `caja` | `null` | `{ c: ['h', 0.85] }`: en qué entra cada recurso y a cuánto. El que no está entra igual |
 | `campo` | `{ huerta: { k: 'c', siembra, resiembra, lug, rinde, clase: 'trigal' } }` | lo que deja cada tipo con `F.campo`. `clase`: la del campo (`trigal fierros veta ruinas`), que es de donde salen sus textos y su sonido. `resiembra: null`: al agotarse, el edificio se va solo. El que no figura no deja campo |
 | `da` | `PUEBLO.da` | lo que da por segundo un pueblo suyo, del recurso de ese pueblo |
 | `seQueda` | `true` | el pueblo que rinde a tiros: suyo, o vacío (`false`) |
@@ -601,7 +600,6 @@ propio: {
   otros: [ … igual que el verbo, y con su `tecla` … ],                   // hasta tres, al lado
   clic: [{ v, cuando(P, yo, ids, blanco, p), dice }],                   // el clic derecho que es un verbo
   cuenta: { n, dice, dibujo, lee(P, b), ajena },                        // el único contador propio; `ajena`: el rival también lo ve. `lee` → { v, de, reloj, tono, dice, parte, raya }: `dice`, qué alcanza con eso, al lado; `parte` (0 a 1), una tira llena hasta ahí, con una marca en `raya`
-  caja: { n, dibujo, falta, corto, sale(P, b), dice(P, b) },            // si junta todo en una sola caja: el nombre y el dibujo que reemplazan a los tres recursos en toda la pantalla
   obra,                                                                 // lo que dice un edificio propio a medio hacer, si no lo levantan los obreros
   filas(P, b),                                                          // hasta tres tarjetas fijas a la izquierda: { n, dice, reloj, tono, ids, x, z }
   ajenas(P, b),                                                         // lo mismo, para el otro, en un renglón solo y con `dibujo` en vez del nombre
@@ -635,7 +633,6 @@ propio: {
 | `dicho(o)`, en un verbo | cómo se llama esa orden en una repetición, si el mismo botón hace dos cosas |
 | `opciones(P, yo)`, `fijos` | de qué se elige adentro del verbo, hasta ocho: `[{ k, n, $, antes, dice, globo }]`. Con el verbo en la mano salen de tarjetas donde va el panel; se elige con su número (sin Ctrl ni Mayús, que siguen siendo del grupo) o tocándola, y queda para la próxima. La `k` va en la orden, y la reciben `lee`, de cuarta, y `dice`, en `o.k`. `fijos`: los motivos **suyos** que apagan la tarjeta sin mirar el lugar |
 | `segura(P, yo, ids)` | qué se pierde, o `''`. Si contesta algo, apretarlo una vez lo dice y no manda nada; la segunda, con los mismos elegidos y antes de tres segundos y medio, sale. Es lo de Demoler. Sólo en los `'ya'` |
-| `caja` | con ella arriba queda un número solo, el de `h`, y todos los precios llevan ese dibujo. Las frases que dicen «chatarra» dicen `n`; las que no saben cuánto falta, `falta` y `corto`. El Centro no muestra el trueque si la ley contesta `'nada'`. Con `sale`, el «Alcanza en…» descuenta lo que se le va |
 | `dibujo` | trazos de SVG de 24 × 24. Un trazo con `class="papel"` y `style="--papel:color"` va relleno: apagado si no corre nada, vaciándose con el reloj de `lee` o de `ajenas` (que tiene que decir `de`), y rojo si es un mal momento |
 | `tecla` | la de cada uno de los `otros`: si no dice, **J**, **L** y **Mayús+W**. Las tomadas: `A M S G X Q P W O C B Z H Y` y, en los botones, `F T E R N V U D I K` |
 | `mantiene`, `largo` | segundos que hay que tenerlo apretado, con un anillo que se llena, y cómo se llama lo que hace. Un `ya` con `mantiene` y sin `largo` sale **sólo** apretado: el toque llega sin la `k` y la ley lo niega con un motivo que lo explica. El que se apunta queda en la mano al apretar, y el clic no espera a que suelten; el `ya` sale al soltar. Manda el mismo `v`; `arma` recibe `o.largo` y pone otra `k` |
@@ -924,7 +921,6 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 
 | | Antes | Ahora | Parte |
 |---|---|---|---|
-| Un recurso que la ley cambia por otro (`caja: { c: [...] }`) | la computadora juntaba, contaba y trocaba los tres, y la pantalla también | el que no se usa no se junta, no tiene Depósito ni trueque, y no va arriba (`E.usa(k)`; `noUsa(P, b, k)`, en `mando/ley.js`) | 8.1, 9.4 |
 | Huertas de la computadora | desde los 8:00, y si faltaba comida | `ia.manera` puede decir desde cuándo (`hue0`), y miran el recurso que da su campo | 8.1 |
 | La Herramienta de la computadora | cuando ya le sobra | `herr1: 1` en su `manera`: con la misma prisa que un obrero | 8.1 |
 | La computadora, «sobran obreros» | los que no tienen campo | tampoco cuenta a los que la ley no deja andar | 8.1 |
@@ -958,7 +954,6 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 |---|---|---|---|
 | `trato.deja` y `trato.manda` | no estaban | uno parado en cada pueblo, y unos pocos que corren ya a una unidad del otro | 8.1 |
 | `opciones` y `fijos` en un verbo; `lee(P, yo, ids, k)` | un verbo hacía una cosa | se elige cuál con el verbo en la mano, por número o por tarjeta | 9.1 |
-| `propio.caja` | tres recursos en toda la pantalla | uno, con su nombre y su dibujo | 9.1 |
 | `{h}` en un aviso | «+150 de chatarra», también al que no tiene chatarra | cómo la llama el que lee: «+150 de dividendos» | 9.1 |
 | `propio.obra` | «Está parado: mandale obreros», aunque no los levanten ellos | lo que diga la facción | 9.1 |
 | `dibujo` en `piezas.precio`, y `piezas.elegido` | sólo texto y precio | la marca adelante | 9.2 |
@@ -977,7 +972,7 @@ El Reino Celeste (`NAS`) y el Shogunato (`ZJP`) ya están enteros. Lo que les fa
 - **Al otro se le pide algo sólo si puede.** Un aviso que dice qué hacer tiene que mirar antes si llega, o si la amenaza se puede cumplir: si no, dice qué pasa y dónde.
 - **Un cartel arriba de un pueblo lo tapa el techo o lo tapa a él.** El de la válvula va plantado afuera, del lado del que mira.
 
-**Los contratos, rehechos sobre la común** (hoy). La Unión hace su tropa como todas y además la contrata. De esta parte salieron `caja`, la válvula, los edificios que caen, `trato.deja` y su cabeza entera; `propio.caja` y `propio.obra` siguen en el juego y no los usa ninguna de las diez. Lo que se aprendió:
+**Los contratos, rehechos sobre la común** (hoy). La Unión hace su tropa como todas y además la contrata. De esta parte salieron `caja`, la válvula, los edificios que caen, `trato.deja` y su cabeza entera; `ley.caja`, `propio.caja` y `propio.obra`, que ya no usaba ninguna de las diez, se borraron con los edificios únicos (parte 22). Lo que se aprendió:
 - **Lo que está por llegar ocupa lugar**: después de sumar a `envios` hay que llamar a `poblacion(P)`, que si no la caja de población queda vieja por un paso y entra uno de más.
 - **La regla de oro se prueba con la huella**: `LEYES.X = SOLAS.XXX`, la misma partida con `gesto: 0`, y se comparan las dos con `P.propio` vacío (`pruebas/propio/FCU.mjs`, `raros`).
 
@@ -988,7 +983,6 @@ La Comuna y la Unión se hicieron por separado y con el mismo punto de partida. 
 | | La Comuna | La Unión | Quedó | Parte |
 |---|---|---|---|---|
 | El tercer dato de `lee`, en un verbo | los elegidos | la opción elegida | `lee(P, yo, ids, k)`, siempre los cuatro | 9.1 |
-| `caja` en la ley | la comida entra en chatarra, a pérdida: el trigal no se usa | los tres recursos entran en la misma caja, a la par: se usan todos | un recurso no se usa si entra en otro **y** rinde menos de 1 (`E.usa(k)`). En la pantalla, `noUsa` mira en qué entra: la chatarra de la Unión es su caja y nunca se esconde | 8.1, 9.4 |
 | Lo que da un pueblo | `dicePueblo`, con el recurso que ella junta | «Cerrado: ahora no da nada», y el nombre de su caja | `dicePueblo(P, b, k, p, pone)`: si se le da el pueblo `p`, mira si está cerrado | 9.4 |
 | La radio | dice sola las de `pueblo`, `perdido`, `perdida` y `sintrabajo` | la compra de un pueblo ya la dice su aviso | las dos; la que tiene un aviso para eso no pone además esa clave en `propio.frases`, o se oyen dos seguidas | 9.1 |
 
@@ -1053,7 +1047,7 @@ Las que ruedan son `lig`, menos el Ashigaru, que es `pes`. **El Contenedor tambi
 
 ### 19.3 Lo que ya no usa ninguna
 
-`caja`, `viaja: false`, `miedo` 0, `restos`, `seQueda: false`, `cosa` que vuelve `null` para sacarle algo a una, el efecto `parado` en 2, 4 y 8, y los tipos `bar arp cuba colonia andamio` (y `campamento`, si no va lo del Hard Asset). **No se borran ahora**: `mentira.mjs` los prueba, y sacar un tipo del medio corre los números de los que siguen. Cuando estén las diez, se saca todo junto y una sola vez. `visto` sí se usa: es lo que necesita el Submarino. `P.cobra`, el peaje de los faros.
+`viaja: false`, `miedo` 0, `restos`, `seQueda: false`, `cosa` que vuelve `null` para sacarle algo a una, el efecto `parado` en 2, 4 y 8, y los tipos `bar arp cuba colonia andamio` (y `campamento`, si no va lo del Hard Asset). **No se borran ahora**: `mentira.mjs` los prueba, y sacar un tipo del medio corre los números de los que siguen. Cuando estén las diez, se saca todo junto y una sola vez. `visto` sí se usa: es lo que necesita el Submarino. `P.cobra`, el peaje de los faros.
 
 ## 20. Qué cambió con los barcos (etapa 2 del agua)
 
@@ -1064,7 +1058,7 @@ Sólo en un mapa con `mapa.agua`; en la Estepa nada de esto corre. El detalle, e
 - **La mitad del daño** a flote se saca en `aguante` (`combate.js`), cuando el tiro llega y después del `golpe` de las dos leyes: la ley no la ve.
 - **`cosa` y `sale`**: el Astillero y el Pesquero los da `COMUN.cosa` a todas (`et: 9` con `mar: 1`), así que la ley que pasa por ahí los tiene a su precio. La que arme su lista sin pasar por `COMUN` se queda sin agua.
 - **`donde`**: el motivo `'orilla'` del Astillero está en `COMUN.donde`. La ley que no delegue ahí tiene que preguntarlo (`enLaOrilla`).
-- **`caja`**: la pesca entra por `P.entra`, como lo que trae un obrero. El Pesquero no es obrero: no usa `rinde`, `baja`, `viaja` ni las Herramientas.
+- **Lo que se junta**: la pesca entra por `P.entra`, como lo que trae un obrero. El Pesquero no es obrero: no usa `rinde`, `baja`, `viaja` ni las Herramientas.
 - **`cura`**: a los barcos no los cura la ley; los arregla el Astillero (`economia.js`, `arreglo`).
 - **`toma`**: ni un barco ni el que va a flote cuentan para tomar un pueblo (`tomaPor`), y el pueblo que rinde un barco queda vacío aunque la ley diga `seQueda`.
 - **`pesa`**: `P.pesa` no le pregunta a la ley por los barcos, ni por el que va a flote cuando la cuenta es de un lugar; en el total sí.
@@ -1163,3 +1157,110 @@ export const UNICA = { k: 'cpi', arma: () => leer('mod:EFE_mecanizada@6.6'), tex
 - **La vista**: las seis que faltaban tienen su `src/vista/propio/XXX.js` vacío y anotado. Lo tendido en el suelo sale con un borde común hasta que su nombre esté en `pisos` de tu vista: `this.pisos = new Set(['zanja'])`.
 - **Los avisos**: `P.di(b, 'cavo', { x, z })` en la ley y `avisos.cavo` en tu facción, como siempre. La ficha de la única no se compara con «lo común», que no hay.
 - **Teclas**: la U es de la única en su edificio, y por eso los Hijos del Cóndor, que son un verbo, van con Mayús+U. W, J, L y Mayús+W, de los verbos.
+
+## 22. El edificio único: lo común
+
+Lo que usa más de uno de los diez edificios de `EDIFICIOS.md`, ya puesto y probado: `pruebas/propio/unico.mjs` (cada gancho), `cabeza.mjs` (la computadora) y `edificio.mjs` (la pantalla, con mouse y teclado). `mentira.mjs` lo usa casi todo. Con el modo común nada de esto corre.
+
+**Para arrancar.** Los renglones de las diez están escritos en `pruebas/propio/filas.mjs`, con los números de la parte 3 de EDIFICIOS, y las palabras de prueba en `palabras.mjs`. Se copian, `suyas` y `mejoras` a `N propio/XXX.js`, `edificio` a su `ia`, `edificio` y `cosas` a `src/facciones/XXX.js`, y el edificio ya anda: se levanta, saca lo suyo, la computadora lo hace y el otro lo sabe romper. Lo que es sólo de ella se escribe arriba de eso. Mientras no estén en su ley se prueban con una U atrás: `node tools/cruces.mjs ASCU ASC --n 20 --con pruebas/propio/filas.mjs`; en el navegador, `TOMAS=carpeta node pruebas/propio/edificio.mjs --con=ASC`. Cada equipo toca lo suyo y nada más, como en la 21: si falta algo común, se pide.
+
+### 22.1 Los tipos
+
+Están al final de `TIPOS`, todos con `et: 9`, en este orden. El precio sale de EDIFICIOS, parte 3; **la vida, el tiempo y las armas, a ojo**: nadie midió ninguno en partidas. Los números de verdad están en `N tablas.js`; lo que cambia la ventaja de cada una, en sus listas de `ventajas.js`.
+
+| De quién | Edificio | Precio | t | Vida | Lo demás |
+|---|---|---|---|---|---|
+| ASC | `hangar` | 300 h 150 l | 45 | 2000 | |
+| APF | `guarida` | 220 h 40 l | 30 | 1400 | se pisa; mira 120°; bala 20 cada 0,4 s a 38 m, también al aire, y perforante 150 cada 2,6 s |
+| EFE | `academia` | 350 h 100 l | 45 | 2200 | |
+| FCU | `mercado` | 300 h 150 l | 45 | 1800 | |
+| SHD | `muralla` | 300 h | 40 | 2400 | |
+| | `tramo` | 60 h | 10 | 1500 | portón |
+| | `torreon` | 180 h 20 l | 24 | 1700 | entran 2, y tira también sola; bala 26 cada 0,4 s a 42 m |
+| NAS | `parapeto` | 60 h | 12 | 1280 | da 8 lugares; entra 1; bala 14 cada 0,4 s a 32 m |
+| HSN | `escuela` | 300 h 100 l | 45 | 2000 | |
+| NRE | `horno` | 450 h 200 l | 60 | 2600 | 5 celdas; los demás grandes, 4 |
+| ZAL | `foso` | 250 h 40 l | 40 | 1600 | se pisa; entran 8 y siguen tirando; 90°, fijo |
+| | `casamata` | con el foso | | 1500 | entra 1; 90°, fijo; bala 26 cada 0,4 s a 40 m |
+| | `erizo` | con el foso | | 600 | se pisa |
+| ZJP | `clonera` | 400 h 200 l | 50 | 2000 | |
+
+| De quién | Unidad | Precio | t | Gente | Vida | Lo demás |
+|---|---|---|---|---|---|---|
+| ASC | `dro` | gratis (vale 90) | 120 | 0 | 70 | vuela a 13 m/s; bala 8 cada 0,5 s a 22 m |
+| EFE | `gvf` ×3, `gva`, `gvm`, juntos | 300 c 300 h 120 l | 75 | 6 | 260, 235, 620 | a 4,8 m/s; 15 a 29 m; cohete 62 a 40 m; autocañón 16 cada 0,4 s a 34 m, también al aire |
+| HSN | `maf` ×2, `maa`, juntos | 180 c 160 h 50 l | 36 | 3 | 240, 225 | a 5,6 m/s; 14 a 28 m; cohete 58 a 38 m; **van por agua y por tierra** |
+| NRE | `gig` | 200 c 700 h 450 l | 90 | 6 | 900 | a 2 m/s; 420 en 10 m de radio cada 12 s, de 35 a 90 m; avisa 3 s antes |
+| ZAL | `atl` | 80 c 220 h 40 l | 45 | 3 | 760 | a 4 m/s; 62 en 4 m de radio cada 3 s, de 10 a 42 m |
+| FCU | `sic` | 120 c 100 h 80 l | 35 | 2 | 140 | 280 cada 5 s a 60 m; no se lo ve |
+
+`EDIFICIOS_UNICOS` y `SACADAS` (`N datos.js`) son esas dos listas por clave. Un arma nueva: `certero`. Datos nuevos en `F`: `aviso`, `anfibio`, `fijo`, `porton`, `otra`.
+
+### 22.2 En la ley
+
+Todo va en `suyas`, menos las mejoras. El comentario de arriba de `N propio/unico.js` tiene cada clave con su detalle, y `congela` no deja pasar una mal escrita.
+
+```js
+suyas: { hangar: { et: 3, tope: 1, saca: { k: 'dro', cada: 120, tope: 6 } }, dro: { de: 'hangar', et: 3, con: 'hangar' } },   // saca solo y gratis. `con`: no se encarga
+suyas: { clonera: { et: 3, tope: 1, clona: 'cuartel' } },                          // por cada uno a pie que sale de la cola del Cuartel, otro gratis, si hay lugar
+mejoras: { turno: { en: 'hangar', et: 3, $: { c: 0, h: 200, l: 100 }, t: 40, cada: { dro: 105 } } },   // de una sola vez. También `anda`, `tarda` y `precio` por tipo; para lo demás, tieneMejora(P, b, 'turno')
+```
+```js
+suyas: { academia: { et: 3, tope: 1 }, gvf: { de: 'academia', et: 3, salen: ['gvf', 'gvf', 'gvf', 'gva', 'gvm'], grupo: 1, tope: 1, repone: .6 }, gva: { de: 'academia', et: 3, con: 'gvf' }, gvm: { de: 'academia', et: 3, con: 'gvf' } },
+P.orden(b, { q: 'producir', edif, k: 'gvf' });                                     // sale el pelotón entero. Lo que se le manda a uno lo hacen todos, y van al paso del más lento
+P.orden(b, { q: 'reponer', blanco: unoDelPeloton });                               // los caídos, a 0,6 de su precio; con alguno a menos de 25 m de su edificio
+```
+```js
+suyas: { muralla: { et: 3, tope: 1 }, tramo: { et: 3, tope: 20, pide: 'muralla', linea: 1, junta: ['tramo', 'torreon'], sucasa: 110, aguanta: { seg: 20, calma: 180 } }, torreon: { et: 3, tope: 4, pegado: ['tramo'] } },
+P.orden(b, { q: 'linea', tipo: 'tramo', ids, x, z, x2, z2 });                      // los que entran y alcanza la plata; planeaLinea(P, b, o) dice cuáles, para el fantasma
+aguante(P, e);                                                                     // segundos que le quedan sin que le entre nada, o 0
+```
+```js
+suyas: { parapeto: { et: 3, sobre: 'vivienda' } },                                 // una mejora a UN edificio ya puesto: se encarga en él, `producir`, y se vuelve el otro con el mismo número
+suyas: { foso: { et: 3, tope: 3, trae: [{ k: 'casamata', a: 180, r: 10.5, si: 1 }, { k: 'erizo', a: 0, r: 15 }] }, casamata: { et: 3, con: 'foso' }, erizo: { et: 3, con: 'foso', piso: { que: 'erizo', frena: .35, mas: 1 } } },
+P.orden(b, { q: 'construir', tipo: 'foso', ids, x, z, giro });                     // las piezas nacen cuando termina y caen con él. `a`: grados desde para donde mira
+```
+
+- **Estar escondido** es una tabla, `ESCONDE` (`N tablas.js`), y una regla, `escondite.js`: el Submarino, `guarida` y `sic`. No se dibuja, no sale en el radar, no se elige ni se apunta mientras el otro no lo vea; lo ven a 20 m un Explorador, una Nave o un obrero, y 6 s después de tirar. Se pregunta con `seLoVe(P, b, i)`.
+- **El tiro que avisa** (`aviso` en la tabla): al disparar entra en `P.caen` y sale `{ q: 'cae', … }`; a los 3 s pega donde se marcó, estén o no. El aro lo dibuja la pantalla común para los dos.
+- **Lo construido que se ocupa** (`entran`, `desde`) es lo de `ocupa.js`: órdenes `ocupar` y `salir`. Entran a pie armados y obreros, y mientras hay uno adentro lo suyo tira. Si cae, salen vivos.
+- **Andar por el agua sin Astillero** (`anfibio`): a flote va al 80 % de su paso (a ojo) y no al de todos, sin parar en la orilla. En lo demás es como los que cruzan: no tira y recibe la mitad.
+- Motivos: `pide` y `pegado` (con `P.noDatos.k`), `sucasa`, `sincasa` (`reponer` lejos de su edificio), `maximo` (la mejora ya comprada).
+- Eventos: `mejora`, `clona` (`n: 0`, no hubo lugar), `convierte`, `aguanta`, `cae`, y `P.di(b, 'brota')` cuando sale uno solo: con `avisos: { brota: { mio: 'Salió un dron.' } }` en `src/facciones/XXX.js`, se lee.
+
+### 22.3 La computadora
+
+```js
+ia: { ...SOLAS.ASC.ia, edificio: { k: 'hangar', desde: 600, mejora: ['turno'] } },
+ia: { …, edificio: { k: 'academia', desde: 600, cuantos: 1, parte: .3, donde: 'atras', saca: { k: 'gvf', cuantas: 1, parte: .5 } } },
+ia: { …, edificio: [{ k: 'muralla', desde: 600 }, { k: 'tramo', cuantos: 4, donde: 'frente', largo: 36 }, { k: 'torreon', cuantos: 1 }] },
+```
+
+`parte` es el freno: lo gastado en eso no pasa de esa parte de lo que pesa su tropa. Con plata y en la Ciudad las diez hacen todo lo suyo en menos de tres minutos (`cabeza.mjs`). En la partida de verdad lo hacen casi siempre: en diez partidas por facción, 10 de 10, salvo NRE con el Horno (7, y la `gig` en 2), ZJP (7) y HSN (9). **Subilo, o bajá `desde`, si no llega a usarse**: la meta de EDIFICIOS es más de la mitad de las partidas que llegan a Ciudad. También ocupa lo suyo que se ocupa (`guarnece`) y repone pelotones, sin pedírselo.
+
+La del otro no necesita nada de la ley: rodea una muralla de frente, abre una cerrada, manda Artillería a lo ocupado y a los tramos, lleva un Explorador adelante si puede haber un nido, no se olvida del que vio, le tira primero a `gig` y a `sic`, y se corre del aro (el Fácil llega tarde). Lo propio se suma por `trato`, como siempre. `P.computadora(b, { unica: 0 })` apaga también el edificio.
+
+### 22.4 La pantalla
+
+```js
+edificio: 'Hangar de drones: cada dos minutos sale un dron asesino, gratis.',      // la tarjeta del inicio, hasta 90 letras
+propio: { cosas: { hangar: { n, pl, dice, mas, contra }, dro: { n, pl, mas, gana, pierde, campo }, turno: { n, dice, mas, dibujo } } },
+propio: { cosas: { gvf: { n: 'Fusilero de la Guardia', pl, boton: { n: 'Guardia Verde', dice: 'Cinco que van juntos', mas } } } },   // cómo lo dice el botón, si no es como se llama uno solo
+```
+
+- **Ya está, sin escribir nada:** el botón con su traba y su motivo; las teclas (Mayús+E el edificio, Mayús+R el tramo, Mayús+T la torre; adentro, E R T V por orden); cuánto falta para el que sale solo y cuántos hay; lo que aguanta; si está escondido; el pelotón que se elige entero y su botón de reponer; el fantasma de la línea; quiénes están adentro; el consejo cuando ya se puede levantar y el de qué hacer cuando se lo ve (`contra`). En `mando/unico.js`.
+- **Mejoras propias**: el botón sale solo; sin `cosas.clave` se ve la clave pelada y un cuadrado gris, y `facciones.mjs` se queja.
+- **La vista** de la facción recibe todos los eventos de arriba en `evento(e)`; los avisos van en `avisos`. Ningún archivo común se toca.
+- Un tipo sin modelo es una caja gris (edificio) o se dibuja con el que diga `campo.como` (unidad).
+
+### 22.5 El dibujo
+
+`tools/edificios/asc.mjs` tiene el ejemplo, el Hangar: `export const PROPIOS = { hangar(p) { … } }`, con las pinturas que la facción ya baja. Las medidas de los catorce están en `reglas.mjs` (`REGLA`), a ojo.
+
+```sh
+ln -s /home/user/hoi4/shooter ../shooter                           # una vez por copia, al lado de rts/: convertir.mjs lee de ahí la boca de las armas
+node tools/edificios/convertir.mjs ASC --solo hangar --en /tmp/x   # sólo las cuentas; sin --solo, graba public/edificios/ASC_p.json
+node tools/edificios/tira.cjs ASC                                  # la foto del botón, con `propio.modelos: ['hangar']`
+```
+
+El Hangar: 1646 triángulos, 32 KB de malla y 8 KB de foto. `TOPE.propios` pasó de 110 a 200 KB, porque el Estado de Nas ya iba por 103; el que manda es el de la partida entera (`build.mjs`). Hoy la más pesada baja 8,57 MB de 9,00 (HSN contra ZJP), ya con el Hangar: la letra se bajaba dos veces y ahora una. En una hoja de estilos la angosta se pide `font:600 condensed 1rem/1 var(--fc)`; sin `condensed` sale ancha.

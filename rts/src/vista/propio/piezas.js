@@ -65,7 +65,7 @@ export class Piezas {
 
 /** Un texto con borde oscuro, en su dibujo: { tinta, ancho }, con el ancho en altos. */
 function escribe(t, c) {
-  const H = LIENZO + 16, x = document.createElement('canvas').getContext('2d'), letra = `700 ${LIENZO}px "Saira Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif`; x.font = letra; const W = Math.ceil(x.measureText(t).width) + 16; x.canvas.width = W; x.canvas.height = H;
+  const H = LIENZO + 16, x = document.createElement('canvas').getContext('2d'), letra = `700 condensed ${LIENZO}px "Saira", "Arial Narrow", "Liberation Sans Narrow", sans-serif`; x.font = letra; const W = Math.ceil(x.measureText(t).width) + 16; x.canvas.width = W; x.canvas.height = H;
   Object.assign(x, { font: letra, textAlign: 'center', textBaseline: 'middle', lineJoin: 'round', lineWidth: 9, strokeStyle: 'rgba(3,5,2,.88)', fillStyle: `#${new THREE.Color(...c).getHexString()}` }); x.strokeText(t, W / 2, H / 2 + 3); x.fillText(t, W / 2, H / 2 + 3);
   const map = new THREE.CanvasTexture(x.canvas); map.colorSpace = THREE.SRGBColorSpace; return { ancho: W / H, tinta: new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, depthWrite: false, sizeAttenuation: false, toneMapped: false, fog: false }) };
 }

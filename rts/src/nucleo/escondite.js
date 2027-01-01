@@ -1,5 +1,5 @@
 /**
- * Estar escondido. Es una regla sola para cualquiera, unidad o edificio, que esté en la tabla `ESCONDE` (tablas.js): hoy el Submarino; un nido de tierra o un tirador, cuando los haya, van ahí y no hay que tocar nada más.
+ * Estar escondido. Es una regla sola para cualquiera, unidad o edificio, que esté en la tabla `ESCONDE` (tablas.js): el Submarino, el nido escondido y el sicario.
  *
  * - Al que está escondido el otro no lo ve: `P.oculto[i]` en 1. Quién lo descubre y desde cuántos metros lo dice la tabla: `ven`, por tipo; `todos`, cualquiera del otro. Al edificio se le mide hasta la pared, y el que está adentro de algo o en obra no mira.
  * - Cada vez que ataca tiene la suerte `tira` de quedar a la vista `queda` segundos, haya o no alguien cerca (`P.delata[i]`, la hora). Sale del azar de la partida: se repite igual.
@@ -25,8 +25,8 @@ export function delata(P, i) { const R = REGLA[P.tipo[i]]; if (R !== null && P.a
 /** ¿Alguien del otro bando lo tiene a la distancia a la que lo descubre? */
 function descubierto(P, i, R) {
   const o = 1 - P.bando[i], x = P.x[i], z = P.z[i], h = F.edif[P.tipo[i]] ? F.radio[P.tipo[i]] : 0, L = P.lista[o], lejos = R.lejos + h;
-  for (let a = 0, n = P.cuantas[o]; a < n; a++) { const j = L[a], dx = P.x[j] - x; if (dx > lejos || dx < -lejos || P.fuera[j] || !P.vivo[j]) continue; const dz = P.z[j] - z, r = R.ven[P.tipo[j]] + h; if (dx * dx + dz * dz < r * r) return true; }
-  for (const j of P.edis[o]) { const dx = P.x[j] - x; if (dx > lejos + 20 || dx < -lejos - 20 || P.obra[j] < 1) continue; if (P.alBorde(j, x, z) < R.ven[P.tipo[j]] + h) return true; }
+  for (let a = 0, n = P.cuantas[o]; a < n; a++) { const j = L[a], dx = P.x[j] - x; if (dx > lejos || dx < -lejos || P.fuera[j] || !P.vivo[j]) continue; const v = R.ven[P.tipo[j]]; if (!v) continue; const dz = P.z[j] - z, r = v + h; if (dx * dx + dz * dz < r * r) return true; }
+  for (const j of P.edis[o]) { const dx = P.x[j] - x; if (!R.ven[P.tipo[j]] || dx > lejos + 20 || dx < -lejos - 20 || P.obra[j] < 1) continue; if (P.alBorde(j, x, z) < R.ven[P.tipo[j]] + h) return true; }
   return false;
 }
 /** Una vez por paso, después de las leyes y de `flotan`. */

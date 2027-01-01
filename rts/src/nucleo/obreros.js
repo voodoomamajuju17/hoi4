@@ -122,7 +122,7 @@ export function trabaja(P, i) {
   if (P.oficio[i] === JUNTAR) junta(P, i); else if (P.oficio[i] === LEVANTAR) levanta(P, i); else if (P.oficio[i] === PROPIA) { if (!P.ley[P.bando[i]].faena(P, i) && P.oficio[i] === PROPIA) acaba(P, i); } else quieto(P, i);
 }
 /** Entra a la caja lo que lleva encima. */
-function deja(P, i, b) { const k = REC[P.cargaDe[i]], n = P.carga[i], m = P.entra(b, k, n); P.carga[i] = 0; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k: P.ley[b].caja?.[k]?.[0] ?? k, n: m, x: P.x[i], z: P.z[i], bando: b }); }
+function deja(P, i, b) { const k = REC[P.cargaDe[i]], n = P.carga[i], m = P.entra(b, k, n); P.carga[i] = 0; if (n > 0.01) P.avisa({ q: 'descarga', id: i, k, n: m, x: P.x[i], z: P.z[i], bando: b }); }
 function junta(P, i) {
   const b = P.bando[i], j = P.campoDe_[i], c = j >= 0 ? P.campos[j] : null, ley = P.ley[b];
   if (P.fase[i] === LLEVA && !ley.viaja) { deja(P, i, b); P.fase[i] = VA; quieto(P, i); }   // lo juntado viaja solo

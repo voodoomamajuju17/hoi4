@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { F, LADO, CELDA, TIPOS } from '../../nucleo/datos.js';
 import { TALLE } from '../marcas.js';
 import { FACCIONES } from '../../facciones/index.js';
+import { seLoVe } from '../../nucleo/escondite.js';
 import { GRIS } from './piezas.js';
 
 const LOSA = 0.05, BAJO = 0.4, MAX = 512;              // metros: lo que se dibuja de alto de lo que se pisa, y lo que cuenta para tocarlo y para su barra · cajas en total, contando las tapas
@@ -33,7 +34,7 @@ export class Gris {
   actualiza(alfa) {
     const P = this.P, m = this.malla; m.count = 0;
     for (let i = 0; i < P.tope; i++) {
-      const t = P.tipo[i]; if (!P.vivo[i] || P.bando[i] > 1 || (!F.edif[t] && P.fuera[i]) || this._tiene(i)) continue; const c = this.color[P.bando[i]], pega = P.t - P.golpeT[i] < 0.12 ? GOLPE : null;
+      const t = P.tipo[i]; if (!P.vivo[i] || P.bando[i] > 1 || (!F.edif[t] && P.fuera[i]) || (P.escondidos && !seLoVe(P, this.edificios?.yo ?? 0, i)) || this._tiene(i)) continue; const c = this.color[P.bando[i]], pega = P.t - P.golpeT[i] < 0.12 ? GOLPE : null;
       if (F.edif[t]) { const l = LADO[TIPOS[t]] * CELDA - 1, x = P.x[i], z = P.z[i], y = this.mapa.alto(x, z) - 0.6, al = (F.pisa[t] ? LOSA : this.alto(i)) + 0.6, cae = F.pisa[t] ? this._pendiente(x, z, l) : null; this._caja(x, y, z, 0, l, al, l, pega ?? (P.obra[i] < 1 ? OBRA : COLOR), cae); if (P.obra[i] >= 1) this._caja(x, y + al, z, 0, l * 0.62, F.pisa[t] ? 0.02 : 0.7, l * 0.62, c, cae); continue; }
       const x = P.px[i] + (P.x[i] - P.px[i]) * alfa, z = P.pz[i] + (P.z[i] - P.pz[i]) * alfa, g = P.giro[i], r = F.radio[t], h = (F.eje[t] || r * 0.7), al = this._alto(t), y = this.mapa.alto(x, z) + 0.15, la = (r + h) * 1.05, an = Math.max(1.2, Math.min(r, h * 1.6) * 1.35);   // el cuerpo es un círculo a cada lado del medio: ver F.eje
       this._caja(x, y, z, g, an, al * 0.7, la, pega ?? COLOR); this._caja(x - Math.sin(g) * la * 0.12, y + al * 0.7, z - Math.cos(g) * la * 0.12, g, an * 0.72, al * 0.3, la * 0.5, c); this._caja(x + Math.sin(g) * la * 0.56, y + al * 0.22, z + Math.cos(g) * la * 0.56, g, an * 0.3, al * 0.26, la * 0.24, c);

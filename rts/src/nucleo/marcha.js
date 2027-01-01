@@ -41,7 +41,7 @@ export function decide(P, i) {
     const va = q === NADA && F.inf[t] && !F.edif[P.tipo[e]] && P.abx[i] === P.abx[i];   // va a un puesto cubierto: no se queda a mitad de camino
     if (va && P.marcha[i] === SIGUE && d <= R && Cuentas.cuad(P.x[i] - P.abx[i]) + Cuentas.cuad(P.z[i] - P.abz[i]) > 1) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V);
     if (d <= cerca) { if (d < F.min[t] * 0.9 && q !== PARAR) return meta(P, i, SIGUE, 2 * P.x[i] - P.x[e], 2 * P.z[i] - P.z[e], 0, V); return P.cede[i] > 0 && F.clase[t] === 0 ? corre(P, i, V) : quieta(P, i); }
-    const o = F.red[t] === BARCO ? desdeElAgua(P, i, e) : P.mapa.agua && !(q === ATACAR && P.cruza[P.bando[i]] && !enAgua(P, e)) ? otraTierra(P, i, e) : null;   // está del otro lado del agua, o en el agua. Con el permiso cruza el que tiene la orden de atacarlo; el que persigue no se mete solo, y a un barco nadie lo sigue
+    const o = F.red[t] === BARCO ? desdeElAgua(P, i, e) : P.mapa.agua && !(q === ATACAR && (P.cruza[P.bando[i]] || F.anfibio[t]) && !enAgua(P, e)) ? otraTierra(P, i, e) : null;   // está del otro lado del agua, o en el agua. Con el permiso cruza el que tiene la orden de atacarlo; el que persigue no se mete solo, y a un barco nadie lo sigue
     if (o) { const no = alPie(P, i, o, R, V); if (no === undefined) return; if (no && q === AVANZAR) return viaja(P, i, q, V); }
     else if (q === ATACAR || q === AVANZAR) return persigue(P, i, e, R, V);
     if (q === NADA && F.inf[t] && !o && !F.edif[P.tipo[e]]) { if (espera(P, i, e)) return quieta(P, i); if (arrimado(P, i, e, R)) return meta(P, i, SIGUE, P.abx[i], P.abz[i], 0.3, V); }
@@ -314,11 +314,13 @@ function fantasma(P, i, j, dx, dz, s) {
   const d = Math.sqrt(dx * dx + dz * dz), m = s * 0.35; if (d >= m) return; const k = ((m - d) * 0.1) / (d || 1), a = d ? dx * k : 0.03, b = d ? dz * k : 0.02; P.ex[i] += a; P.ez[i] += b; P.ex[j] -= a; P.ez[j] -= b;
 }
 
+/** ¿Está en un portón de su muralla, o pegado? En su red es paso y en la de tierra es pared. */
+function enPorton(S, N, k) { for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const q = k + a * S.n + b; if (S.puesto[q] && !N.puesto[q]) return true; } return false; }
 function paredes(P, i) {
   const t = P.tipo[i], c = F.clase[t], r = F.cr[t], N = P.red(i), lim = N.borde - 0.5; if (P.x[i] > lim) P.x[i] = lim; else if (P.x[i] < -lim) P.x[i] = -lim; if (P.z[i] > lim) P.z[i] = lim; else if (P.z[i] < -lim) P.z[i] = -lim;
   if (c === 2 || P.zafa[i]) return; const eje = F.eje[t];
   // con el permiso de cruzar el agua no es pared, pero el que está en seco y no va para el agua no se cae adentro: si lo empujan, o dobla una punta de la costa, la orilla lo sostiene (por el centro: el que recién baja tiene la cola en el agua)
-  if (N.moja !== null && !P.flota[i] && (P.marcha[i] === QUIETA || !N.moja[N.celdaDe(P.wx[i], P.wz[i])])) { const S = P.nav; if (S.holg[0][S.celdaDe(P.x[i], P.z[i])] <= 1) borde(P, S, 0, i, 0, 0.45); }
+  if (N.moja !== null && !P.flota[i] && (P.marcha[i] === QUIETA || !N.moja[N.celdaDe(P.wx[i], P.wz[i])])) { const S = P.nav, k = S.celdaDe(P.x[i], P.z[i]); if (S.holg[0][k] <= 1 && !(P.can[P.bando[i]] && enPorton(S, N, k))) borde(P, S, 0, i, 0, 0.45); }
   if (N.holg[r][N.celdaDe(P.x[i], P.z[i])] > (eje ? 2 : 1)) return;
   const zafa = eje && P.atasco[i] >= 3;                                       // encajado en un recodo: mientras sale, contra la pared sólo cuenta el centro
   if (eje && !zafa) { borde(P, N, r, i, eje, 1.35); borde(P, N, r, i, -eje, 1.35); }

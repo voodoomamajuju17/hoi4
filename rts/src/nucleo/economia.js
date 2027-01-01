@@ -7,6 +7,7 @@ import { miraCampos, resiembra, asigna, elige, SUBIDO } from './obreros.js';
 import { pasaPueblos, cuantosPueblos } from './pueblos.js';
 import { atraque, aPescar, marEn, muelle } from './agua/pesca.js';
 import { encerrado } from './ocupa.js';
+import { traba, alSalir, alNacer, sacan } from './propio/unico.js';
 import * as Cuentas from './cuentas.js';
 
 const DT = 1 / 20, CENTRO = T.centro, OBR = T.obr;
@@ -55,9 +56,9 @@ const gente = (sale) => { let n = 0; for (const k of sale) n += UNI[k].pob; retu
 /** ¿Se puede encargar `k` en ese edificio? Sin `edif`, en alguno. */
 export function puedeProducir(P, b, k, edif) {
   const L = P.ley[b], S = P.eco[b], M = Object.hasOwn(MEJORAS, k) ? MEJORAS[k] : null, sirve = (e) => P.vivo[e] === 1 && P.bando[e] === b && F.edif[P.tipo[e]] === 1 && P.obra[e] >= 1 && L.sale(P, e, k) !== null, en = edif !== undefined ? edif : P.edis[b].find(sirve);
-  if (en === undefined || !sirve(en)) return 'nada'; if (M ? S.mej[k] >= M.$.length : k === 'etapa' && S.et >= ETAPAS.length - 1) return 'maximo';
-  const c = L.cosa(P, b, k, edif !== undefined ? { e: edif } : undefined), sale = L.sale(P, en, k); if (!c || c.verbo) return 'nada'; if (S.et < c.et) return 'etapa';
-  for (const u of sale) if (F.solo1[T[u]] && (enCola(P, b, u) || cuantosSon(P, b, T[u]))) return 'unico'; for (const u of sale) if (F.tope[T[u]] && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= F.tope[T[u]]) return 'topemar'; if (P.conLey) for (const u of sale) { const n = topeSuyo(P, b, u); if (n < 99 && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= n) return notantos(P, b, u, n); } if ((M || k === 'etapa') && enCola(P, b, k)) return 'ya';   // `topemar`: los pesqueros, hasta cuatro
+  if (en === undefined || !sirve(en)) return 'nada'; if (M ? S.mej[k] >= M.$.length : (k === 'etapa' && S.et >= ETAPAS.length - 1) || (P.conLey && P.tiene[b][k])) return 'maximo';
+  const c = L.cosa(P, b, k, edif !== undefined ? { e: edif } : undefined), sale = L.sale(P, en, k); if (!c || c.verbo) return 'nada'; if (S.et < c.et) return 'etapa'; if (P.conLey) { const no = traba(P, b, k, en); if (no) return no; }
+  for (const u of sale) if (F.solo1[T[u]] && (enCola(P, b, u) || cuantosSon(P, b, T[u]))) return 'unico'; for (const u of sale) if (F.tope[T[u]] && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= F.tope[T[u]]) return 'topemar'; if (P.conLey && !L.suyas[k]?.grupo) for (const u of sale) { const n = topeSuyo(P, b, u); if (n < 99 && cuantosSon(P, b, T[u]) + cuantosVienen(P, b, u) >= n) return notantos(P, b, u, n); } if ((M || k === 'etapa') && enCola(P, b, k)) return 'ya';   // `topemar`: los pesqueros, hasta cuatro
   if (edif !== undefined ? P.cola[edif].length >= COLA : P.edis[b].every((e) => !sirve(e) || P.cola[e].length >= COLA)) return 'cola';
   return falta(P, b, c.$) || (gente(sale) > 0 && S.pob + gente(sale) > S.cupo && !primero(P, b, sale) ? 'cupo' : '');   // el que no ocupa lugar (el Pesquero) sale aunque no haya
 }
@@ -78,14 +79,14 @@ export function pasaColas(P) {
     if (!q.va) { arranca(P, e); if (!q.va) { if (P.n % 20 === 0) P.alarma(b, 'cupo', P.x[e], P.z[e]); continue; } }
     if (q.t < q.T) q.t = Math.min(q.T, q.t + DT); if (q.t < q.T || (P.n + e) % 5) continue;
     if (q.sale.length && !nace(P, e, q)) continue;                             // no hay lugar en la puerta: espera
-    C.shift(); const S = P.eco[b]; if (q.k === 'etapa') P.pasaEtapa(b); else if (Object.hasOwn(MEJORAS, q.k)) { S.mej[q.k]++; if (q.k === 'serie') rehace(P, b); P.avisa({ q: 'mejora', bando: b, k: q.k, nivel: S.mej[q.k] }); } poblacion(P); arranca(P, e);
+    C.shift(); const S = P.eco[b]; if (q.k === 'etapa') P.pasaEtapa(b); else if (Object.hasOwn(MEJORAS, q.k)) { S.mej[q.k]++; if (q.k === 'serie') rehace(P, b); P.avisa({ q: 'mejora', bando: b, k: q.k, nivel: S.mej[q.k] }); } else if (P.conLey) alSalir(P, e, q); poblacion(P); arranca(P, e);
   }
 }
 /** Salen por el lado del punto de reunión (o por el que mira al enemigo) y van para allá; si son varios, todos o ninguno, y con una sola orden. El obrero, al campo marcado; si está lleno, a otro igual; y si no hay, a cualquiera que tenga lugar. */
-export function nace(P, e, { sale }) {
-  const b = P.bando[e], r = P.reune[e], t = T[sale[0]], h = F.radio[P.tipo[e]] + F.radio[t] + F.eje[t] + 1.4, X = P.x[e], Z = P.z[e], tx = r ? r.x - X : -P.mapa.bases[b].x, tz = r ? r.z - Z : 0, l = Math.max(Math.abs(tx), Math.abs(tz)) || 1;
+export function nace(P, e, de) {
+  const { sale } = de;  const b = P.bando[e], r = P.reune[e], t = T[sale[0]], h = F.radio[P.tipo[e]] + F.radio[t] + F.eje[t] + 1.4, X = P.x[e], Z = P.z[e], tx = r ? r.x - X : -P.mapa.bases[b].x, tz = r ? r.z - Z : 0, l = Math.max(Math.abs(tx), Math.abs(tz)) || 1;
   const bota = F.red[t] === BARCO ? atraque(P, e) : -1; if (F.red[t] === BARCO && bota < 0) return false; const x = bota < 0 ? X + (tx / l) * h : P.mar.cx(bota), z = bota < 0 ? Z + (tz / l) * h : P.mar.cz(bota);   // el barco se bota al agua, en el atraque
-  const ids = P.creaTodos(b, sale, x, z, bota < 0 ? Cuentas.atan2(tx, tz) : Cuentas.atan2(x - X, z - Z)); if (!ids) return false; const S = P.eco[b], van = [], obr = []; ids.forEach((i, n) => { const k = sale[n]; S.hechas[k] = (S.hechas[k] ?? 0) + 1; if (P.conLey) P.lazo[i] = e; P.avisa({ q: 'sale', id: i, edif: e, tipo: k, bando: b }); });
+  const ids = P.creaTodos(b, sale, x, z, bota < 0 ? Cuentas.atan2(tx, tz) : Cuentas.atan2(x - X, z - Z)); if (!ids) return false; const S = P.eco[b], van = [], obr = []; ids.forEach((i, n) => { const k = sale[n]; S.hechas[k] = (S.hechas[k] ?? 0) + 1; if (P.conLey) P.lazo[i] = e; P.avisa({ q: 'sale', id: i, edif: e, tipo: k, bando: b }); }); if (P.conLey && de.k) alNacer(P, b, de, ids);
   for (const i of ids) if (F.pesca[P.tipo[i]]) { if (!aPescar(P, i, r ? marEn(P, r.x, r.z) : -1)) P.alarma(b, 'sinpesca', P.x[i], P.z[i], { id: i }); } else if (P.tipo[i] !== OBR) van.push(i); else if (!(r?.campo >= 0)) obr.push(i); else { const c = P.campos[r.campo]; let j = c.q > 0 && c.g < c.lug && c.baja[b] >= 0 && !c.mal[b] ? r.campo : elige(P, b, P.x[i], P.z[i], c.k, r.campo); if (j < 0) j = elige(P, b, P.x[i], P.z[i], null); if (j >= 0) asigna(P, i, j); else P.alarma(b, 'sintrabajo', P.x[i], P.z[i], { id: i }); }
   if (r && van.length) P.orden(b, { q: 'avanzar', ids: van, x: r.x, z: r.z }); if (r && obr.length) P.orden(b, { q: 'mover', ids: obr, x: r.x, z: r.z }); return true;
 }
@@ -94,7 +95,7 @@ export function alQuedarSin(P, e) { const b = P.bando[e]; for (const q of P.cola
 
 /* ------------------------------------------------------------ una vez por segundo */
 export function segundo(P) {
-  const s = Math.round(P.t); if (P.pueblos.length) pasaPueblos(P); if (P.campos.length) miraCampos(P); if (P.modo === 'base' && P.arrancada) { resiembra(P); P.ley[0].segundo(P, 0); P.ley[1].segundo(P, 1); if (P.conLey) poblacion(P); } cura(P);
+  const s = Math.round(P.t); if (P.pueblos.length) pasaPueblos(P); if (P.campos.length) miraCampos(P); if (P.modo === 'base' && P.arrancada) { resiembra(P); P.ley[0].segundo(P, 0); P.ley[1].segundo(P, 1); if (P.conLey) { sacan(P, 0); sacan(P, 1); poblacion(P); } } cura(P);
   for (let b = 0; b < 2; b++) {
     const S = P.eco[b], A = S.anillo, k0 = s % VENTANA, cuanto = 60 / Math.min(VENTANA, Math.max(5, s)); REC.forEach((k, q) => { S.entra[k] = Math.max(0, S.juntado[k] - A[3 * k0 + q]) * cuanto; A[3 * k0 + q] = S.juntado[k]; });
     if (P.modo === 'base') domina(P, b);

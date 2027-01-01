@@ -6,7 +6,7 @@
  * Además de lo que lee de la partida y de la selección, el mando le dice dos cosas: `campo(j)`, el campo que está bajo el cursor (o -1), `ubica({ tipo, x, z, no, mira })`, el edificio que se está por poner (o null), y `apuntando({ id, mira })`, para dónde quedaría mirando el Cañón que se está por girar.
  */
 import * as THREE from 'three';
-import { T, TIPOS, LADO, ALCE, F } from '../nucleo/datos.js';
+import { T, TIPOS, LADO, CELDA, ALCE, F } from '../nucleo/datos.js';
 import { PUEBLO, JUNTA, DEFENSAS, COBIJO, BARRICADA, OCUPA } from '../nucleo/tablas.js';
 import { seLoVe } from '../nucleo/escondite.js';
 import { cubre, deQue } from '../nucleo/cobijo.js';
@@ -310,9 +310,9 @@ export class Marcas {
       const f = P.hp[i] / P.hpMax[i]; if (!this.estaba[i]) { this.estaba[i] = 1; this.hp[i] = this.ult[i] = f; this.golpe[i] = -99; }
       if (f < this.ult[i] - 1e-4) this.golpe[i] = t; this.ult[i] = f;
       this.hp[i] = f >= this.hp[i] ? f : t - this.golpe[i] < 0.25 ? this.hp[i] : Math.max(f, this.hp[i] - dt * 0.9);
+      if (P.escondidos && !seLoVe(P, seleccion?.ojo ?? 0, i)) continue;
       if (F.edif[P.tipo[i]]) { this._edificio(i, f, mio, seleccion, i === uno || !!varios?.has(i)); continue; }
       if ((P.oficio?.[i] === 3 && P.tipo[i] === 6) || (P.oficio?.[i] === 5 && !P.encima?.[i])) continue;   // un obrero adentro del Centro, o uno subido a algo
-      if (P.escondidos && !seLoVe(P, seleccion?.ojo ?? 0, i)) continue;
       const eleg = ids?.has(i), en = i === uno || varios?.has(i), propia = P.bando[i] === mio, mira = seleccion?.mira === i, herida = f < 0.999 && (P.estado[i] === 2 || t - this.golpe[i] < HERIDA);
       if (F.inf[P.tipo[i]] && F.arma[P.tipo[i]]) this._senas(i, X(i), Z(i), propia, eleg || en || mira || herida);
       const g = P.galon[i]; if (!eleg && !en && !mira && !herida && !g) continue;
@@ -394,7 +394,8 @@ export class Marcas {
    */
   _ubicado(mio) {
     const { P, puesto: q } = this, t = TIPOS.indexOf(q.tipo), L = [], def = F.def?.[t] ?? false, hasta = def ? { centro: DEFENSAS.lejosCasa, pueblo: DEFENSAS.lejosPueblo } : ALCE; if (t < 0) return;
-    if (q.L) { const M = BARRICADA.largo / 2; for (const { x, z, giro, no } of q.L) { this._rect(x, z, giro, -M + 0.1, M - 0.1, -1, 2.2, 0.22, no ? ROJO : VERDE, 0.95); if (!no) this._rect(x, z, giro, -M + 0.3, M - 0.3, -COBIJO.atras, -1.2, 0.12, VERDE, 0.7, 1.2); this._frente(x, z, giro, no ? ROJO : CREMA, 0.95); } return; } if (q.tipo === 'barricada') return;
+    if (q.L && q.tipo !== 'barricada') { const h = (LADO[q.tipo] * CELDA) / 2 - 0.3; for (const { x, z, no } of q.L) this._rect(x, z, 0, -h, h, -h, h, 0.22, no ? ROJO : VERDE, 0.95); }
+    else if (q.L) { const M = BARRICADA.largo / 2; for (const { x, z, giro, no } of q.L) { this._rect(x, z, giro, -M + 0.1, M - 0.1, -1, 2.2, 0.22, no ? ROJO : VERDE, 0.95); if (!no) this._rect(x, z, giro, -M + 0.3, M - 0.3, -COBIJO.atras, -1.2, 0.12, VERDE, 0.7, 1.2); this._frente(x, z, giro, no ? ROJO : CREMA, 0.95); } return; } if (q.tipo === 'barricada') return;
     for (const i of P.edis?.[mio] ?? []) { const k = TIPOS[P.tipo[i]]; if ((k === 'centro' || k === 'pueblo') && (P.obra?.[i] ?? 1) >= 1) L.push([P.x[i], P.z[i], hasta[k], TALLE[P.tipo[i]].r]); }
     L.forEach(([x, z, r, m], j) => this._ronda(x, z, r, 0.16, CLARO, 0.45, 3, 1, (a, b) => L.some(([u, v, s, w], h) => h !== j && Math.hypot(Math.max(0, Math.abs(a - u) - w), Math.max(0, Math.abs(b - v) - w)) < s - 0.4), m));
     if (q.x == null) return;   // con los dedos, antes de tocar

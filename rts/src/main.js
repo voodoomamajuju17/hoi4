@@ -7,6 +7,7 @@
 import { arma as armaMapa } from './nucleo/mapas.js';
 import { TIPOS, F, LADO, CELDA } from './nucleo/datos.js';
 import { Partida, DT } from './nucleo/partida.js';
+import { pelotonDe, vivosDe } from './nucleo/propio/unico.js';
 import './nucleo/estratega.js';                         // la computadora de la partida: se engancha sola en Partida.Estratega
 import { Motor, sugiere } from './vista/motor.js';
 import { Camara, GIRO } from './vista/camara.js';
@@ -110,7 +111,7 @@ function arma({ P, foco, giro = GIRO }, op) {
   surtido.limpia();
   camara._meta.giro = camara.giro = giro; camara.va(foco.x, foco.z, { ya: true, dist: foco.dist }); sonido.P = P; sonido.seleccion = null;
   if (!op) return;
-  const seleccion = (j.seleccion = new Seleccion(P, { bando: yo, tipos: TIPOS })); sonido.bando = sonido.ojo = yo; seleccion.junto = suyo(P, 0).junto ?? null;
+  const seleccion = (j.seleccion = new Seleccion(P, { bando: yo, tipos: TIPOS })); sonido.bando = sonido.ojo = yo; seleccion.junto = suyo(P, 0).junto ?? (P.conLey ? (P, i) => { const p = pelotonDe(P, i); return p && vivosDe(p); } : null);   // un pelotón se elige entero
   j.entrada = new Entrada(canvas, { P, mapa, camara, seleccion, marcas, sonido, hud, edificios, vistas: j.propio });
   hud.conecta({ P, mapa, camara, seleccion, motor, sonido, marcas, entrada: j.entrada, vistas: j.propio });
 }

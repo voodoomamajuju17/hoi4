@@ -16,7 +16,7 @@ let mal = 0, bien = 0; const ve = (que, ok, dato) => { if (ok) bien++; else { ma
 const corre = (P, seg, cada = null) => { for (let k = 0, n = Math.round(seg * 20); k < n; k++) { P.paso(); cada?.(P); P.eventos.length = 0; } };
 
 /* ------------------------------------------------ la regla */
-ve('se esconde el Submarino, y nadie más', TIPOS.filter((k, t) => seEsconde(t)).join() === 'sub', TIPOS.filter((k, t) => seEsconde(t)));
+ve('se esconden el Submarino, el nido y el sicario, y nadie más', TIPOS.filter((k, t) => seEsconde(t)).join() === 'sub,guarida,sic', TIPOS.filter((k, t) => seEsconde(t)));
 ve('con los números del plan: 38 m de Escolta, Nave y Astillero, 12 de cualquiera, 30 % y 6 s', JSON.stringify(R) === JSON.stringify({ ven: { esc: 38, nav: 38, astillero: 38 }, todos: 12, tira: 0.3, queda: 6 }), R);
 { // a qué distancia lo descubre cada uno, plantado: justo adentro, sí; justo afuera, no
   const lejos = (k, d, mapa = abierto) => { const P = new Partida({ mapa, semilla: 1 }), e = F.edif[T[k]], x = mapa === abierto ? 0 : -34, i = P.crea(1, k, x, 0, 0), s = P.crea(0, 'sub', x + d + (e ? F.radio[T[k]] : 0), 0, 0); for (const q of [i, s]) if (!F.edif[P.tipo[q]]) P.orden(P.bando[q], { q: 'guardia', ids: [q] }); if (!e) P.x[s] = P.px[s] = x + d; P.cd[s] = P.cd[i] = 1e9; P.paso(); return seLoVe(P, 1, s); };

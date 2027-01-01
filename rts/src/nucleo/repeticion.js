@@ -22,7 +22,7 @@ const NACE = 'MAG';                                                           //
 
 /* ---------------------------------------------------------------- las órdenes */
 /** Qué lleva cada una. i ids · p lugar · o lugar de un edificio · b blanco · c cola · j campo · t tipo · k qué encarga · e edificio · n lugar de la cola · s sí o no · d y a: qué se da y qué se recibe · y, la de una facción: el verbo y las partes que traiga. Las nuevas van al final: cada una se escribe por su número */
-const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '', propio: 'y', barricada: 'ipfc', mejorar: 'i', pescar: 'ij', ocupar: 'ibc', salir: 'eb', girar: 'ep' };
+const LLEVA = { mover: 'ipc', avanzar: 'ipc', atacar: 'ibc', parar: 'ic', guardia: 'ic', dispersar: 'ic', juntar: 'ijc', construir: 'itoc', ayudar: 'ibc', producir: 'ek', cancelar: 'en', reunion: 'epj', trueque: 'da', campana: 's', demoler: 'e', rinde: '', propio: 'y', barricada: 'ipfc', mejorar: 'i', pescar: 'ij', ocupar: 'ibc', salir: 'eb', girar: 'ep', linea: 'ipftc', reponer: 'b' };
 const CLAVES = Object.keys(LLEVA), RARA = 31, CAMPO = { i: ['ids'], p: ['x', 'z'], o: ['x', 'z'], b: ['blanco'], c: ['cola'], j: ['campo'], t: ['tipo'], k: ['k'], e: ['edif'], n: ['n'], s: ['si'], d: ['de'], a: ['a'], f: ['x2', 'z2'], y: ['v', 'ids', 'x', 'z', 'x2', 'z2', 'blanco', 'k', 'n'] };
 const SUYOS = Object.fromEntries(CLAVES.map((q) => [q, new Set([...LLEVA[q]].flatMap((l) => CAMPO[l]))]));
 /** Lo que la pantalla manda siempre, lo use la orden o no: el lugar donde se hizo clic y un blanco vacío. Si la orden no lo lleva, se tira. */
@@ -207,7 +207,7 @@ function elegidos(c, e, v) {
   const mas = c.lee ? [] : v.filter((x) => !B.includes(x)), n = c.largo('mas', mas.length); let a = -1; for (let k = 0; k < n; k++) { a += 1 + c.largo(k ? 'salto' : 'pri', mas[k] - a - 1); r.push(a); } r.sort((x, y) => x - y);
   S.unshift((e.sel = { ids: r, x: S[i]?.x, z: S[i]?.z })); if (S.length > 15) S.pop(); return r;
 }
-const cosa = (c, v) => { const i = c.arbol('cosa', 6, c.lee ? 0 : COSAS.includes(v) ? COSAS.indexOf(v) : 63); return i === 63 ? c.letras('raro', v) : COSAS[i]; };
+const cosa = (c, v) => { const i = c.arbol('cosa', 6, c.lee ? 0 : COSAS.includes(v) ? Math.min(63, COSAS.indexOf(v)) : 63); return i === 63 ? c.letras('raro', v) : COSAS[i]; };
 /** Un lugar se dice por cuánto se corrió del último: de los mismos que se mandan, si ya se los había mandado, o de cualquiera. */
 function lugar(c, e, k, o, de, m) { const u = de ?? e[k] ?? { x: 0, z: 0 }, x = Math.round(u.x * m), z = Math.round(u.z * m); o.x = (x + c.signo(k + 'x', Math.round(o.x * m) - x)) / m; o.z = (z + c.signo(k + 'z', Math.round(o.z * m) - z)) / m; e[k] = { x: o.x, z: o.z }; }
 const talvez = (c, k, v) => (c.bit(k + '?', 0, 1, v !== undefined) ? c.largo(k, v) : undefined);

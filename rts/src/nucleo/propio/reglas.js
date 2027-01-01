@@ -4,6 +4,7 @@
  */
 import { F, T, BARCO } from '../datos.js';
 import { pisan } from './piso.js';
+import { andan, alPaso, conPeloton, DE_TODOS } from './unico.js';
 import * as Cuentas from '../cuentas.js';
 
 export const TREGUA = 150;                   // segundos: hasta acá nadie le saca vida a nadie. Es PUEBLO.abre, y tiene que seguir siéndolo
@@ -72,7 +73,7 @@ function propia(P, b, o, deveras) {
   if (V.circulo) { const e = r.blanco, en = (x, z) => x !== undefined && enCirculo(P, b, x, z); if (en(r.x, r.z) || en(r.x2, r.z2) || (r.x === undefined && e !== undefined && en(P.x[e], P.z[e]))) return 'circulo'; }
   return V.haz(P, b, r, deveras);
 }
-const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar', 'pescar', 'ocupar']), HAY = new Set([...LLEVAN, 'salir', 'girar', 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler']);
+const LLEVAN = new Set(['mover', 'avanzar', 'atacar', 'parar', 'guardia', 'dispersar', 'juntar', 'construir', 'ayudar', 'barricada', 'mejorar', 'pescar', 'ocupar', 'linea']), HAY = new Set([...LLEVAN, 'salir', 'girar', 'producir', 'cancelar', 'reunion', 'trueque', 'campana', 'demoler', 'reponer']);
 const LUGAR = ['x', 'z', 'x2', 'z2'], NUMEROS = ['blanco', 'campo', 'edif', 'n'], TEXTOS = ['tipo', 'k', 'de', 'a'];
 /** Una orden de siempre como la va a ver la ley: `ids`, los suyos y vivos, sólo si esa orden manda a alguien; lugares y números que lo son, textos que lo son, y nada más. `null` si algo es otra cosa. */
 function limpiaDeSiempre(P, b, o) {
@@ -87,7 +88,7 @@ function limpiaDeSiempre(P, b, o) {
  */
 export function manda(P, b, o, deveras, sigue, mira) {
   P.luego = ''; P.noEn = 0; P.noDatos = null; if (!o || typeof o !== 'object') return 'nada'; const cierra = (r) => { if (typeof r === 'string' && r[0] === '~') { P.luego = r.slice(1); return ''; } return r; }; if (o.q === 'propio') return cierra(propia(P, b, o, deveras));
-  o = limpiaDeSiempre(P, b, o); if (!o) return 'nada'; const no = antes(P, b, o) || (coja(P, o) ? 'nada' : ''); if (no) return no;
+  o = limpiaDeSiempre(P, b, o); if (!o) return 'nada'; if (DE_TODOS.has(o.q)) o.ids = conPeloton(P, o.ids); const no = antes(P, b, o) || (coja(P, o) ? 'nada' : ''); if (no) return no;
   if (o.q === 'construir' && o.x === undefined && !deveras) return sigue(o);   // sin lugar es «¿va prendido el botón?»: lo sabe el núcleo por topes, etapa y precio
   const Y = P.ley[b], r = Y.contesta(P, b, o); let va = o, luego = ''; if (typeof r !== 'string') { va = r.o ?? r; luego = (r.o && r.luego) || ''; } else if (r[0] === '~') { va = null; luego = r.slice(1); } else if (r) return r;
   const n = (luego && mira(o)) || (!va ? '' : va.q === 'propio' ? cierra(propia(P, b, va, deveras)) : sigue(va)); if (n) return n; if (luego) P.luego = luego; if (deveras) Y.hecho(P, b, o, va, P.luego); return '';
@@ -98,9 +99,10 @@ export function manda(P, b, o, deveras, sigue, mira) {
 export function rehace(P) {
   const n = P.tope; P.paradoA.set(P.parado); P.mudoA.set(P.mudo); P.freno.fill(1, 0, n); P.mudo.fill(0, 0, n); P.visto.fill(Infinity, 0, n); P.parado.fill(0, 0, n); for (const c of P.campos) c.gasta[0] = c.gasta[1] = 1;
   if (P.restos.length) P.restos = P.restos.filter((r) => !r.usado && P.t < r.vence); for (const L of P.mal) for (let k = 0; k < L.length; ) if (L[k].hasta && P.t >= L[k].hasta) L.splice(k, 1); else k++;
-  for (const b of [0, 1]) { const V = P.ley[b].ventaja?.anda, L = P.lista[b]; if (V) for (let a = 0; a < P.cuantas[b]; a++) P.freno[L[a]] = V[P.tipo[L[a]]]; }   // a lo que anda siempre: encima de eso, los `paso`
+  for (const b of [0, 1]) { const V = P.ley[b].ventaja?.anda, L = P.lista[b]; if (V) for (let a = 0; a < P.cuantas[b]; a++) P.freno[L[a]] = V[P.tipo[L[a]]]; andan(P, b); }   // a lo que anda siempre: encima de eso, los `paso`
   P.lerdo.fill(1, 0, n); P.apuro.fill(1, 0, n); P.ley[0].paso(P, 0); P.ley[1].paso(P, 1); pisan(P);   // el que más frena y el que más apura, de todo lo que hay (`P.frena`, `P.apura` y el piso): dos iguales no se suman
   for (let i = 0; i < n; i++) { if (P.lerdo[i] < 1 || P.apuro[i] > 1) P.freno[i] *= P.lerdo[i] * P.apuro[i]; if (P.freno[i] > 2) P.freno[i] = 2; if (P.visto[i] < 4 && P.visto[i] > 0) P.visto[i] = 4; }
+  if (P.pelotones.length) alPaso(P);
 }
 /** «Entrale ahora»: los dos se enteran, con hora si la tiene. `hasta: 0`, hasta que la ley lo saque. La misma clave se renueva en su lugar y no avisa de nuevo; con tres a la vez no entra otro. */
 export function ponMal(P, b, clave, hasta, x, z) { const L = P.mal[b], ya = L.find((m) => m.clave === clave); if (ya) { ya.hasta = hasta; ya.x = x; ya.z = z; return true; } if (L.length >= MALES) return false; L.push({ clave, hasta, x, z }); P.di(2, clave, b, x, z, { mal: 1, hasta }); return true; }

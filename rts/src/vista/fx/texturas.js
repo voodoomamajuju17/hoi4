@@ -93,7 +93,7 @@ function haceRuido() {
 export const CIFRAS = 11;
 function haceCifras() {
   const W = 28, H = 40, c = document.createElement('canvas'); c.width = W * CIFRAS; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, H);
-  x.font = '700 38px "Saira Condensed", "Arial Narrow", "Liberation Sans Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 7; x.strokeStyle = '#0f0'; x.fillStyle = '#ff0';
+  x.font = '700 condensed 38px "Saira", "Arial Narrow", "Liberation Sans Narrow", sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'; x.lineWidth = 7; x.strokeStyle = '#0f0'; x.fillStyle = '#ff0';
   [...'0123456789+'].forEach((t, i) => { const a = x.measureText(t).width, k = Math.min(1, (W - 7) / a); x.save(); x.beginPath(); x.rect(i * W, 0, W, H); x.clip(); x.translate((i + 0.5) * W, H / 2 + 2); x.scale(k, 1); x.strokeText(t, 0, 0); x.fillText(t, 0, 0); x.restore(); });
   const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; return t;
 }

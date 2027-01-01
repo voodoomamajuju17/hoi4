@@ -3,6 +3,7 @@
  * Todo se escribe de una vez al llegar el evento, con las horas de cada cosa puestas a futuro: después no hay nada que acordarse, salvo los sacudones (`agenda`).
  */
 import { TIPOS, LADO, F, T } from '../../nucleo/datos.js';
+import { seLoVe } from '../../nucleo/escondite.js';
 import { MEJORAS } from '../../nucleo/tablas.js';
 import { C } from './texturas.js';
 import { MARCA } from './capas.js';
@@ -20,6 +21,7 @@ export const BASE = {
   /** Lo que se le pide a la base. Devuelve false si el evento no era de acá. */
   _base(e) {
     const t = this.t, H = this.mapa.alto;
+    if (e.id >= 0 && (e.q === 'levantado' || e.q === 'golpea') && this.P.escondidos && !seLoVe(this.P, this.ojo, e.id)) return true;   // lo del otro que no se ve
     if (e.q === 'golpea') this._golpea(t, e); else if (e.q === 'descarga') this._descarga(t, e);
     else if (e.q === 'cimientos') { if (this.enCuadro(e.x, H(e.x, e.z), e.z, 0.3)) this._cimientos(t, e.x, e.z, this._medio(e.tipo)); }
     else if (e.q === 'levantado') { if (this.enCuadro(e.x, H(e.x, e.z), e.z, 0.3)) this._levantado(t, e); }

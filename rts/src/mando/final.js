@@ -7,7 +7,7 @@ import { BANDO, ETAPAS, EDI, UNI, POR, RECURSO, PUEBLO, JUNTA, TIPOS, contadas, 
 import { FACCIONES, El as elLargo } from '../facciones/index.js';
 import { marcaDe } from '../vista/fx/bandos.js';
 import { DT } from '../nucleo/partida.js';
-import { suyo, noUsa } from './ley.js';
+import { suyo } from './ley.js';
 
 /** Desde qué segundo una partida dejada se puede seguir (repetir.js, `guardaCurso`: antes no llega a ser una partida). */
 export const SEGUIBLE = 15;
@@ -57,7 +57,7 @@ export function arma(P, fac, dejo, hitos = null) {
   <div class="graficos">${hay ? dibuja('Obreros', 'obreros', S, fac, dura) + dibuja('Tropa', 'tropa', S, fac, dura) + dibuja('Juntado por minuto', 'juntado', S, fac, dura) : '<p class="nota">Duró muy poco para dibujar cómo creció cada uno.</p>'}<div class="lee" hidden></div></div>
   <table><thead><tr><th></th>${[0, 1].map((b) => `<th>${ESCUDO[fac[b]]}${BANDO[fac[b]].n}</th>`).join('')}</tr></thead><tbody>
   ${fila('Etapas', (e, b) => { const v = pasos(e.historia, hitos, b); return v.length ? `<div class="etapas">${v.map((x) => `<span>${ETAPAS[x.et].n} <b>${mmss(x.t)}</b></span>`).join('')}</div>` : `Se quedó en ${ETAPAS[e.et].n}`; })}
-  ${fila('Juntado', (e, b) => `<b>${num(suma(e.juntado))}</b>${suyo(P, b).caja ? `<small>${suyo(P, b).caja.n}</small>` : `<small class="res3">${RES.filter((k) => !noUsa(P, b, k)).map((k) => `<span>${recurso(k)}${num(e.juntado[k])}</span>`).join(' ')}</small>`}`)}
+  ${fila('Juntado', (e, b) => `<b>${num(suma(e.juntado))}</b><small class="res3">${RES.map((k) => `<span>${recurso(k)}${num(e.juntado[k])}</span>`).join(' ')}</small>`)}
   ${fila('Hecho', (e) => `<b>${num(suma(e.hechas, esU))}</b> ${suma(e.hechas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.hechas, esE)}</b> ${suma(e.hechas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.hechas, (k) => esU(k))}`)}
   ${fila('Perdido', (e) => `<b>${num(suma(e.perdidas, esU))}</b> ${suma(e.perdidas, esU) === 1 ? 'unidad' : 'unidades'} y <b>${suma(e.perdidas, esE)}</b> ${suma(e.perdidas, esE) === 1 ? 'edificio' : 'edificios'}${cuales(e.perdidas, (k) => esU(k))}`)}
   ${fila('Rompió', (e) => `Tropa y edificios por <b>${num(e.roto ?? 0)}</b>`)}${delMar(P, fila)}${propias && `\n  ${propias}`}</tbody></table>`;

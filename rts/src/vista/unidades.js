@@ -4,6 +4,7 @@ import { FACCIONES } from '../facciones/index.js';
 import { COLORES, RELOJ, TIPOS, materiales } from './modelos.js';
 import { alAgua } from './fx/salpica.js';
 import { prestado } from './suyas.js';
+import { seLoVe } from '../nucleo/escondite.js';
 import { Gris } from './propio/gris.js';
 import { Barcos } from './barcos.js';
 
@@ -154,6 +155,7 @@ export class Unidades {
     this._mira(); for (const L of this.lotes) for (const l of L) l?.vacia();
     for (let i = 0; i < max(N, this.ultimo ?? 0); i++) {
       if (!P.vivo[i]) { if (this.esta[i]) this._muere(i); continue; }
+      if (P.escondidos && !seLoVe(P, this.edificios?.yo ?? 0, i)) { this.esta[i] = 0; continue; }       // escondida, y el que mira no la ve
       const l = this._lote(i); if (!l) { if (this.esta[i]) this._muere(i); continue; }     // un edificio, o un número que pasó de una unidad a un edificio
       if ((P.tipo[i] === OBR && P.oficio?.[i] === 3) || (P.oficio?.[i] === 5 && !P.encima?.[i])) { this.esta[i] = 0; continue; }     // adentro del Centro, o adentro de algo (el que va arriba, a la vista, se dibuja): se va sin caerse, y al salir aparece de nuevo
       // el número se puede reusar: si de golpe es otra, la anterior cayó

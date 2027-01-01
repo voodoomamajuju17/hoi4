@@ -8,6 +8,7 @@ import { enIsla } from './agua/orilla.js';
 import { planea, clava } from './cobijo.js';
 import { aPescar, recibe } from './agua/pesca.js';
 import { ORDENES, puedeOcupa, encara } from './ocupa.js';
+import { faltaPieza, planeaLinea, puedeReponer, repone } from './propio/unico.js';
 import * as Cuentas from './cuentas.js';
 
 const puesta = (P, b, o) => Object.hasOwn(EDI, o.tipo ?? '') && F.linea[T[o.tipo]] === 1;                   // la barricada no va por `construir`: tiene su orden
@@ -31,7 +32,7 @@ const loDe = (P, b, o) => (Object.hasOwn(EDI, o.tipo) ? P.ley[b].cosa(P, b, o.ti
 /** Sin x, z no mira el lugar: sirve para saber si el botón va prendido. */
 function puedeConstruir(P, b, o) {
   const c = loDe(P, b, o); if (!c || c.verbo || puesta(P, b, o)) return 'nada'; if (P.eco[b].et < c.et) return 'etapa'; const m = P.ley[b].donde(P, b, o.tipo, undefined, undefined, 0); if (m) return m; const f = falta(P, b, c.$); if (f) return f;
-  return o.x === undefined ? '' : cabe(P, b, o.tipo, o.x, o.z);
+  return o.x === undefined ? '' : cabe(P, b, o.tipo, o.x, o.z) || (P.conLey ? faltaPieza(P, b, o.tipo, o.x, o.z, o.x2, o.z2) : '');
 }
 export function puede(P, b, o) {
   const e = o.edif;
@@ -49,6 +50,8 @@ export function puede(P, b, o) {
     case 'barricada': return ![o.x, o.z, o.x2, o.z2].every(Number.isFinite) ? (o.x === undefined ? (P.vallas[b].length >= BARRICADA.tope ? 'vallas' : falta(P, b, P.cuesta(b, 'barricada'))) : 'nada') : planea(P, b, o).no;
     case 'mejorar': { const L = mudan(P, b, o.ids); return !L.length ? 'nada' : P.eco[b].et < P.ley[b].cosa(P, b, 'aer').et ? 'etapa' : falta(P, b, P.cuesta(b, 'aer')); }
     case 'ocupar': case 'salir': case 'girar': return puedeOcupa(P, b, o);
+    case 'linea': return !P.conLey || !obreros(P, b, o.ids).length && o.ids !== undefined ? 'nada' : o.x === undefined ? puedeConstruir(P, b, o) : ![o.x, o.z, o.x2, o.z2].every(Number.isFinite) ? 'nada' : planeaLinea(P, b, o.tipo, o).no;
+    case 'reponer': return P.conLey ? puedeReponer(P, b, o) : 'nada';
     case 'propio': return 'nada';                                             // sin leyes no hay ninguna
     default: return '';
   }
@@ -60,6 +63,12 @@ export function afirma(P, b, i, x, z) { P.firme[i] = P.eco[b].campana || peligro
 const ocupado = (P, i) => P.oficio[i] === LEVANTAR || P.oficio[i] === PROPIA || (P.oficio[i] === LIBRE && P.ord[i] !== 0 && P.ord[i] !== 4);
 export function libera(P, i) { P._vacia(i); P._deja(i); P.ord[i] = 0; P.abre[i] = P.cede[i] = 0; if (P.oficio[i] === ADENTRO) { const j = P.campoDe_[i]; olvida(P, i); if (j >= 0 && P.campos[j].g < P.campos[j].lug) asigna(P, i, j); } }
 export const manda = (P, b, L, e, cola) => { for (const i of L) { if (cola && ocupado(P, i)) { P.pendientes[i].push({ obra: e, gen: P.gen[e] }); continue; } libera(P, i); afirma(P, b, i, P.x[e], P.z[e]); tomaObra(P, i, e); } };
+
+/** Varias obras de una vez entre esos obreros: todos las levantan todas, cada uno empezando por otro lado. */
+function reparte(P, b, L, E, cola) {
+  if (!E.length) return 'maximo'; const d = (i) => Cuentas.cuad(P.x[i] - P.x[E[0]]) + Cuentas.cuad(P.z[i] - P.z[E[0]]); L.sort((a, c) => d(a) - d(c) || a - c);
+  L.forEach((i, k) => { const s = Math.floor((k * E.length) / L.length); for (let q = 0; q < E.length; q++) manda(P, b, [i], E[(s + q) % E.length], cola || q > 0); }); return '';
+}
 
 export const HACE = {
   construir(P, b, o) {
@@ -87,10 +96,14 @@ export const HACE = {
   /** Una línea de barricadas, de punta a punta: van las que entran y alcanza la plata. Todos levantan todas, cada uno empezando por otro lado. */
   barricada(P, b, o) {
     const L = obreros(P, b, o.ids); if (!L.length) return 'nada'; const no = puede(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const $ = P.cuesta(b, 'barricada'), E = [];
-    for (const t of planea(P, b, o).L) { if (t.no) continue; const e = clava(P, b, t, false); if (e < 0) break; paga(P, b, $); P.pago[e] = { ...$ }; E.push(e); } if (!E.length) return 'maximo';
-    L.sort((a, c) => Cuentas.cuad(P.x[a] - P.x[E[0]]) + Cuentas.cuad(P.z[a] - P.z[E[0]]) - Cuentas.cuad(P.x[c] - P.x[E[0]]) - Cuentas.cuad(P.z[c] - P.z[E[0]]) || a - c);
-    L.forEach((i, k) => { const s = Math.floor((k * E.length) / L.length); for (let q = 0; q < E.length; q++) manda(P, b, [i], E[(s + q) % E.length], o.cola || q > 0); }); return '';
+    for (const t of planea(P, b, o).L) { if (t.no) continue; const e = clava(P, b, t, false); if (e < 0) break; paga(P, b, $); P.pago[e] = { ...$ }; E.push(e); } return reparte(P, b, L, E, o.cola);
   },
+  /** Lo mismo con un edificio de una facción que se pone de a varios (`linea`, propio/unico.js): los tramos de una muralla. */
+  linea(P, b, o) {
+    const L = P.conLey ? obreros(P, b, o.ids) : []; if (!L.length) return 'nada'; const no = puede(P, b, { ...o, x: o.x ?? NaN }); if (no) return no; const E = [];
+    for (const t of planeaLinea(P, b, o.tipo, o).L) { if (t.no) continue; const e = P.levanta(b, o.tipo, t.x, t.z, [], loDe(P, b, { tipo: o.tipo, x: t.x, z: t.z }).$); if (e < 0) break; E.push(e); } return reparte(P, b, L, E, o.cola);
+  },
+  reponer(P, b, o) { return P.conLey ? repone(P, b, o) : 'nada'; },
   /** De los más cerca de morir no: en el orden de la lista, hasta donde alcance la plata. Mientras dura camina, pero no tira. */
   mejorar(P, b, o) { const no = puede(P, b, o); if (no) return no; const { $, t } = P.ley[b].cosa(P, b, 'aer'); for (const i of mudan(P, b, o.ids)) { if (falta(P, b, $)) break; paga(P, b, $); P.muda[i] = t; } return ''; },
   ...ORDENES,

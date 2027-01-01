@@ -103,6 +103,7 @@ export default {
     vuelve: { mio: 'Volvió la luz', suyo: 'A la Comuna le volvió la luz', tono: ['bien', 'ambar'], frase: 'vuelve' },
   },
   propio: {
+    modelos: ['hangar'],   // public/edificios/ASC_p.json, e img/ASC_p.webp. Está dibujado; la ley, todavía no lo trae
     unidades: ['vig'],   // las que ya tienen modelo, public/unidades/ASC_vig.json
     cosas: { vig: { n: 'Vigía', pl: 'Vigías', f: 1, tecla: 'U', dice: 'Un Nido que camina', mas: `Caminando no tira. Con la J se planta donde está, en ${HOJA.planta} segundos, y tira a ${F.ran[T.vig]} m, también a las Naves. Si la mandás a atacar, se planta sola al llegar. Plantada ocupa el lugar de un Nido.`, gana: 'fusilero, explorador y nave', pierde: 'artillería, tanque y antitanque', contra: 'Tiene una Vigía: plantada es un Nido. Con Artillería la rompés de lejos, y mientras camina no tira.' , campo: { talle: { r: 2.6, alto: 3.6, celdas: 3 }, cuerpo: { huella: -1, ma: 1.4, ml: 1.6 }, tiro: 'ametralla', motor: 'exp' } } },
     verbo: {

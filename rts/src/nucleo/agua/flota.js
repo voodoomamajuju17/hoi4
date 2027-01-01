@@ -123,7 +123,7 @@ export class Flota {
     for (const i of en) { const j = P.marDe[i], a = this.viaje(i, j), o = this.mejor(i, null); if (o >= 0 && o !== j && this.viaje(i, o) < PESCAR.cambia * a && manda(i, o)) { this.tCambia = t + PESCAR.cada; return; } }
     // y entre lo que hay a mano, por lo que falta: la mitad a cada cosa, y uno más a lo que la base está pidiendo
     const todos = B.filter((i) => P.oficio[i] === PESCA && P.marDe[i] >= 0), hay = {}, i0 = en[0]; if (i0 === undefined) return; for (const i of todos) { const k = P.mares[P.marDe[i]].k; hay[k] = (hay[k] ?? 0) + 1; }
-    const ks = REC.filter((k) => { if (!E.usa(k)) return false; const o = this.mejor(i0, k); return o >= 0 && this.viaje(i0, o) < 1.5 * this.viaje(i0, P.marDe[i0]) + 30; }); if (ks.length < 2) return;
+    const ks = REC.filter((k) => { const o = this.mejor(i0, k); return o >= 0 && this.viaje(i0, o) < 1.5 * this.viaje(i0, P.marDe[i0]) + 30; }); if (ks.length < 2) return;
     const meta = (k) => todos.length / ks.length + (ks.includes(E.falta) ? (k === E.falta ? 1 : -1 / (ks.length - 1)) : 0); let de = null, a = null, x = 0.99, y = 0.99; for (const k of ks) { const d = (hay[k] ?? 0) - meta(k); if (d > x) { x = d; de = k; } if (-d > y) { y = -d; a = k; } } if (!de || !a) return;
     const i = en.filter((q) => P.mares[P.marDe[q]].k === de).sort((p, q) => P.carga[p] - P.carga[q] || p - q)[0]; if (i !== undefined && manda(i, this.mejor(i, a))) this.tCambia = t + PESCAR.cada;
   }

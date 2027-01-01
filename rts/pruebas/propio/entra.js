@@ -55,9 +55,8 @@ class Cuadrilla extends Vista {
   }
 }
 for (const clave of CLAVES) VISTAS[clave] = Cuadrilla;
-/** Otras que puede haber: `#dos`, la que tiene el principal y dos más; `#solo`, la del principal y nada al lado; `#sin`, la que no declara ninguno; y `#caja`, la que junta todo en una y elige qué hace la W. */
+/** Otras que puede haber: `#dos`, la que tiene el principal y dos más; `#solo`, la del principal y nada al lado; `#sin`, la que no declara ninguno; y `#elige`, la que elige qué hace la W. */
 const cual = globalThis.location?.hash; if (cual === '#dos') FACCIONES.EFE.propio.otros.length = 2; if (cual === '#solo') FACCIONES.EFE.propio.otros.length = 0; if (cual === '#sin') { FACCIONES.EFE.propio.verbo = null; FACCIONES.EFE.propio.otros.length = 0; }
-if (cual === '#caja') Object.assign(FACCIONES.EFE.propio, {
-  caja: { n: 'fichas', falta: 'Faltan fichas', corto: 'No alcanza', dibujo: '<circle cx="12" cy="12" r="8"/>', dice: () => 'Todo cae en la misma.' }, obra: 'se levanta sola',
+if (cual === '#elige') Object.assign(FACCIONES.EFE.propio, {
   verbo: { v: 'apura', n: 'Apurar', forma: 'punto', quien: null, dibujo: 'parar', ayuda: 'Todos juntan más rápido', opciones: () => [{ k: 'ya', n: 'Un rato', $: { h: 50 }, antes: 'Paga', dice: 'Veinte segundos', globo: 'El de siempre' }, { k: 1, n: 'Dos ratos', $: { h: 5000 }, antes: 'Paga', dice: 'Lo mismo, más caro' }], lee: (P, b, ids, k) => ({ dice: k === 1 ? 'Dos ratos' : 'Un rato', pie: 'paga 50' }) },
 });

@@ -8,6 +8,7 @@ import { alcance, cuidaAlgo, cuentaDe, sirveDeposito, seDescarga, alBorde, funda
 import { enLaOrilla } from '../agua/cruce.js';
 import { fuerza, cuantosCentros, nace, topeSuyo, notantos } from '../economia.js';
 import { asigna, elige, SUBIDO } from '../obreros.js';
+import { conMejoras, tieneMejora, queSalen, dondeVa, malEscrito } from './unico.js';
 import * as Cuentas from '../cuentas.js';
 
 const NINGUNO = Object.freeze([]), ROBOT = Object.freeze({ sale: Object.freeze(['obr']) }), SOLO = Object.fromEntries(Object.keys(UNI).map((k) => [k, Object.freeze([k])])), VACIO = 2;
@@ -16,12 +17,16 @@ const es = (tabla, k) => Object.hasOwn(tabla, k);
 function tabla(P, b, k) {
   const S = P.eco[b]; if (k === 'etapa') { const E = ETAPAS[S.et + 1]; return E ? { et: 1, $: { ...E.$ }, t: E.t } : null; }
   if (es(MEJORAS, k)) { const M = MEJORAS[k], n = S.mej[k]; return n < M.$.length ? { et: M.et[n], $: { ...M.$[n] }, t: M.t[n] } : null; }
+  if (es(P.ley[b].mejoras, k)) { const q = P.ley[b].mejoras[k]; return tieneMejora(P, b, k) ? null : { et: q.et, $: { ...q.$ }, t: q.t }; }
   const d = es(UNI, k) ? UNI[k] : es(EDI, k) ? EDI[k] : null; if (!d) return null; if (d.et >= 9) return d.mar > 0 && P.mapa.agua ? { et: d.mar, $: { ...d.$ }, t: d.t } : suya(P, b, k, d);   // lo del mar existe sólo donde hay agua, y lo tienen todas
   if (k !== 'tan' || !S.mej.serie) return { et: d.et, $: { ...d.$ }, t: d.t };
   const p = SUBE.serie.precio; return { et: d.et, $: { c: Math.round(d.$.c * p), h: Math.round(d.$.h * p), l: Math.round(d.$.l * p) }, t: d.t * SUBE.serie.t };
 }
-/** Lo que es sólo de esa facción, si su ley lo trae en `suyas`: el precio y el tiempo, los de la tabla, por los que salgan de una vez. */
-function suya(P, b, k, d) { const q = P.ley[b].suyas[k]; if (!q) return null; const n = q.salen ?? 1, c = { et: q.et, $: { c: d.$.c * n, h: d.$.h * n, l: d.$.l * n }, t: d.t }; if (q.verbo) c.verbo = true; return c; }
+/** Lo que es sólo de esa facción, si su ley lo trae en `suyas`: el precio, el de la tabla por los que salgan de una vez, y el tiempo de uno; si no son todos iguales, la suma de las dos cosas. Lo que no se pide solo (sale con un verbo, o con otro) lleva `verbo`. */
+function suya(P, b, k, d) {
+  const q = P.ley[b].suyas[k]; if (!q) return null; const n = Array.isArray(q.salen) ? 1 : q.salen ?? 1, c = { et: q.et, $: { c: d.$.c * n, h: d.$.h * n, l: d.$.l * n }, t: d.t }; if (Array.isArray(q.salen)) { c.t = 0; for (const r of REC) c.$[r] = 0; for (const u of q.salen) { c.t += UNI[u].t; for (const r of REC) c.$[r] += UNI[u].$[r]; } }
+  if (q.verbo || q.con) c.verbo = true; return c;
+}
 
 /** Para `ia.unica.cuantas`: una por etapa, como en `por`, pero con menos de dos Artillerías vivas (tres, si hay agua) no más de `menos`. La única sale de la Fábrica o de la misma plata: en 60 partidas con y sin, la que la hacía sacaba menos Artillería (el Shogunato, la mitad) y en El Estrecho ganó 9 de 30. Que sea por eso es a ojo. */
 export const primeroArt = (E, por, menos) => { const et = E.P.eco[E.bando].et, n = por[et - 1]; return et >= UNI.art.et && (E.n.art ?? 0) < (E.mar !== null ? 3 : 2) ? Math.min(n, menos) : n; };
@@ -36,23 +41,25 @@ export const COMUN = congela({
   clave: 'COMUN',
   /* ---------------------------------------------------------------- datos */
   ventaja: null,                                                             // los números en los que ésta es mejor: ventajas.js
-  miedo: null, viaja: true, caja: null, da: PUEBLO.da, seQueda: true, restos: false, motivos: [], hace: {},
+  miedo: null, viaja: true, da: PUEBLO.da, seQueda: true, restos: false, motivos: [], hace: {},
   /**
    * Los tipos que son sólo de ésta: su unidad única, y mañana su edificio. `{ kib: { de: 'fabrica', et: 2 } }`. `et`: desde qué etapa · `de`: de qué edificio sale (un edificio no lo lleva: lo levantan los obreros) · `tope`: cuántos a la vez, uno para siempre o uno por etapa
-   * `salen`: de a cuántos, por ese precio cada uno · `verbo`: no sale de una cola sino con ese verbo de `hace`, que es el que cobra. Precio, tiempo y números, en tablas.js; la ventaja se le aplica como a todo.
+   * `salen`: de a cuántos, por ese precio cada uno · `con`: no se pide solo, viene con ese otro (una pieza, uno de un pelotón) · `verbo`: no sale de una cola sino con ese verbo de `hace`, que es el que cobra. Precio, tiempo y números, en tablas.js; la ventaja se le aplica como a todo.
+   * Lo del edificio único (sacar solo, clonar, pelotones, piezas, aguantar, en línea, pegado): propio/unico.js. `mejoras`, lo que se compra una sola vez en él, también.
    */
-  suyas: {},
+  suyas: {}, mejoras: {},
   campo: { huerta: { k: 'c', siembra: JUNTA.siembra, resiembra: JUNTA.resiembra, lug: JUNTA.huerta, rinde: JUNTA.rindeHuerta, clase: 'trigal' } },
   ia: { manera: null, gesto: null, sirve: null, ordena: null, aparte: null, base: null, lugares: null, guarda: null,
+    edificio: null,                                                          // el edificio único: cuándo, dónde y qué le pide (propio/unico.js). `{ k: 'hangar', desde: 540, cuantos: 1, parte: .2, donde: 'atras', mejora: ['turno'] }`. Ver `cabeza.js`
     unica: null,                                                             // cuántas quiere el general de la suya, desde cuándo y por qué parte de la plata: `{ k: 'kib', cuantas: 1, desde: 300, parte: .1 }`. Ver `Estratega.quiereUnica`
     maneja: null },                                                          // (E, ids): una vez por segundo, con las suyas que andan sueltas. La ley que la trae las maneja ella: el general no las cuenta entre su tropa
 
   /* ---------------------------------------------------------------- qué tiene, cuánto sale y dónde va */
   cosa(P, b, k) {
-    const c = tabla(P, b, k), V = P.ley[b].ventaja; if (!c || !V) return c;
+    const c = tabla(P, b, k), V = P.ley[b].ventaja; if (!c) return c; if (P.conLey) conMejoras(P, b, k, c); if (!V) return c;
     if (V.precio[k]) for (const r of REC) c.$[r] = Math.round(c.$[r] * V.precio[k]); c.t *= V.tarda[k] ?? 1; if (V.et[k] < c.et) c.et = V.et[k]; return c;
   },
-  sale(P, e, k) { const de = TIPOS[P.tipo[e]], q = P.ley[P.bando[e]]?.suyas[k]; return es(UNI, k) ? ((q ? q.de : UNI[k].de) === de ? (q?.salen > 1 ? Array(q.salen).fill(k) : SOLO[k]) : null) : (es(MEJORAS, k) ? MEJORAS[k].de : k === 'etapa' ? 'centro' : null) === de ? NINGUNO : null; },
+  sale(P, e, k) { const de = TIPOS[P.tipo[e]], L = P.ley[P.bando[e]], q = L?.suyas[k]; if (q?.sobre || (L && es(L.mejoras, k))) return (q?.sobre ?? L.mejoras[k].en) === de ? NINGUNO : null; return es(UNI, k) ? ((q ? q.de : UNI[k].de) === de ? (q && queSalen(q, k)) || SOLO[k] : null) : (es(MEJORAS, k) ? MEJORAS[k].de : k === 'etapa' ? 'centro' : null) === de ? NINGUNO : null; },
   /** La que se está haciendo ya ocupa su lugar. El techo sube con el segundo Centro. */
   cupo(P, b) {
     let usa = 0, hay = 0; for (let a = 0; a < P.cuantas[b]; a++) usa += F.pob[P.tipo[P.lista[b][a]]];
@@ -60,7 +67,7 @@ export const COMUN = congela({
     return { usa, hay, max: POB + CENTROS.techo * Math.max(0, Math.min(CENTROS.tope, cuantosCentros(P, b, true)) - 1) };
   },
   donde(P, b, k, x, z, fino) {
-    if (!fino) { if (x !== undefined) { const a = alcance(P, b, x, z); if ((a.centro === Infinity && a.pueblo === Infinity && a.otro === Infinity) || (EDI[k].def && !cuidaAlgo(a))) return 'lejos'; } if (es(P.ley[b].suyas, k)) { const n = topeSuyo(P, b, k); if (n < 99 && P.edis[b].filter((e) => P.tipo[e] === T[k]).length >= n) return notantos(P, b, k, n); } return k === 'centro' && cuantosCentros(P, b) >= CENTROS.tope ? 'maximo' : ''; }
+    if (!fino) { if (es(P.ley[b].suyas, k)) { const no = dondeVa(P, b, k, x, z); if (no) return no; } if (x !== undefined) { const a = alcance(P, b, x, z); if ((a.centro === Infinity && a.pueblo === Infinity && a.otro === Infinity) || (EDI[k].def && !cuidaAlgo(a))) return 'lejos'; } if (es(P.ley[b].suyas, k)) { const n = topeSuyo(P, b, k); if (n < 99 && P.edis[b].filter((e) => P.tipo[e] === T[k]).length >= n) return notantos(P, b, k, n); } return k === 'centro' && cuantosCentros(P, b) >= CENTROS.tope ? 'maximo' : ''; }
     if (EDI[k].def && cuentaDe(P, b, x, z) === undefined) return 'tope'; if (F.muelle[T[k]]) return enLaOrilla(P, celdas(P, k, x, z), LADO[k]) ? '' : 'orilla'; if (k === 'deposito') return sirveDeposito(P, b, x, z); return k === 'huerta' && !seDescarga(P, b, x, z) ? 'sindescarga' : '';
   },
 
@@ -120,8 +127,10 @@ export function congela(ley) {
     for (const k of Object.keys(COMUN)) if (!(k in ley)) mal(`falta ${k}`); else if (typeof COMUN[k] === 'function' && typeof ley[k] !== 'function') mal(`${k} tiene que ser una función`);
     for (const k of Object.keys(ley)) if (!(k in COMUN)) mal(`${k} no se usa en ningún lado`); for (const k of Object.keys(ley.ia)) if (!(k in COMUN.ia)) mal(`ia.${k} no se usa en ningún lado`);
     for (const [v, h] of Object.entries(ley.hace)) if (!/^[a-z]{1,12}$/.test(v) || typeof h.haz !== 'function' || !/^[iplbknIPLBKN]*$/.test(h.lleva)) mal(`el verbo ${v} está mal escrito`);
-    for (const [k, q] of Object.entries(ley.suyas)) { const u = es(UNI, k); if ((!u && !es(EDI, k)) || !(q.et >= 1 && q.et <= 4) || (u && !es(EDI, q.de)) || (q.verbo && typeof q.verbo !== 'string') || Object.keys(q).some((w) => !['de', 'et', 'tope', 'salen', 'verbo'].includes(w))) mal(`suyas.${k} está mal escrito`); }
-    const U = ley.ia.unica; if (U && !es(ley.suyas, U.k)) mal(`ia.unica pide ${U.k}, que no está en suyas`);
+    for (const [k, q] of Object.entries(ley.suyas)) { const u = es(UNI, k); if ((!u && !es(EDI, k)) || !(q.et >= 1 && q.et <= 4) || (u && !es(EDI, q.de)) || (q.verbo && typeof q.verbo !== 'string') || (q.con && !es(ley.suyas, q.con)) || Object.keys(q).some((w) => !['de', 'et', 'tope', 'salen', 'verbo', 'con', 'saca', 'clona', 'pide', 'pegado', 'junta', 'linea', 'sucasa', 'aguanta', 'trae', 'piso', 'sobre', 'grupo', 'repone'].includes(w))) mal(`suyas.${k} está mal escrito`); }
+    const no = malEscrito(ley); if (no) mal(`${no} está mal escrito`);
+    for (const [n, U] of [['unica', ley.ia.unica], ...[ley.ia.edificio].flat().filter(Boolean).flatMap((U) => [['edificio', U], ['edificio.saca', U.saca]])]) if (U && !es(ley.suyas, U.k)) mal(`ia.${n} pide ${U.k}, que no está en suyas`);
+    for (const U of [ley.ia.edificio].flat().filter(Boolean)) { const w = Object.keys(U).find((w) => !['k', 'desde', 'cuantos', 'parte', 'donde', 'largo', 'mejora', 'parteMejora', 'saca'].includes(w)) ?? (U.mejora ?? []).find((m) => !es(ley.mejoras, m)); if (w) mal(`ia.edificio.${U.k} no entiende ${w}`); }
   }
   return hondo(ley);
 }

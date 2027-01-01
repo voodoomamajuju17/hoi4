@@ -6,8 +6,9 @@ import { TIPOS, T, F, UNI, EDI, MEJORAS, PUEBLO, BARCO, COBIJO } from '../nucleo
 import { MOTIVOS, CIRCULO, CIRCULO_DE } from '../nucleo/propio/reglas.js';
 import { FACCIONES } from '../facciones/index.js';
 import { pisosEn } from '../nucleo/propio/piso.js';
-import { SACA, OBRAS, OBRAS_MAR, TAPA, deQue, teclaDe, tipoDe, esMejora, abre, cosaDe, fichaDe, num } from './fichas.js';
+import { SACA, OBRAS, OBRAS_MAR, TAPA, RECURSO, teclaDe, tipoDe, nombre, esMejora, abre, cosaDe, fichaDe, num } from './fichas.js';
 import { comoSeToma, deADos } from './razones.js';
+import { esSobre } from './unico.js';
 
 const NADA = Object.freeze({}), HACE = [...Object.keys(UNI), 'etapa', ...Object.keys(MEJORAS)], LEVANTA = [...OBRAS, ...TIPOS.filter((k) => EDI[k] && k !== 'pueblo' && !EDI[k].lugar && !OBRAS.includes(k))];
 /** Las letras de lo propio, por orden: la del principal y las de los otros tres. Con facciones, hacer un grupo pasa de la W a la Y. */
@@ -39,9 +40,7 @@ export const comoToma = (P, b, p, tropa = false) => suyo(P, b).pueblo?.(P, b, p,
 /** Lo que le da por minuto un pueblo a ese bando, según su ley. */
 export const daPueblo = (P, b) => (P.ley?.[b]?.da ?? PUEBLO.da) * 60;
 /** Y dicho: lo que diga la facción, si le da otra cosa, o cuánto y de qué. `p`: cuál es, por si ahora se lo cerraron y no da nada · `pone`: cómo se escribe esa cantidad. */
-export const dicePueblo = (P, b, k, p = -1, pone = (n, k) => `${num(n)} de ${deQue(P.conLey ? P.bandos[b]?.fac : undefined, k)}`) => (P.conLey && p >= 0 && P.parado[p] & 1 ? 'Cerrado: ahora no da nada' : suyo(P, b).da ?? `Da ${pone(daPueblo(P, b), k)} por minuto`);
-/** Los recursos que ese bando no usa, porque su ley los cambia por otro apenas entran: no van arriba ni en el trueque. El que le entra como él mismo, sí. */
-export const noUsa = (P, b, k) => { const q = P.conLey && P.ley[b]?.caja?.[k]; return !!q && q[0] !== k; };
+export const dicePueblo = (P, b, k, p = -1, pone = (n, k) => `${num(n)} de ${RECURSO[k]}`) => (P.conLey && p >= 0 && P.parado[p] & 1 ? 'Cerrado: ahora no da nada' : suyo(P, b).da ?? `Da ${pone(daPueblo(P, b), k)} por minuto`);
 /** Si sus obreros se asustan: a los que no, la campana no les dice nada. */
 export const conMiedo = (P, b) => !P.conLey || P.ley[b]?.miedo !== 0;
 /** De lo elegido, los que saben hacer eso. */
@@ -57,14 +56,14 @@ export function pide(P, b, V, { ids = [], largo = false, blanco = -1, ...lugar }
 /** Los botones de un edificio: los de siempre primero y en su orden, y después lo propio. Lo que sale con un verbo no lleva botón. */
 export function sacaDe(P, b, e) {
   const S = SACA[TIPOS[P.tipo[e]]] ?? []; if (!P.conLey || !P.ley[b]) return S; const L = P.ley[b];
-  return [...new Set([...S, ...Object.keys(suyo(P, b).cosas ?? NADA), ...HACE])].filter((k) => { if (Object.hasOwn(EDI, k) || !L.sale(P, e, k)) return false; if (esMejora(k) || k === 'etapa') return true; const c = L.cosa(P, b, k, { e }); return !!c && !c.verbo; });
+  return [...new Set([...S, ...Object.keys(suyo(P, b).cosas ?? NADA), ...Object.keys(L.suyas), ...Object.keys(L.mejoras), ...HACE])].filter((k) => { if ((Object.hasOwn(EDI, k) && !esSobre(P, b, k)) || !L.sale(P, e, k)) return false; if (esMejora(k) || k === 'etapa' || Object.hasOwn(L.mejoras, k)) return true; const c = L.cosa(P, b, k, { e }); return !!c && !c.verbo; });
 }
 /** Los edificios que levantan los obreros de ese bando. */
-export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return P.mapa?.agua ? OBRAS_MAR : OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo; }); }
+export function obrasDe(P, b) { if (!P.conLey || !P.ley[b]) return P.mapa?.agua ? OBRAS_MAR : OBRAS; const L = P.ley[b]; return LEVANTA.filter((k) => { const c = L.cosa(P, b, k); return !!c && !c.verbo && !esSobre(P, b, k); }); }
 /** Lo que se abre al llegar a una etapa, según la ley de ese bando: lo que no tiene no se nombra, y lo que le llega antes o después va en la suya. */
 export function abreEn(P, b, et) {
-  if (!P.conLey || !P.ley[b]) return abre(et, !!P.mapa?.agua); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);
-  for (const k in MEJORAS) if (L.cosa(P, b, k)) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push((cosaDe(fac, k)?.n ?? MEJORAS[k].n) + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); return v;
+  if (!P.conLey || !P.ley[b]) return abre(et, !!P.mapa?.agua); const L = P.ley[b], fac = P.bandos[b]?.fac, v = [...LEVANTA, ...Object.keys(UNI)].filter((k) => { const c = L.cosa(P, b, k); return c && !c.verbo && c.et === et; }).map((k) => cosaDe(fac, k)?.boton?.n ?? cosaDe(fac, k)?.n ?? (EDI[k] ?? UNI[k]).n);
+  for (const k in MEJORAS) if (L.cosa(P, b, k)) MEJORAS[k].et.forEach((e, i) => { if (e === et) v.push((cosaDe(fac, k)?.n ?? MEJORAS[k].n) + (MEJORAS[k].et.length > 1 ? ' ' + (i + 1) : '')); }); for (const k in L.mejoras) if (L.mejoras[k].et === et) v.push(nombre(k, P.eco[b], fac)); return v;
 }
 /* lo que la guía y los consejos le preguntan a la ley antes de pedir algo: así no nombran lo que esa facción no tiene */
 /** ¿Lo tiene? Lo que su ley no hace, o le llega sólo con un verbo, no. */
@@ -73,8 +72,6 @@ export const tiene = (P, b, k) => { const c = P.conLey ? P.ley[b].cosa(P, b, k) 
 export const dondeSale = (P, b, k) => P.edis[b].find((e) => P.obra[e] >= 1 && (P.conLey ? P.ley[b].sale(P, e, k) : SACA[TIPOS[P.tipo[e]]]?.includes(k)));
 /** ¿Su Centro saca obreros? */
 export const haceObreros = (P, b) => { const c = P.edis[b].find((e) => P.tipo[e] === T.centro); return !P.conLey || c === undefined || !!P.ley[b].sale(P, c, 'obr'); };
-/** ¿Junta comida y chatarra, cada una por su lado? A la que todo le cae en una caja no se le habla de lo que sobra y lo que falta. */
-export const dosCajas = (P, b) => !P.conLey || !P.ley[b].caja;
 /** ¿Toma los pueblos como todas? Si no, cómo se hace lo dice ella (`comoToma`). */
 export const tomaIgual = (P, b) => !suyo(P, b).pueblo;
 /** Cómo le dice esa facción a eso: { n, pl, f }. */
@@ -82,6 +79,8 @@ export const lo = (P, b, k) => fichaDe(P.conLey ? P.bandos[b]?.fac : undefined, 
 /** «una Vivienda», «otra Vivienda» y «la Vivienda», o como le diga ella. */
 export const una = (P, b, k) => `${lo(P, b, k).f ? 'una' : 'un'} ${lo(P, b, k).n}`, otra = (P, b, k) => `${lo(P, b, k).f ? 'otra' : 'otro'} ${lo(P, b, k).n}`, la = (P, b, k) => `${lo(P, b, k).f ? 'la' : 'el'} ${lo(P, b, k).n}`;
 /** La letra de un botón: la que diga la facción o, si no dice, la de siempre. */
-export const teclaEn = (P, b, k) => { const C = suyo(P, b).cosas ?? NADA, t = teclaDe(k); return C[k]?.tecla ?? (P.conLey && CON_MAYUS[k] && (t === 'Y' || verbos(P, b).some((V) => V.tecla === t) || Object.values(C).some((c) => c.tecla === t)) ? CON_MAYUS[k] : t); };
+export const teclaEn = (P, b, k) => { const C = suyo(P, b).cosas ?? NADA, t = teclaDe(k) ?? (P.conLey ? DE_MEJORA[Object.keys(P.ley[b].mejoras).indexOf(k)] : undefined); return C[k]?.tecla ?? (P.conLey && CON_MAYUS[k] && (t === 'Y' || verbos(P, b).some((V) => V.tecla === t) || Object.values(C).some((c) => c.tecla === t)) ? CON_MAYUS[k] : t); };
+/** Las de las mejoras de la ley (`mejoras`), por orden, si la facción no les puso otra. */
+const DE_MEJORA = ['E', 'R', 'T', 'V'];
 /** Las de lo nuevo, si con facciones esa letra ya es de un verbo, de otro edificio o de hacer un grupo. */
 const CON_MAYUS = { barricada: 'Mayús+N', anti: 'Mayús+K', aer: 'Mayús+Y' };

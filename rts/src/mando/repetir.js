@@ -16,7 +16,7 @@ import { TIPOS } from '../nucleo/datos.js';
 import { DT } from '../nucleo/partida.js';
 import { Panel, pon } from './panel.js';
 import { icono, ESCUDO } from './iconos.js';
-import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, deQue, mmss, num, plu, letras } from './fichas.js';
+import { BANDO, NIVELES, ETAPAS, POR, EDI, PUEBLO, RECURSO, mmss, num, plu, letras } from './fichas.js';
 import { dominio, DOMINIO, suHuerta, deNadie, ociosos } from './razones.js';
 import { dicePueblo, suyo } from './ley.js';
 import { SEGUIBLE } from './final.js';
@@ -65,7 +65,7 @@ class Vidrio extends Panel {
   _pone_obra(id) { super._pone_obra(id); const e = this.e.querySelector('.nota'); if (e.textContent.startsWith('Está parado')) e.textContent = 'Está parado: no hay nadie levantándolo.'; }
   _pone_pueblo(id) {
     const P = this.P, b = P.bando[id], t = P.toma[id] ?? 0, h = this.hud, v = this.e.querySelector('.toma'), e = this.e.querySelector('.hacia'), dice = b < 2 ? `Es ${delBando(h.repite.d, b)}` : t > 0 ? `De nadie. Lo está tomando ${BANDO[h.fac[P.tomaDe[id]]].el}` : 'De nadie';
-    const de = b < 2 ? b : h.repite.ojo; this._da_pueblo(id, de, de === h.repite.ojo || ![0, 1].some((q) => suyo(P, q).caja));   // el dibujo es el del que se le miran los números: si las cajas son distintas, el del otro no va
+    const de = b < 2 ? b : h.repite.ojo; this._da_pueblo(id, de);
     this._vida(id); if (e.textContent !== dice) e.textContent = dice; v.hidden = b !== 2; v.firstChild.style.width = (t * 100).toFixed(0) + '%';
   }
   /** Sin nada elegido hay lugar para decir qué son las marcas de la línea: las que haya en esta partida, dibujadas como están ahí abajo. */
@@ -185,7 +185,7 @@ export class Repetir {
     if (e.q === 'etapa') h.aviso('etapaajena', `${El(e.bando)} pasó a ${ETAPAS[e.et].n}`, null, null, () => c >= 0 && h.camara.va(P.x[c], P.z[c]), t(e.bando)); else if (e.q === 'pueblo' && e.bando > 1) h.aviso('pueblo', deNadie(P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'Un pueblo'), e.x, e.z, null, 'ambar'); else if (e.q === 'pueblo') h.aviso('pueblo', `${El(e.bando)} tomó ${P.mapa.pueblos[P.pueblos.indexOf(e.id)]?.n ?? 'un pueblo'}`, e.x, e.z, null, t(e.bando));
     else if (e.q === 'sale' && e.tipo === 'bes') { const x = P.x[e.id], z = P.z[e.id]; h.radar?.destello(x, z, TONO.naranja, 6); h.aviso('bestia', `${El(e.bando)} sacó una ${POR.bes.n}`, x, z, null, t(e.bando)); }
     else if (e.q === 'siembra') { const H = suHuerta(P, e.bando); if (P.eco[e.bando].siembras === 1) h.aviso('siembra', `${El(e.bando)} ${H.otra[3]} de nuevo ${H.una}`, e.x, e.z, null, t(e.bando)); }   // la primera de cada uno; después pasa a cada rato
-    else if (e.q === 'aviso' && e.clase === 'resembrar') { const H = suHuerta(P, e.bando), de = delBando(this.d, e.bando), $ = deQue(P.conLey ? P.bandos[e.bando].fac : undefined, 'h'); h.aviso('resembrar', H.f ? `Se secó una ${H.n} ${de}: no hay ${$} para ${H.otra[0]}la` : `Un ${H.n} ${de} quedó ${H.otra[4]}: no hay ${$} para ${H.otra[0]}lo`, e.x, e.z, null, t(1 - e.bando)); }
+    else if (e.q === 'aviso' && e.clase === 'resembrar') { const H = suHuerta(P, e.bando), de = delBando(this.d, e.bando), $ = RECURSO['h']; h.aviso('resembrar', H.f ? `Se secó una ${H.n} ${de}: no hay ${$} para ${H.otra[0]}la` : `Un ${H.n} ${de} quedó ${H.otra[4]}: no hay ${$} para ${H.otra[0]}lo`, e.x, e.z, null, t(1 - e.bando)); }
     else if (e.q === 'aviso' && e.clase === 'pueblosabren') { if (e.bando) return; for (const i of P.pueblos) if (P.bando[i] === 2) h.radar?.destello(P.x[i], P.z[i], TONO.claro, 6); h.aviso('pueblosabren', 'Se abrieron los pueblos: ya se pueden tomar'); }   // viene una vez por bando
     else if (e.q === 'aviso' && e.clase === 'propio') h.propio?.relata(e);
     else if (e.q === 'muere' && !e.propio && !e.seVa && e.bando < 2) { const f = h._de(typeof e.tipo === 'number' ? e.tipo : TIPOS.indexOf(e.tipo), e.bando); if (f?.edif) h.aviso('cayo', `Cayó ${f.f ? 'una' : 'un'} ${f.n} ${delBando(this.d, e.bando)}`, e.x, e.z, null, t(1 - e.bando)); }
