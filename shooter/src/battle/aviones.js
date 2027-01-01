@@ -223,6 +223,11 @@ P.y = damp(P.y, lerp(V.h[k - 1], V.h[k], t), 9, dt); yaw = lerp(p[2], q[2], t); 
       for (let i = 0; i < 4; i++) { const m = (a + t) / 2; if (alto(m) > 0) a = m; else t = m; }
       const x = this.pos.x + vx * t, z = this.pos.z + vz * t;
       (this.impacto ??= new THREE.Vector3()).set(x, this._suelo(x, z), z); this.caeBomba = t;
+      // para el jugador también cuentan los techos: recorre el último tramo de la caída y marca lo primero que toca
+      if (this.driver.isPlayer) {
+        const P = this.war.phys, en = (q, o) => o.set(this.pos.x + vx * q, this.pos.y - 0.6 + vy * q - G_BOMBA * q * q / 2, this.pos.z + vz * q); let q0 = Math.max(0.1, t - 1.8); const dq = (t - q0) / 5;
+        for (let i = 0; i < 5 && dq > 0.01; i++, q0 += dq) { en(q0, _a); en(q0 + dq, _b).sub(_a); const L = _b.length(), h = P.raycast(_a, _b.multiplyScalar(1 / L), L, P.MASK.WORLD); if (h.hit) { this.impacto.copy(h.point); this.caeBomba = q0 + (dq * h.distance) / L; break; } }
+      }
     } else {
       let m = null, bm = 0.17; this.forward(_a);
       for (const v of this.war.vehicles) { if (!v.alive || !v.viva || v.team === this.team) continue; const d = _b.copy(v.pos).sub(this.pos).length(); if (d > 260 || d < 14) continue; const a = Math.acos(clamp(_b.dot(_a) / d, -1, 1)); if (a < bm) { bm = a; m = v; } }
@@ -254,7 +259,8 @@ P.y = damp(P.y, lerp(V.h[k - 1], V.h[k], t), 9, dt); yaw = lerp(p[2], q[2], t); 
       this.cdShell = D.shell.cd; if (this.mag === D.shell.mag) this.recarga = D.shell.reload; this.mag--;
       this._punto(_a, this.P.pods, this.mag); const M = this.bala;
       if (this.bombardea) {
-        war.launch({ kind: 'bomba', pos: _a, dir: _b.copy(this.vel).normalize(), speed: this.speed * 0.95, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.caeBomba, fuse: 16 });
+        _b.copy(this.vel).multiplyScalar(0.95); if (yo && this.impacto) { const T = Math.max(0.6, this.caeBomba); _b.x += (this.pos.x - _a.x) / T; _b.y += (this.pos.y - 0.6 - _a.y) / T; _b.z += (this.pos.z - _a.z) / T; }   // sale de un ala y se cierra sobre la marca
+        const sp = _b.length(); war.launch({ kind: 'bomba', pos: _a, dir: _b.multiplyScalar(1 / sp), speed: sp, dmg: M.dmg, r: M.r, racimo: M.racimo, team: this.team, owner: this.driver, grav: G_BOMBA, from: this, caida: this.impacto, vuelo: this.caeBomba, fuse: 16 });
         war.sound('suelta', _a, yo);
       } else {
         war.launch({ kind: 'misil', pos: _a, dir: this._mira(_a, _b), speed: 95, dmg: M.dmg, r: M.r, onda: M.onda, team: this.team, owner: this.driver, grav: 0, from: this, sigue: M.guia && this.fijado && this.fijando > 0.7 ? this.fijado : null, fuse: 5 });

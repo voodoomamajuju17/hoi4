@@ -296,7 +296,7 @@ Cada bando tiene su aeródromo cerca de la base, en todos los mapas y capitales:
 
 | Avión | Armas |
 | --- | --- |
-| Carancho (Imperio), bimotor de hélices | Cañones y trece bombas por salida. Un círculo marca dónde caen. |
+| Carancho (Imperio), bimotor de hélices | Cañones y trece bombas por salida. Un círculo marca dónde caen, techos incluidos. |
 | Saeta (Comuna), caza a reacción | Cañones y trece misiles por salida, que siguen al blanco marcado. |
 
 Con W el avión carretea y despega solo. Los cañones no se terminan, pero las bombas y los misiles se recargan únicamente en la pista. Es fácil: con R el avión vuelve, se alinea, aterriza y rueda hasta la cabecera sin ayuda; otra vez R y seguís volando vos. En la pista los mecánicos lo reparan y lo recargan en unos segundos, y con W sale de nuevo. También se puede aterrizar a mano: alcanza con bajar despacio y alineado sobre la pista. Los bots hacen lo mismo cuando se quedan sin bombas o el avión está muy golpeado. Mientras vuelve, es un blanco fácil.
@@ -685,5 +685,7 @@ python convertir.py <mod> ../../public/modelos --volcado <volcado>
 
 `lista.py` dice qué pieza usa cada unidad y cuántos triángulos lleva cada nivel de detalle.
 En las cabezas, `convertir.py` deja enteras de cerca las piezas de menos de 3 cm (anillos de cota, cuentas, dientes pintados, escudos): si no, la poda se las lleva. El juego no dibuja las caras de atrás: una pieza plana dada vuelta se ve en el taller y no en la partida.
+
+Algunas piezas del `.blend` vienen giradas un cuarto de vuelta respecto de la malla del mod. `convertir.py` lo detecta comparando dónde queda cada hueso y las endereza (avisa con «.blend girado»). Así venían el Carancho y la Saeta.
 
 Parámetros de prueba en la URL: `?auto=1` arranca sin clic, `?map=estrecho|paso|punta|desierto|selva|estepa|puerto|fortaleza`, `?q=low|medium|high|ultra`.
