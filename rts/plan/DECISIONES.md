@@ -58,3 +58,7 @@ CÓMO SE LEE (4):
 (10) Del mismo día, sobre los lugares para ocupar: «Me parece bien así. Si,más armas disparando».
 - La Fortaleza queda como está.
 - Cuantos más hay adentro de un lugar, más armas tiran: los que caben en las ventanas disparan con lo suyo, además del arma del lugar.
+
+(12) Del 1 de enero, sobre las partidas que se estiran más de una hora (3 o 4 de cada 100 entre computadoras): «Puede terminar en empate.»
+- No se agrega ninguna regla que corte la partida ni que le dé la victoria al que tenga más pueblos.
+- El juego no tiene reloj de corte: la hora es el límite con el que se mide. Una partida de verdad sigue hasta que alguien gane o se rinda, y es empate si caen los dos a la vez.
